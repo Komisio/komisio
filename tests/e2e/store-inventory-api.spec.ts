@@ -24,16 +24,36 @@ test('a store admin issues a scoped key, writes directly and revokes access', as
       "insert into tenant_members(tenant_id,user_id,role) select $1,id,'admin' from auth.users where email=$2",
       [f.tenant, adminEmail],
     )
-    await page.goto('/intake/integrations')
+    await page.goto('/')
     await page
+      .locator('.sidebar-nav')
       .getByRole('link', { name: sv.storeApi.title, exact: true })
       .click()
+    const read = page.getByRole('group', {
+      name: sv.storeApi.read,
+      exact: true,
+    })
+    const write = page.getByRole('group', {
+      name: sv.storeApi.write,
+      exact: true,
+    })
+    const inventory = read.getByRole('checkbox', {
+      name: sv.items.title,
+      exact: true,
+    })
+    await expect(inventory).toBeChecked()
+    expect((await inventory.boundingBox())!.width).toBeLessThanOrEqual(24)
+    await expect(write.getByRole('checkbox')).toHaveCount(4)
     await page.getByLabel(sv.storeApi.label).fill('Stock reader')
-    await page
-      .getByRole('checkbox', { name: 'sellers:write', exact: true })
-      .check()
-    await page
-      .getByRole('checkbox', { name: 'sellers:read', exact: true })
+    await write.getByText(sv.nav.sellers, { exact: true }).click()
+    await expect(
+      write.getByRole('checkbox', { name: sv.nav.sellers }),
+    ).toBeChecked()
+    await expect(
+      read.getByRole('checkbox', { name: sv.nav.sellers }),
+    ).not.toBeChecked()
+    await read
+      .getByRole('checkbox', { name: sv.nav.sellers, exact: true })
       .check()
     await page.getByRole('button', { name: sv.storeApi.create }).click()
     const key = page.getByLabel(sv.storeApi.copy)
@@ -88,6 +108,19 @@ test('a store admin issues a scoped key, writes directly and revokes access', as
     expect(
       (await page.request.get('/api/public/v1/items', { headers })).status(),
     ).toBe(401)
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/menu')
+    await page
+      .getByRole('navigation', { name: sv.nav.store, exact: true })
+      .getByRole('link', { name: sv.storeApi.title, exact: true })
+      .click()
+    await expect(inventory).toBeVisible()
+    await page.goto('/settings')
+    await page
+      .getByRole('main')
+      .getByRole('link', { name: sv.storeApi.title, exact: true })
+      .click()
+    await expect(inventory).toBeVisible()
   } finally {
     await adminContext.close()
     await f.close()

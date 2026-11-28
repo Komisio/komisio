@@ -10,6 +10,8 @@
     "revoke": "Peruuta avain",
     "limit": "Kaupalla on jo kymmenen aktiivista avainta.",
     "error": "Pyyntö epäonnistui. Tarkista avaimet lataamalla sivu uudelleen.",
+    "read": "Luku",
+    "write": "Kirjoitus",
     "permissions": "Käyttöoikeudet"
   },
   "sellerPush": {

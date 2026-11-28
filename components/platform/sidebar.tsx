@@ -13,6 +13,7 @@ import { usePathname } from 'next/navigation'
 import { LogOut, PanelLeftClose, PanelLeftOpen, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { Dictionary } from '@/lib/i18n'
+import { can } from '@/lib/platform/permissions'
 import { buildNavigation, isActivePath } from '@/lib/platform/navigation'
 import {
   SIDEBAR_DESKTOP_QUERY,
@@ -164,6 +165,7 @@ export function Sidebar({
     pendingRegistrations,
     intakeEnabled,
     host,
+    storeApi: can(active.role, 'storeApi.manage'),
     audit: active.role === 'owner' || active.role === 'admin',
   })
   const accountName = name || email.split('@')[0] || email

@@ -10,6 +10,8 @@
     "revoke": "Tilbagekald",
     "limit": "Butikken har allerede ti aktive nøgler.",
     "error": "Handlingen mislykkedes. Genindlæs siden for at kontrollere nøglerne.",
+    "read": "Læse",
+    "write": "Skrive",
     "permissions": "Tilladelser"
   },
   "sellerPush": {

@@ -1,10 +1,20 @@
 export const roles = ['owner', 'admin', 'staff', 'readonly'] as const
 export type Role = (typeof roles)[number]
 export type Capability =
-  'tenant.edit' | 'members.manage' | 'owners.manage' | 'audit.read'
+  | 'tenant.edit'
+  | 'members.manage'
+  | 'owners.manage'
+  | 'audit.read'
+  | 'storeApi.manage'
 const grants: Record<Role, readonly Capability[]> = {
-  owner: ['tenant.edit', 'members.manage', 'owners.manage', 'audit.read'],
-  admin: ['tenant.edit', 'members.manage', 'audit.read'],
+  owner: [
+    'tenant.edit',
+    'members.manage',
+    'owners.manage',
+    'audit.read',
+    'storeApi.manage',
+  ],
+  admin: ['tenant.edit', 'members.manage', 'audit.read', 'storeApi.manage'],
   staff: [],
   readonly: [],
 }

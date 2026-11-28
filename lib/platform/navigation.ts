@@ -16,6 +16,7 @@ export function buildNavigation(
   options: {
     intakeEnabled: boolean
     host: boolean
+    storeApi?: boolean
     audit?: boolean
     centralOffers?: boolean
     pendingRegistrations?: number
@@ -125,6 +126,15 @@ export function buildNavigation(
         ? [{ path: '/intake/flow', label: d.storeFlow.title, icon: 'Workflow' }]
         : []),
       { path: '/settings', label: d.tenant, icon: 'Settings2' },
+      ...(options.storeApi
+        ? [
+            {
+              path: '/settings/store-api',
+              label: d.storeApi.title,
+              icon: 'KeyRound',
+            },
+          ]
+        : []),
       ...(options.audit
         ? [
             {
@@ -173,7 +183,12 @@ export function isActivePath(pathname: string, path: string) {
       pathname.startsWith('/intake/sellers/registrations/'))
   )
     return false
-  if (path === '/settings' && pathname.startsWith('/settings/activity'))
+  if (
+    path === '/settings' &&
+    ['/settings/activity', '/settings/store-api'].some(
+      (child) => pathname === child || pathname.startsWith(child + '/'),
+    )
+  )
     return false
   if (path === '/intake/import') return pathname === path
   if (
@@ -200,6 +215,11 @@ export function mobileCurrentPath(pathname: string, links: NavLink[]) {
     isActivePath(pathname, '/intake')
   )
     return '/intake/quick'
+  if (
+    pathname.startsWith('/settings/') &&
+    links.some((link) => link.path === '/settings')
+  )
+    return '/settings'
   return links.find((link) => link.path === '/menu')?.path ?? null
 }
 

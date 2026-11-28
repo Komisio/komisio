@@ -10,6 +10,8 @@
     "revoke": "Widerrufen",
     "limit": "Dieser Shop hat bereits zehn aktive Schlüssel.",
     "error": "Die Anfrage ist fehlgeschlagen. Laden Sie die Seite neu, um die Schlüssel zu prüfen.",
+    "read": "Lesen",
+    "write": "Schreiben",
     "permissions": "Berechtigungen"
   },
   "sellerPush": {

@@ -10,6 +10,8 @@
     "revoke": "Revocar",
     "limit": "Esta tienda ya tiene diez claves activas.",
     "error": "La solicitud ha fallado. Recarga la página para comprobar las claves.",
+    "read": "Lectura",
+    "write": "Escritura",
     "permissions": "Permisos"
   },
   "sellerPush": {

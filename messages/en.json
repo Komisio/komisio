@@ -10,6 +10,8 @@
     "revoke": "Revoke",
     "limit": "This store already has ten active keys.",
     "error": "The request failed. Reload the page to check your keys.",
+    "read": "Read",
+    "write": "Write",
     "permissions": "Permissions"
   },
   "sellerPush": {

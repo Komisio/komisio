@@ -1,4 +1,5 @@
 'use client'
+import styles from './store-api-keys.module.css'
 import { useState } from 'react'
 import { storeScopes } from '@/lib/engine/store-api-contract'
 import { useRouter } from '@/components/platform/use-working-router'
@@ -11,10 +12,12 @@ export function StoreApiKeys({
   locale,
   d,
   keys,
+  resourceLabels,
 }: {
   tenantId: string
   locale: string
   d: Dictionary['storeApi']
+  resourceLabels: Record<string, string>
   keys: z.infer<typeof inventoryKey>[]
 }) {
   const router = useRouter()
@@ -57,7 +60,7 @@ export function StoreApiKeys({
     }
   }
   return (
-    <div className="card stack">
+    <div className={`card stack ${styles.panel}`}>
       <form
         className="stack"
         onSubmit={(e) => {
@@ -74,24 +77,35 @@ export function StoreApiKeys({
             onChange={(e) => setLabel(e.target.value)}
           />
         </label>
-        <fieldset>
+        <fieldset className={styles.permissions}>
           <legend>{d.permissions}</legend>
-          {storeScopes.map((scope) => (
-            <label key={scope}>
-              <input
-                type="checkbox"
-                checked={scopes.includes(scope)}
-                onChange={(e) =>
-                  setScopes((prev) =>
-                    e.target.checked
-                      ? [...prev, scope]
-                      : prev.filter((s) => s !== scope),
-                  )
-                }
-              />
-              {scope}
-            </label>
-          ))}
+          <div className={styles.groups}>
+            {(['read', 'write'] as const).map((access) => (
+              <fieldset key={access} className={styles.group}>
+                <legend>{d[access]}</legend>
+                {storeScopes
+                  .filter((scope) => scope.endsWith(':' + access))
+                  .map((scope) => (
+                    <label key={scope} className={styles.choice} title={scope}>
+                      <input
+                        type="checkbox"
+                        value={scope}
+                        checked={scopes.includes(scope)}
+                        onChange={(event) => {
+                          const checked = event.currentTarget.checked
+                          setScopes((prev) =>
+                            checked
+                              ? [...prev, scope]
+                              : prev.filter((s) => s !== scope),
+                          )
+                        }}
+                      />
+                      {resourceLabels[scope.split(':')[0]]}
+                    </label>
+                  ))}
+              </fieldset>
+            ))}
+          </div>
         </fieldset>
         <button
           className="btn"

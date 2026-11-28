@@ -10,6 +10,8 @@
     "revoke": "Återkalla",
     "limit": "Butiken har redan tio aktiva nycklar.",
     "error": "Åtgärden misslyckades. Ladda om sidan för att kontrollera nycklarna.",
+    "read": "Läsa",
+    "write": "Skriva",
     "permissions": "Behörigheter"
   },
   "sellerPush": {

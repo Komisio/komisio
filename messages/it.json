@@ -10,6 +10,8 @@
     "revoke": "Revoca",
     "limit": "Il negozio ha già dieci chiavi attive.",
     "error": "Richiesta non riuscita. Ricarica la pagina per controllare le chiavi.",
+    "read": "Lettura",
+    "write": "Scrittura",
     "permissions": "Permessi"
   },
   "sellerPush": {

@@ -10,6 +10,8 @@
     "revoke": "Tilbakekall",
     "limit": "Butikken har allerede ti aktive nøkler.",
     "error": "Forespørselen mislyktes. Last inn siden på nytt for å sjekke nøklene.",
+    "read": "Lese",
+    "write": "Skrive",
     "permissions": "Tillatelser"
   },
   "sellerPush": {

@@ -40,13 +40,21 @@ test('store menu keeps all destinations and comfortable targets on narrow screen
         intakeEnabled: true,
         host: false,
         audit: true,
+        storeApi: true,
         pendingRegistrations: 0,
       }).flatMap((g) => g.links)
       expect(links).toContainEqual(
         expect.objectContaining({ path: '/settings/activity' }),
       )
-      await expect(page.locator('main a')).toHaveCount(links.length + 1)
-      for (const link of [...links, { path: '/account', label: d.account }]) {
+      expect(links).toContainEqual(
+        expect.objectContaining({
+          path: '/settings/store-api',
+          label: d.storeApi.title,
+        }),
+      )
+      const destinations = [...links, { path: '/account', label: d.account }]
+      await expect(page.locator('main a')).toHaveCount(destinations.length)
+      for (const link of destinations) {
         const target = page.locator(`main a[href="${link.path}"]`)
         await expect(target).toHaveAccessibleName(link.label)
         const box = await target.boundingBox()
@@ -67,9 +75,8 @@ test('store menu keeps all destinations and comfortable targets on narrow screen
           .getByRole('main')
           .evaluate((main) => main.getBoundingClientRect().height)
         console.log('menu content height at 320px:', height)
-        // Purchases, item import, activity and registrations each add a 44px destination.
-        // Keep the per-destination density and accessible target size unchanged.
-        expect(height).toBeLessThan(1220 + 4 * 44)
+        // Allow 44px per destination and 340px for headings, padding and gaps.
+        expect(height).toBeLessThan(340 + destinations.length * 44)
       }
       await page.screenshot({
         path: info.outputPath(`menu-${locale}.png`),

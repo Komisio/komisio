@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { can, roles } from '../../lib/platform/permissions'
 import { dictionary } from '../../lib/i18n'
 import {
   buildNavigation,
@@ -54,6 +55,29 @@ describe('navigation', () => {
       '/settings',
       '/members',
     ])
+  })
+  it('places Store API under Store for owners and admins, with its own active entry', () => {
+    const d = dictionary('sv')
+    const path = '/settings/store-api'
+    for (const role of roles) {
+      const groups = buildNavigation(d, {
+        intakeEnabled: false,
+        host: false,
+        storeApi: can(role, 'storeApi.manage'),
+      })
+      const store = groups.find((group) => group.label === d.nav.store)
+      expect(
+        store?.links.some(
+          (link) => link.path === path && link.label === d.storeApi.title,
+        ),
+      ).toBe(['owner', 'admin'].includes(role))
+    }
+    expect(isActivePath(path, '/settings')).toBe(false)
+    expect(isActivePath(path, path)).toBe(true)
+    expect(mobileCurrentPath(path, mobileNavigation(d, true))).toBe('/menu')
+    expect(mobileCurrentPath(path, mobileNavigation(d, false))).toBe(
+      '/settings',
+    )
   })
   it('keeps the mobile bar at five entries and ends with more', () => {
     const mobile = mobileNavigation(dictionary('en'), true)

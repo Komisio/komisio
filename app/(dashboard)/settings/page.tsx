@@ -243,6 +243,9 @@ export default async function Settings({
             steps: d.settingsHelp[tab],
           }}
         />
+        {can(active.role, 'storeApi.manage') && (
+          <Link href="/settings/store-api">{d.storeApi.title}</Link>
+        )}
         {hasLegal && <a href="#settings-legal">{d.legal.title}</a>}
       </div>
       {visible.length > 1 && (

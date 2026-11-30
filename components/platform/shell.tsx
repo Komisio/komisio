@@ -72,6 +72,7 @@ export function Shell({
     pendingRegistrations,
     intakeEnabled,
     host,
+    storeApi: can(active.role, 'storeApi.manage'),
     audit: can(active.role, 'audit.read'),
   })
   const mobile = mobileNavigation(d, intakeEnabled)

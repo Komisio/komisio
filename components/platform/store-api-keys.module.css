@@ -1,0 +1,67 @@
+.panel {
+  width: 100%;
+  max-width: 44rem;
+  min-width: 0;
+}
+
+.permissions,
+.group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.permissions > legend {
+  margin-bottom: 0.75rem;
+  font-weight: 600;
+}
+
+.groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem;
+}
+
+.group {
+  padding: 0 0.5rem 0.375rem;
+  border: 1px solid var(--line);
+  border-radius: 0.625rem;
+}
+
+.group > legend {
+  margin-inline-start: 0.25rem;
+  padding-inline: 0.375rem;
+  color: var(--green);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  margin: 0;
+  padding: 0.375rem 0.625rem;
+  border-radius: 0.375rem;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.choice:hover,
+.choice:focus-within {
+  background: var(--mint);
+}
+
+.choice input[type='checkbox'] {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--green);
+  cursor: inherit;
+}

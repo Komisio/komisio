@@ -22,6 +22,7 @@ export default async function MenuPage() {
       ctx.active!.role !== 'readonly'
         ? await readPendingRegistrationCount(ctx.client, ctx.active!.id)
         : undefined,
+    storeApi: can(ctx.active?.role ?? null, 'storeApi.manage'),
     audit: can(ctx.active?.role ?? null, 'audit.read'),
     intakeEnabled: process.env.KOMISIO_INTAKE_ENABLED === 'true',
     host: await isPlatformHost(ctx.client),

@@ -23,6 +23,18 @@ describe('import sellers', () => {
     ])
     expect(parseCsv('﻿name\nx')).toEqual([['name'], ['x']])
   })
+  it('ignores delimiters inside quoted fields when choosing the delimiter', () => {
+    expect(parseCsv('"Berg, Bo";E-post\n"Anna, A";anna@x.test')).toEqual([
+      ['Berg, Bo', 'E-post'],
+      ['Anna, A', 'anna@x.test'],
+    ])
+    expect(parseCsv('"Efternamn, Förnamn",Telefon\n"Anders, Per",070')).toEqual(
+      [
+        ['Efternamn, Förnamn', 'Telefon'],
+        ['Anders, Per', '070'],
+      ],
+    )
+  })
   it('guesses the mapping from Swedish and English headers', () => {
     expect(guessMapping(['Inlämnare', 'E-post', 'Mobil'])).toEqual({
       name: 0,

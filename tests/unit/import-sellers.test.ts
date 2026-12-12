@@ -23,17 +23,36 @@ describe('import sellers', () => {
     ])
     expect(parseCsv('﻿name\nx')).toEqual([['name'], ['x']])
   })
-  it('ignores delimiters inside quoted fields when choosing the delimiter', () => {
+  it('ignores quoted commas when choosing the semicolon delimiter', () => {
     expect(parseCsv('"Berg, Bo";E-post\n"Anna, A";anna@x.test')).toEqual([
       ['Berg, Bo', 'E-post'],
       ['Anna, A', 'anna@x.test'],
     ])
-    expect(parseCsv('"Efternamn, Förnamn",Telefon\n"Anders, Per",070')).toEqual(
-      [
-        ['Efternamn, Förnamn', 'Telefon'],
-        ['Anders, Per', '070'],
-      ],
-    )
+  })
+  it('ignores quoted semicolons when choosing the comma delimiter', () => {
+    expect(parseCsv('"Last; First; Middle",Phone\n"Anders, Per",070')).toEqual([
+      ['Last; First; Middle', 'Phone'],
+      ['Anders, Per', '070'],
+    ])
+  })
+  it.each(['\r\n', '\n', '\r'])(
+    'detects the delimiter after a newline inside a quoted header (%j)',
+    (newline) => {
+      expect(
+        parseCsv(
+          `"Name; alias${newline}(previous)";E-post${newline}Anna;anna@x.test`,
+        ),
+      ).toEqual([
+        [`Name; alias${newline}(previous)`, 'E-post'],
+        ['Anna', 'anna@x.test'],
+      ])
+    },
+  )
+  it('does not count delimiters in data rows after a bare CR', () => {
+    expect(parseCsv('Name;E-post\rSmith, Jane, PhD;jane@x.test')).toEqual([
+      ['Name', 'E-post'],
+      ['Smith, Jane, PhD', 'jane@x.test'],
+    ])
   })
   it('guesses the mapping from Swedish and English headers', () => {
     expect(guessMapping(['Inlämnare', 'E-post', 'Mobil'])).toEqual({

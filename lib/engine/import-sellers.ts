@@ -23,18 +23,19 @@ export const businessImportKeys = [
 export { importRow, importSellersPayload } from './seller-import-schema'
 export type ImportSellersPayload = z.infer<typeof importSellersPayload>
 
-/** Count the candidate delimiters on the header, ignoring quoted fields. */
-function delimiterOf(firstLine: string) {
+/** Count candidate delimiters in the first CSV record, ignoring quoted fields. */
+function delimiterOf(body: string) {
   let quoted = false
   let semicolons = 0
   let commas = 0
-  for (let i = 0; i < firstLine.length; i++) {
-    const c = firstLine[i]
+  for (let i = 0; i < body.length; i++) {
+    const c = body[i]
     if (c === '"') {
       // A doubled quote inside a quoted field is an escaped quote.
-      if (quoted && firstLine[i + 1] === '"') i++
+      if (quoted && body[i + 1] === '"') i++
       else quoted = !quoted
     } else if (!quoted) {
+      if (c === '\r' || c === '\n') break
       if (c === ';') semicolons++
       else if (c === ',') commas++
     }
@@ -42,11 +43,10 @@ function delimiterOf(firstLine: string) {
   return semicolons > commas ? ';' : ','
 }
 
-/** A small RFC 4180 parser: comma or semicolon (detected on the first line), quotes, CRLF. */
+/** A small RFC 4180 parser: comma or semicolon (detected from the header record), quotes, CRLF. */
 export function parseCsv(text: string): string[][] {
   const body = text.replace(/^﻿/, '')
-  const firstLine = body.split(/\r?\n/, 1)[0] ?? ''
-  const delimiter = delimiterOf(firstLine)
+  const delimiter = delimiterOf(body)
   const rows: string[][] = []
   let row: string[] = [],
     field = '',

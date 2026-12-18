@@ -81,4 +81,24 @@ select read_external_item_offer(pg_temp.uid(201))#>>'{handover,id}' as handover 
 select lives_ok(format($$select receive_handover(%L,%L,%L,'staff_receipt','')$$,:'tenant',pg_temp.uid(400),:'handover'),'physical receipt works without a bank account');
 select is((select amount_ore::text from external_item_guarantees where offer_id=pg_temp.uid(201)),'60000','receipt retains the submitted fixed amount');
 select is((select due_at-received_at from external_item_guarantees where offer_id=pg_temp.uid(201)),interval '45 days','45 day clock begins at actual receipt');
+-- Closing hosted intake must not remove independent stores from the app.
+select set_store_app_visibility(:'other',pg_temp.uid(913),null,true);
+select is(public.central_app_queue_context()->>'recipient', :'tenant', 'configured queue is visible before closing');
+reset role;
+select komisio_private.close_central_app_submissions();
+select komisio_private.close_central_app_submissions();
+select is((select central_app_tenant_id from platform_settings where only_row), :'tenant'::uuid, 'historical recipient survives closure');
+set local role anon;
+select ok(exists(select 1 from jsonb_array_elements(public_app_stores()) where value->>'id'=:'other'), 'ordinary stores remain discoverable');
+select is(public.public_central_app_recipient(), null::jsonb, 'closed intake has no public destination');
+select is(public.public_external_app_stores()->'stores', '[]'::jsonb, 'legacy directory is empty');
+set local role authenticated;
+select set_config('request.jwt.claims',jsonb_build_object('sub',pg_temp.uid(2),'role','authenticated')::text,true);
+select throws_ok($$ select komisio_private.close_central_app_submissions() $$,'42501',null,'mobile users cannot configure hosted closure');
+select throws_like(format($$select reserve_external_item_photo(%L,repeat('a',64),100)$$,pg_temp.uid(912)),'%STORE_UNAVAILABLE%','new photo reservations are closed');
+select is(public.central_app_queue_context(), '{"closed": true, "recipient": null}'::jsonb, 'closed queue stays hidden even with test records');
+select is(public.my_seller_payouts_page(:'tenant',:'seller',10)#>>'{centralPayout,enabled}', 'true', 'the historical seller can still open central payouts');
+select throws_like(format($$select submit_external_item_request(%L,%L,'Dress','','good','',60000,'SEK',array[%L]::uuid[],'SE','seller_amount')$$,pg_temp.uid(910),:'tenant',pg_temp.uid(100)),'%STORE_UNAVAILABLE%','legacy submissions are closed');
+select throws_like(format($$select submit_central_item_request(%L,%L,'Dress','','good','',60000,'SEK',array[%L]::uuid[],'SE','seller_amount',%L)$$,pg_temp.uid(911),:'tenant',pg_temp.uid(100),pg_temp.uid(10)),'%STORE_UNAVAILABLE%','fixed submissions are closed');
+select is(submit_central_item_request(pg_temp.uid(101),:'tenant','Dress','','good','',60000,'SEK',array[pg_temp.uid(100)],'SE','seller_amount',pg_temp.uid(10)),pg_temp.uid(101),'recorded submission replays after closure');
 select * from finish(); rollback;

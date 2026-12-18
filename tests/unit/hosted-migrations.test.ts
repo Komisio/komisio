@@ -31,6 +31,7 @@ describe('production migration release boundary', () => {
       ['link', '--project-ref'],
       ['migration', 'list'],
       ['migration', 'list'],
+      ['db', 'query'],
     ])
   })
   it.each([

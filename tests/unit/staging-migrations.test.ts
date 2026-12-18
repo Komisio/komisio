@@ -61,6 +61,7 @@ describe('staging migration release boundary', () => {
       ['db', 'push'],
       ['db', 'push'],
       ['migration', 'list'],
+      ['db', 'query'],
     ])
     expect(run.mock.calls[2][1]).toContain('--dry-run')
     expect(run.mock.calls[3][1]).toContain('--skip-vault')

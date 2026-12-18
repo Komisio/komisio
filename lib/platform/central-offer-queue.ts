@@ -7,9 +7,10 @@ export async function centralOfferQueueVisible(
   tenant: string,
 ) {
   if (!externalItemsEnabled()) return false
-  const r = await client.rpc('public_central_app_recipient')
+  const r = await client.rpc('central_app_queue_context')
+  if (r.error || !r.data || r.data.closed) return false
   // An unavailable optional recipient must not break existing store workspaces.
-  if (!r.error && r.data?.id === tenant) return true
+  if (r.data.recipient === tenant) return true
   // Pausing new intake or selecting a new recipient must not hide saved work.
   // RLS still limits this optional history lookup to the current store.
   const history = await client

@@ -95,6 +95,12 @@ export function migrateHosted(target, env = process.env, run = spawnSync) {
   if (history().length)
     throw new Error(`${t.label} migration verification failed`)
   console.log(`${t.label} migration history matches this committed revision`)
+  cli([
+    'db',
+    'query',
+    '--linked',
+    'select komisio_private.close_central_app_submissions()',
+  ])
   if (env.GITHUB_STEP_SUMMARY)
     appendFileSync(
       env.GITHUB_STEP_SUMMARY,

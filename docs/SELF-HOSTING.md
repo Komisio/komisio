@@ -197,6 +197,14 @@ alongside the local app. Playwright starts it automatically; CI keeps it running
 for all Auth integration checks. The fixture sends only to `@example.test` and
 never calls the external email provider.
 
+### Closing central app intake
+
+The hosted release closes central submissions and hides the approval queue. Self-hosted database operators
+can apply the same closure using `select komisio_private.close_central_app_submissions();`.
+It preserves the fulfillment recipient, exact submission retries and historical
+balances. Independent stores can continue to receive items. The mobile app redirects
+all earlier central links to Home, including links to past requests.
+
 ### Retiring phone authentication
 
 Central intake uses verified email identities, including Apple/Google sign-in.

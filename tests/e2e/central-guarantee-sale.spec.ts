@@ -17,8 +17,10 @@ test('central guarantee sale, lost response, return and resale retain the fixed 
   const f = await p2Fixture(email)
   await f.commit()
   const previous = (
-    await f.db.query('select central_app_tenant_id from platform_settings')
-  ).rows[0].central_app_tenant_id
+    await f.db.query(
+      'select central_app_tenant_id, central_app_submissions_closed from platform_settings',
+    )
+  ).rows[0]
   const config = parseEnv(
     readFileSync(new URL('../../.env.local', import.meta.url), 'utf8'),
   )
@@ -221,10 +223,29 @@ test('central guarantee sale, lost response, return and resale retain the fixed 
     await f.db.query('update platform_settings set central_app_tenant_id=null')
     await page.reload()
     await expect(automation).toHaveCount(0)
-  } finally {
+    const heading = page.getByRole('heading', {
+      level: 1,
+      name: d.externalOffers.title,
+    })
+    await expect(heading).toBeVisible()
     await f.db.query('update platform_settings set central_app_tenant_id=$1', [
-      previous,
+      f.tenant,
     ])
+    await f.db.query('select komisio_private.close_central_app_submissions()')
+    const discovery = await api.rpc('public_central_app_recipient')
+    expect(discovery.error).toBeNull()
+    expect(discovery.data).toBeNull()
+    const queue = await api.rpc('central_app_queue_context')
+    expect(queue.error).toBeNull()
+    expect(queue.data).toEqual({ closed: true, recipient: null })
+    await page.goto('/intake/requests')
+    await expect(heading).toHaveCount(0)
+    await expect(page.locator('a[href="/intake/requests"]')).toHaveCount(0)
+  } finally {
+    await f.db.query(
+      'update platform_settings set central_app_tenant_id=$1, central_app_submissions_closed=$2',
+      [previous.central_app_tenant_id, previous.central_app_submissions_closed],
+    )
     await api.auth.signOut({ scope: 'local' })
     await f.close()
   }

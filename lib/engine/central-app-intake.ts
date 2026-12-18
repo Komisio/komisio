@@ -1,7 +1,11 @@
 import { z } from 'zod'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
-const settings = z.object({ tenantId: z.uuid().nullable(), revision: z.uuid() })
+const settings = z.object({
+  tenantId: z.uuid().nullable(),
+  revision: z.uuid(),
+  submissionsClosed: z.boolean().optional(),
+})
 export type CentralAppSettings = z.infer<typeof settings>
 export const centralAppCommand = z.strictObject({
   action: z.literal('centralAppIntake'),

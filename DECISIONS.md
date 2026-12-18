@@ -35,3 +35,5 @@ business planning and installation-specific procedures do not belong here.
 - 2026-11-20: Notify consenting central sellers once per device when a direct purchase or day-45 acquisition credits their item. Use the sale sound. Approval, shipping, payout and subsequent resale do not repeat the purchase notice.
 - 2026-11-20: A verified central identity may read its explicitly owned central seller balance and save a Swish destination without confirming another email. A phone number never grants account access. Ordinary store identity checks and bank administration keep their existing requirements.
 - 2026-11-20: Central purchase notifications confirm payout registration only when the item's credit is linked to an automatic payout that was requested, approved or paid. Other purchase notifications confirm the purchase alone.
+
+- 2026-12-18: Retire hosted central app intake, including the approval queue and mobile access to test requests. Preserve financial evidence and exact retries in the engine. Ordinary store intake is independent.

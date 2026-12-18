@@ -48,7 +48,7 @@ export default async function Host() {
         supportActive={!!ctx.support}
       />
       {!ctx.support && <HostAi settings={ai} d={d.credits.host} />}
-      {!ctx.support && (
+      {!ctx.support && !central.submissionsClosed && (
         <HostCentralApp
           initial={central}
           stores={ctx.tenants.filter(

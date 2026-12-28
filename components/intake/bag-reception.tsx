@@ -1,3 +1,4 @@
+import { similarEnabled } from '@/lib/engine/similar-items'
 import { BackLink } from '@/components/platform/back-link'
 import type { ItemSort } from '@/lib/engine/item-directory'
 import { readBagProcessing } from '@/lib/engine/bag-processing'
@@ -127,6 +128,7 @@ export async function BagReception({
       )}
       {!readonly && processing.state === 'open' && (
         <QuickReception
+          similar={similarEnabled(tenantId)}
           currency={received.currency}
           scanFocusLabel={d.scanFocus}
           key={bagId}

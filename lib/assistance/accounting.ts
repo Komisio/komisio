@@ -1,3 +1,4 @@
+import { hostedTransport } from './hosted-spend'
 import { z } from 'zod'
 import {
   accountSuggestion,
@@ -43,7 +44,8 @@ export async function generateAccountSuggestions(
         })
         .parse(context)
     : context
-  const response = await transport('https://api.openai.com/v1/responses', {
+  const send = hostedTransport(transport)
+  const response = await send('https://api.openai.com/v1/responses', {
     method: 'POST',
     redirect: 'error',
     cache: 'no-store',

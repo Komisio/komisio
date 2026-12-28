@@ -36,10 +36,11 @@ export function mobileOrigin(request: Request): string | null {
   return origin
 }
 
-async function mobileVerifiedClient(
+async function verifiedIdentity(
   request: Request,
   identity: 'email' | 'central' | 'account',
   serverHeaders: Record<string, string> = {},
+  expectedUserId?: string,
 ) {
   const authorization = request.headers.get('authorization') ?? ''
   const token =
@@ -74,6 +75,8 @@ async function mobileVerifiedClient(
       data.user.is_anonymous)
   )
     throw new MobileRequestError('AUTH_REQUIRED', 401)
+  if (expectedUserId !== undefined && data.user.id !== expectedUserId)
+    throw new MobileRequestError('FORBIDDEN', 403)
   if (data.user.app_metadata.komisio_password_recovery_pending === true)
     throw new MobileRequestError('PASSWORD_UPDATE_REQUIRED', 409)
   if (identity === 'central' && !centralIdentityEmail(data.user))
@@ -92,7 +95,28 @@ async function mobileVerifiedClient(
     assurance.data.currentLevel !== 'aal2'
   )
     throw new MobileRequestError('MFA_REQUIRED', 403)
-  return client
+  return { client, userId: data.user.id }
+}
+
+async function mobileVerifiedClient(
+  ...args: Parameters<typeof verifiedIdentity>
+) {
+  return (await verifiedIdentity(...args)).client
+}
+
+export function mobileStoreIdentity(request: Request) {
+  return verifiedIdentity(request, 'email')
+}
+
+/** A pilot is scoped to one verified user, independent of store access. */
+export function mobileScanClient(request: Request, expectedUserId: string) {
+  const key = process.env.KOMISIO_FINDS_SERVER_KEY
+  return mobileVerifiedClient(
+    request,
+    'central',
+    key && /^[a-f0-9]{64}$/.test(key) ? { 'x-komisio-finds': key } : {},
+    expectedUserId,
+  )
 }
 
 /** Existing seller, bank and payout commands retain email verification. */

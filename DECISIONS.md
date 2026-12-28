@@ -1,5 +1,7 @@
 # Technical decisions
 
+- 2026-12-28: #908 keeps price entry available during photo processing. The store-day browser check waits for Save and next to become enabled before pressing Enter, preserving the guard against saving without a pending photo.
+
 - 2026-12-28: #905 records expiry jobs without executing them in the disposable race database. Only the primary database can install pg_cron. Verify both active schedules there with pgTAP and preserve all deployed migrations.
 
 - 2026-12-28: #903 reconciles the already released directory, Scan and store tools with the operator appearance. Preserve all ten migration versions, access checks, consent gates, limits and existing opt-ins. Newer intake work stays separate.

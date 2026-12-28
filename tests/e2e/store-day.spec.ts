@@ -129,6 +129,13 @@ test('a store day keeps twenty items, seller changes and interrupted bag work di
         })
         await expect(page.locator('.quick-photo-picker img')).toBeVisible()
         await expect(price).toBeEnabled()
+        // Price edits are allowed while the photo is still being processed.
+        await expect(
+          page.getByRole('button', {
+            name: d.quickIntake.saveAndNext,
+            exact: true,
+          }),
+        ).toBeEnabled()
       }
       const response = page.waitForResponse(
         (r) =>

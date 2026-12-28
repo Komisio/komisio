@@ -1,3 +1,15 @@
+/** Only transfer an exact amount within intake limits and in this form's currency. */
+export function guidePriceInput(
+  ore: number,
+  sourceCurrency: string,
+  formCurrency: string,
+) {
+  if (sourceCurrency !== formCurrency || !Number.isSafeInteger(ore) || ore <= 0)
+    return null
+  const text = Math.floor(ore / 100) + '.' + String(ore % 100).padStart(2, '0')
+  return quickPriceOre(text) === ore ? text : null
+}
+
 /** Decimal entry to integer minor units, within quick intake's existing limit.
  * Keep arithmetic on integers; reject excess decimals instead of rounding them. */
 export function quickPriceOre(input: string): number | null {

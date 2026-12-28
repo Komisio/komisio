@@ -1,3 +1,4 @@
+import { hostedTransport } from './hosted-spend'
 import { z } from 'zod'
 import type { ReceptionAIConfig } from './reception-config'
 import { boundedJson } from '../http/bounded-json'
@@ -15,7 +16,8 @@ export async function generateSubmissionSuggestion(
   signal: AbortSignal,
   transport: typeof fetch = fetch,
 ) {
-  const response = await transport('https://api.openai.com/v1/responses', {
+  const send = hostedTransport(transport)
+  const response = await send('https://api.openai.com/v1/responses', {
     method: 'POST',
     redirect: 'error',
     cache: 'no-store',

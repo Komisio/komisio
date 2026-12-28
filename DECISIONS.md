@@ -1,5 +1,15 @@
 # Technical decisions
 
+- 2026-12-28: #903 reconciles the already released directory, Scan and store tools with the operator appearance. Preserve all ten migration versions, access checks, consent gates, limits and existing opt-ins. Newer intake work stays separate.
+
+- 2026-12-22: Add an optional cross-feature USD ceiling for host-funded OpenAI calls. Reserve under a database lock before transport and retain the reservation if billing is uncertain. Managed indexing requires an explicit store opt-in and shares the daily input allowance. Preserve store credit and independently funded key behavior.
+
+- 2026-12-22: Rank completed, unreturned sales from the last 365 days directly for price guidance. Mixed inventory search retains its existing scope. Only an explicit staff action copies a same-currency median into the draft, with one-step undo before a further edit. The normal submission path remains authoritative.
+
+- 2026-12-22: Store intelligence is opt-in. Price evidence uses only actual non-returned sales in the same store. Generative assistance may select source numbers, never write money. Image search uses versioned CLIP vectors of current default photos. Stock forecasts are descriptive baselines. Only consenting owners can exchange thresholded market aggregates. No shared item, image, text or vector index.
+
+- 2026-12-22: Use pgvector (extensions schema) for optional store-local text similarity. Use exact cosine search over the tenant subset and lexical matching initially. Measure recall and latency before adding an approximate index. The index is derived and rebuilt outside intake. Search never prices or accepts items. Provider use is separately opt-in and limited, with no transfer of sale, seller, photo, supplier or internal note fields.
+
 This log records public engineering constraints. Product contracts are documented
 in [ARCHITECTURE.md](ARCHITECTURE.md) and the relevant integration guides; database
 tests specify their executable boundaries.

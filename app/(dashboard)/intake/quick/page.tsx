@@ -1,3 +1,4 @@
+import { similarEnabled } from '@/lib/engine/similar-items'
 import { readStoreCurrency } from '@/lib/engine/money'
 import { platformPageMetadata } from '@/lib/platform/page-metadata'
 import { FormHelpHeading } from '@/components/help/form-help-heading'
@@ -67,6 +68,7 @@ export default async function QuickIntake() {
         </p>
       ) : (
         <QuickReception
+          similar={similarEnabled(a.id)}
           currency={currency}
           scanFocusLabel={all.scanFocus}
           key={a.id}

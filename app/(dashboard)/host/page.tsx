@@ -3,7 +3,9 @@ import { platformPageMetadata } from '@/lib/platform/page-metadata'
 import { notFound } from 'next/navigation'
 import Link from '@/components/platform/working-link'
 import { requirePlatform } from '@/lib/platform/context'
-import { dictionary } from '@/lib/i18n'
+import { HostScanUsage } from '@/components/platform/host-scan-usage'
+import { readScanUsage } from '@/lib/engine/scan-usage'
+import { dictionary, intlLocale } from '@/lib/i18n'
 import {
   isPlatformHost,
   readHostActivity,
@@ -22,7 +24,7 @@ export default async function Host() {
   const ctx = await requirePlatform(false)
   if (!(await isPlatformHost(ctx.client))) notFound()
   const d = dictionary(ctx.locale)
-  const [rows, activity, ai, plan, central] = await Promise.all([
+  const [rows, activity, ai, plan, central, scan] = await Promise.all([
     readHostOverview(ctx.client),
     readHostActivity(ctx.client),
     readAiPlatformSettings(ctx.client),
@@ -30,6 +32,7 @@ export default async function Host() {
       ? readPlanStatus(ctx.client, ctx.active.id)
       : Promise.resolve(null),
     readCentralAppIntake(ctx.client),
+    ctx.support ? null : readScanUsage(ctx.client),
   ])
   return (
     <div className="host-console">
@@ -48,6 +51,13 @@ export default async function Host() {
         supportActive={!!ctx.support}
       />
       {!ctx.support && <HostAi settings={ai} d={d.credits.host} />}
+      {!ctx.support && (
+        <HostScanUsage
+          rows={scan}
+          d={d.scanUsage}
+          locale={intlLocale(ctx.locale)}
+        />
+      )}
       {!ctx.support && !central.submissionsClosed && (
         <HostCentralApp
           initial={central}

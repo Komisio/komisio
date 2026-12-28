@@ -1,3 +1,4 @@
+import { hostedTransport } from './hosted-spend'
 import { z } from 'zod'
 import { itemLanguage, itemLanguageNames } from '../engine/item-language'
 import { currencyCode } from '../engine/money'
@@ -144,7 +145,8 @@ export function openAIReception(
           { type: 'input_image', image_url: data, detail: 'high' },
         )
       }
-      const response = await transport('https://api.openai.com/v1/responses', {
+      const send = hostedTransport(transport)
+      const response = await send('https://api.openai.com/v1/responses', {
         method: 'POST',
         redirect: 'error',
         signal,

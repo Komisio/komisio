@@ -1,5 +1,16 @@
 import { expect, it } from 'vitest'
-import { quickPriceOre } from '../../lib/intake/quick-price'
+import { guidePriceInput, quickPriceOre } from '../../lib/intake/quick-price'
+
+it('transfers only exact, positive amounts in the active store currency', () => {
+  for (const ore of [1, 29, 115, 30000, 99999999]) {
+    const value = guidePriceInput(ore, 'SEK', 'SEK')
+    expect(value && quickPriceOre(value)).toBe(ore)
+  }
+  expect(guidePriceInput(30001, 'EUR', 'EUR')).toBe('300.01')
+  expect(guidePriceInput(30001, 'EUR', 'SEK')).toBeNull()
+  for (const ore of [0, -5, 1.8, 100000000, NaN, Infinity])
+    expect(guidePriceInput(ore, 'SEK', 'SEK')).toBeNull()
+})
 
 it('parses quick prices exactly in minor units, with a dot or comma', () => {
   for (const [input, expected] of [

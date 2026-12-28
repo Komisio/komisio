@@ -179,6 +179,38 @@ async function hideOnce(
   return { seen, hidden: () => hidden! }
 }
 
+test('a staff price remains editable while uploading, but acceptance waits', async ({
+  page,
+}) => {
+  const { f } = await openQuick(
+    page,
+    `quick-photo-price-${randomUUID()}@example.test`,
+  )
+  let release!: () => void
+  const gate = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  try {
+    await page.route('**/api/reception/*/photo**', async (route) => {
+      await gate
+      await route.continue()
+    })
+    const uploading = page.waitForRequest('**/api/reception/*/photo**')
+    await choosePhoto(page, await png())
+    await uploading
+    const price = page.locator('#quick-price')
+    await expect(price).toBeEnabled()
+    await expect(panel(page).submit).toBeDisabled()
+    await price.fill('199')
+    release()
+    await expect(panel(page).submit).toBeEnabled()
+    await expect(price).toHaveValue('199')
+  } finally {
+    release()
+    await f.close()
+  }
+})
+
 test('a lost reply after the reception was created is retried with the same request id', async ({
   page,
 }) => {

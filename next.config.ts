@@ -1,4 +1,9 @@
 import type { NextConfig } from 'next'
+import {
+  PHASE_DEVELOPMENT_SERVER,
+  PHASE_PRODUCTION_BUILD,
+} from 'next/constants.js'
+import { installStoreAppearance } from './scripts/store-appearance'
 const config: NextConfig = {
   // Vercel packages its own functions; standalone is for self-hosting.
   output: process.env.VERCEL === '1' ? undefined : 'standalone',
@@ -61,4 +66,33 @@ const config: NextConfig = {
     ]
   },
 }
-export default config
+export default async function nextConfig(phase: string): Promise<NextConfig> {
+  if (phase !== PHASE_DEVELOPMENT_SERVER && phase !== PHASE_PRODUCTION_BUILD)
+    return config
+  const prefix = await installStoreAppearance(
+    process.env.KOMISIO_APPEARANCE,
+    process.cwd(),
+  )
+  if (!prefix) return config
+  return {
+    ...config,
+    env: { KOMISIO_THEME_PATH: prefix },
+    async rewrites() {
+      return {
+        beforeFiles: [
+          'favicon.ico',
+          'icon.svg',
+          'icon1.png',
+          'icon2.png',
+          'apple-icon.png',
+        ].map((file) => ({
+          source: '/' + file,
+          destination:
+            prefix + (file.endsWith('.png') ? '/icon.png' : '/favicon.svg'),
+        })),
+        afterFiles: [],
+        fallback: [],
+      }
+    },
+  }
+}

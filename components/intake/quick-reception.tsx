@@ -1,4 +1,5 @@
 'use client'
+import { SimilarItems } from './similar-items'
 import { PriceInput } from './price-input'
 import { ScanFocusButton, useScanFocus } from '@/components/platform/scan-focus'
 import {
@@ -172,6 +173,7 @@ export function QuickReception({
   sellersTotal = sellers.length,
   printers,
   assistance,
+  similar = false,
   vocabulary: initialVocabulary,
   typeSettings,
   canManageTypes = false,
@@ -190,6 +192,7 @@ export function QuickReception({
   sellersTotal?: number
   printers: Printer[]
   assistance: boolean
+  similar?: boolean
   vocabulary: AttributeVocabulary
   typeSettings: Dictionary['vocabularySettings']
   canManageTypes?: boolean
@@ -207,6 +210,7 @@ export function QuickReception({
   }
   agreement?: AgreementSummary | null
 }) {
+  const [itemSequence, advance] = useState(0)
   const [vocabulary, setVocabulary] = useState(initialVocabulary)
   const [creatingType, setCreatingType] = useState(false)
   const wasCreatingType = useRef(false)
@@ -246,7 +250,9 @@ export function QuickReception({
     [assortment, setAssortment] = useState(''),
     [categoryId, setCategoryId] = useState(''),
     [categoryTouched, setCategoryTouched] = useState(false),
-    [price, setPrice] = useState(''),
+    [manualPrice, setManualPrice] = useState<string | null>(null),
+    [previousPrice, rememberPrice] = useState<string | null>(null),
+    [suggestedPrice, setSuggestedPrice] = useState(''),
     [photoUrl, setPhotoUrl] = useState<string | null>(null),
     [session, setSession] = useState<{ id: string; revision: number } | null>(
       null,
@@ -264,6 +270,9 @@ export function QuickReception({
       printJobId: string | null
       price: QuickReceiveResult['price']
     } | null>(null)
+  // A deliberately cleared price is a manual edit too. A late response
+  // can only update the suggestion, never a staff entry.
+  const price = manualPrice ?? suggestedPrice
   // The description leads the form; other questions follow profile order. Changing the type
   // changes the questions; answers to questions the new type does not ask are
   // dropped rather than sent for an item they do not describe.
@@ -292,6 +301,24 @@ export function QuickReception({
     categories.filter((c) => c.active),
     lang,
   )
+  const similarFacts = similar ? visibleIntakeFacts(facts, questions) : {}
+  const similarText = similar
+    ? [
+        similarFacts.brand,
+        visible('category')
+          ? categoryOptions.find((c) => c.id === categoryId)?.name
+          : null,
+        activeTypes.find((t) => t.slug === effectiveType)?.slug,
+        similarFacts.description,
+        similarFacts.size,
+        similarFacts.color,
+        similarFacts.material,
+        similarFacts.condition,
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .slice(0, 512)
+    : ''
   function selectType(slug: string | null) {
     setItemType(slug)
     setCategoryTouched(false)
@@ -591,7 +618,7 @@ export function QuickReception({
             const filled = quickAiProposal(s)
             setFacts(filled.facts)
             selectType(filled.itemType)
-            setPrice(filled.price)
+            setSuggestedPrice(filled.price)
             setMessage(d.aiDone)
           } else setMessage(d.aiUnavailable)
         } catch {
@@ -771,6 +798,7 @@ export function QuickReception({
   }
 
   function resetItem() {
+    advance((n) => n + 1)
     focusNextItem.current = true
     attempt.current = null
     requestId.current = null
@@ -782,7 +810,9 @@ export function QuickReception({
     setFacts(emptyFacts)
     setInternalNote('')
     selectType(itemType)
-    setPrice('')
+    rememberPrice(null)
+    setManualPrice(null)
+    setSuggestedPrice('')
     dropPhoto()
     reception.current = null
     photoWasUncertain.current = false
@@ -806,6 +836,8 @@ export function QuickReception({
     validationRequested &&
     descriptionRequired &&
     !(facts.description ?? '').trim()
+  const priceLocked =
+    !ready || uncertain || stage === 'saving' || stage === 'printing' || !!done
   const invalidPrice = validationRequested && quickPriceOre(price) === null
   // One input per question the item type asks, shaped by the definition: a
   // number carries its unit, a choice offers its values by their stable ids,
@@ -1162,9 +1194,25 @@ export function QuickReception({
                     }
                     inputMode="decimal"
                     value={price}
-                    disabled={busy || uncertain}
-                    onChange={(e) => setPrice(e.target.value)}
+                    disabled={priceLocked}
+                    onChange={(e) => {
+                      rememberPrice(null)
+                      setManualPrice(e.target.value)
+                    }}
                   />
+                  {previousPrice !== null && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      disabled={priceLocked}
+                      onClick={() => {
+                        setManualPrice(previousPrice)
+                        rememberPrice(null)
+                      }}
+                    >
+                      {d.similar.undoPrice}
+                    </Button>
+                  )}
                   {invalidPrice && (
                     <small id="quick-price-error" className="error">
                       {d.priceInvalid}
@@ -1172,6 +1220,28 @@ export function QuickReception({
                   )}
                 </div>
               </div>
+              {similar && (
+                <SimilarItems
+                  key={JSON.stringify([
+                    tenantId,
+                    sellerId,
+                    itemSequence,
+                    similarText,
+                  ])}
+                  tenant={tenantId}
+                  lang={lang}
+                  initial={similarText}
+                  price={price}
+                  currency={currency}
+                  locked={priceLocked}
+                  onApply={(value) => {
+                    if (priceLocked) return
+                    rememberPrice(price)
+                    setManualPrice(value)
+                  }}
+                  d={d.similar}
+                />
+              )}
               {(hasDetails || visible('photo')) && (
                 <div
                   className="quick-workspace"

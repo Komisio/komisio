@@ -43,6 +43,13 @@ and external comparison features.
 returned items excluded, median and range, accepted next to sold, the
 window, bounds and tenant denial.
 
+## Replaying the intake guide
+
+Use [historical price replay](PRICE-REPLAY.md) to compare text retrieval,
+hybrid retrieval and AI selection against later sales. That simulation
+reconstructs evidence at acceptance. The saved-estimate audit below uses
+a different cohort and measures the estimates that were actually recorded.
+
 ## Offline pilot evaluation
 
 Owners and admins can open **Review AI prices** from the photo-submission queue.

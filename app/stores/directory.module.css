@@ -1,0 +1,257 @@
+.root {
+  background: #faf9f4;
+  color: #163f35;
+  min-height: 100dvh;
+  font-family: system-ui, sans-serif;
+  line-height: 1.45;
+  padding: 0 clamp(16px, 5vw, 72px) 48px;
+}
+.root :is(a, summary, button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.root :is(a, button, summary, input):focus-visible {
+  outline: 3px solid #d88a3a;
+  outline-offset: 3px;
+}
+.bar,
+.results,
+.hero,
+.detail {
+  max-width: 1120px;
+  margin: auto;
+}
+.bar,
+.caption,
+.pages {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.bar {
+  padding: 24px 0;
+}
+.logo {
+  font-size: 23px;
+  font-weight: 780;
+  letter-spacing: -0.05em;
+}
+.logo span {
+  font-weight: 420;
+}
+.languages {
+  position: relative;
+  font-size: 14px;
+}
+.languages summary {
+  list-style: none;
+  padding: 10px 0;
+}
+.languages summary::-webkit-details-marker {
+  display: none;
+}
+.languages nav {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  padding: 8px;
+  background: white;
+  min-width: 148px;
+  border-radius: 16px;
+  box-shadow: 0 12px 50px #12281b26;
+  z-index: 2;
+}
+.languages a {
+  padding: 10px;
+  width: 100%;
+  border-radius: 8px;
+}
+.languages a:hover,
+.languages a[aria-current] {
+  background: #e8f2e4;
+}
+.hero,
+.detail article {
+  padding: clamp(28px, 6vw, 72px) clamp(18px, 5vw, 60px);
+  border-radius: 26px;
+  background: #163f35;
+  color: #faf9f4;
+}
+.root h1 {
+  font-size: clamp(32px, 5.6vw, 66px);
+  font-weight: 620;
+  letter-spacing: -0.055em;
+  line-height: 1.07;
+  overflow-wrap: anywhere;
+  margin: 0 0 28px;
+  color: inherit;
+}
+.hero form {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: white;
+  color: #163f35;
+  border-radius: 16px;
+  padding: 7px 7px 7px 18px;
+  max-width: 720px;
+}
+.hero input:not([type='hidden']) {
+  flex: 1;
+  min-width: 0;
+  background: white;
+  color: #163f35;
+  border: 0;
+  box-shadow: none;
+  padding: 8px 0;
+  font: inherit;
+  width: 100%;
+}
+.hero input::placeholder {
+  color: #576e65;
+}
+.hero button,
+.actions a {
+  background: #daef9a;
+  color: #173b31;
+  padding: 14px 22px;
+  border-radius: 11px;
+  font-weight: 650;
+  border: 0;
+  min-height: 48px;
+}
+.detail article p {
+  color: #d4e4db;
+}
+.hero p,
+.detail small {
+  display: block;
+  color: #d4e4db;
+  font-size: 14px;
+  margin: 17px 0 0;
+}
+.caption {
+  margin: 32px 0 15px;
+}
+.caption h2 {
+  color: inherit;
+  font-size: 24px;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+.caption span,
+.caption a,
+.pages {
+  font-size: 14px;
+}
+.results ul {
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(314px, 100%), 1fr));
+  gap: 14px;
+}
+.results li {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  background: #fff;
+  border: 1px solid #dae2d9;
+  border-radius: 16px;
+  transition: border-color 0.15s;
+}
+.results li:hover {
+  border-color: #518169;
+}
+.entry {
+  width: 100%;
+  padding: 21px 21px 12px;
+  justify-content: space-between;
+  flex: 1;
+}
+.entry svg {
+  flex-shrink: 0;
+}
+.entry strong,
+.entry span span {
+  display: block;
+}
+.entry strong {
+  font-size: 18px;
+  line-height: 1.28;
+  letter-spacing: -0.02em;
+}
+.entry span span {
+  color: #586a63;
+  font-size: 14px;
+  margin-top: 8px;
+}
+.country {
+  font-size: 13px;
+  margin: 0 21px 13px;
+  padding: 6px 0;
+}
+.country:hover,
+.pages a:hover {
+  text-decoration: underline;
+}
+.pages {
+  margin-top: 24px;
+}
+.pages a {
+  padding: 12px 0;
+  font-weight: 650;
+}
+.detail article {
+  margin-top: 24px;
+}
+.detail p,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.detail address {
+  font-size: 20px;
+  font-style: normal;
+}
+.actions {
+  margin: 36px 0;
+}
+.actions a + a {
+  color: white;
+  background: #2c574e;
+}
+@media (max-width: 600px) {
+  .hero form > svg,
+  .hero button svg {
+    display: none;
+  }
+  .hero button {
+    padding: 10px 14px;
+  }
+  .hero form {
+    padding-left: 12px;
+    gap: 4px;
+  }
+  .logo {
+    font-size: 20px;
+  }
+  .hero input:not([type='hidden']) {
+    font-size: 16px;
+  }
+  .actions a {
+    width: 100%;
+    justify-content: center;
+  }
+  .hero h1 {
+    margin-bottom: 20px;
+  }
+}

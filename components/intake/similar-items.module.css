@@ -1,0 +1,99 @@
+.guide {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border-inline-start: 3px solid var(--green);
+  background: var(--mint);
+  border-radius: 4px;
+  font-size: 0.875rem;
+}
+.apply {
+  justify-self: start;
+  margin-top: 8px;
+  white-space: normal;
+  max-width: 100%;
+  min-height: 44px;
+}
+.guide strong {
+  font-size: 1.55rem;
+  color: var(--green);
+  font-variant-numeric: tabular-nums;
+}
+.panel {
+  border-block: 1px solid var(--line);
+  padding-block: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.panel summary {
+  cursor: pointer;
+  color: var(--green);
+  font-weight: 600;
+  min-height: 32px;
+  line-height: 2;
+}
+.tools {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.tools label {
+  display: grid;
+  min-width: 0;
+  flex: 1 1 270px;
+  gap: 6px;
+}
+.tools input {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  min-height: 44px;
+  padding-inline: 12px;
+  font-size: 1rem;
+}
+.panel p {
+  font-size: 0.875rem;
+  color: var(--muted);
+  margin: 4px 0 0;
+}
+.panel [role='status']:not(:empty) {
+  margin-top: 16px;
+  font-weight: 600;
+}
+.panel ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.panel li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  padding-block: 12px;
+  border-top: 1px solid var(--line);
+  margin-top: 8px;
+}
+.panel li > div:first-child {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.panel a {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.prices {
+  display: grid;
+  gap: 4px;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  margin-inline-start: auto;
+}
+.prices strong {
+  color: var(--green);
+}

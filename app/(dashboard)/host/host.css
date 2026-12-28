@@ -1,3 +1,46 @@
+.scan-report {
+  min-width: 0;
+}
+.scan-report .report-filters,
+.scan-report .report-metrics {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
+  margin-block: 18px;
+}
+.scan-report .field,
+.scan-report select {
+  min-width: 0;
+  max-width: 100%;
+}
+.scan-report .report-metrics div {
+  padding: 12px;
+  background: var(--paper);
+  border-radius: 10px;
+}
+.scan-report .report-metrics div:first-child {
+  background: var(--mint);
+  color: var(--green);
+}
+.scan-report dt {
+  font-size: 0.875rem;
+}
+.scan-report dd {
+  margin: 4px 0 0;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.scan-report .host-store-table thead th {
+  padding: 12px;
+}
+.scan-report .host-store-table {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.scan-report .host-table-scroll {
+  margin-top: 12px;
+}
 .host-console {
   display: grid;
   gap: 24px;

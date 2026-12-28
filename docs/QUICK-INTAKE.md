@@ -17,6 +17,21 @@ Absent means `quick`. `standard` is accepted by the policy today and
 behaves as `quick` until the follow-up that holds the item for approval;
 `full` refuses the quick screen (`INTAKE_PROFILE_FULL`).
 
+## Comparable items
+
+When enabled, staff can request similar items using visible product attributes
+or a typed search phrase. Results distinguish final sales, current stock and
+ended periods. Manual entry, saving and label printing never depend on the
+index or model. See [similar items](SIMILAR-ITEMS.md).
+
+## Pricing during photo processing
+
+Staff can type a price before or during upload and analysis. The first manual
+edit takes precedence for the current item, including clearing the field.
+Only an untouched field can receive a price proposal. Saving still waits
+for the photo and assistance phases and for the normal validation checks.
+Starting the next item clears both the staff entry and the proposed price.
+
 ## What one click does (migration `20260916360000`, `quick_receive`)
 
 One database transaction chains the existing engine steps for the session:

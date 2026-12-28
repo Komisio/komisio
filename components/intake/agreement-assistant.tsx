@@ -5,7 +5,7 @@ import type { Dictionary, Locale } from '@/lib/i18n'
 import {
   agreementSuggestion,
   type AgreementSuggestion,
-} from '@/lib/assistance/agreement'
+} from '@/lib/assistance/agreement-schema'
 import { z } from 'zod'
 import type { RestoredAgreementDraft } from '@/lib/engine/agreement-assistance'
 

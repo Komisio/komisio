@@ -1,3 +1,4 @@
+import { similarEnabled } from '@/lib/engine/similar-items'
 import { itemFilterHref } from '@/lib/engine/item-filter-navigation'
 import {
   readItemCategories,
@@ -100,6 +101,13 @@ export default async function Stock({
           }}
         />
         <div className="workspace-actions">
+          {similarEnabled(active.id) &&
+            !ctx.support &&
+            active.role !== 'readonly' && (
+              <Link className="btn btn-secondary" href="/intake/insights">
+                {all.insights.title}
+              </Link>
+            )}
           <Link className="btn btn-secondary" href="/intake/stocktake">
             {all.stocktake.title}
           </Link>

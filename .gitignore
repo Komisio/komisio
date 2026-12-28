@@ -12,6 +12,9 @@ private/
 playwright-report/
 test-results/
 
+# Generated operator artwork
+/public/operator-theme/
+
 # Komisio Print build output
 print-agent/dist/
 

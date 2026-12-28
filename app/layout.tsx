@@ -15,8 +15,21 @@ export default async function RootLayout({
   children: React.ReactNode
 }) {
   const locale = await requestLocale()
+  const theme = process.env.KOMISIO_THEME_PATH
   return (
-    <html lang={intlLocale(locale)}>
+    <html
+      lang={intlLocale(locale)}
+      data-appearance={theme ? 'custom' : undefined}
+    >
+      {theme && (
+        <head>
+          <link
+            rel="stylesheet"
+            href={theme + '/theme.css'}
+            precedence="high"
+          />
+        </head>
+      )}
       <body>
         <LocaleProvider locale={locale}>
           <WorkActivityProvider message={dictionary(locale).working}>

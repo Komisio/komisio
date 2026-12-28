@@ -13,6 +13,8 @@ business planning and installation-specific procedures do not belong here.
 
 <!-- technical-decisions -->
 
+- 2026-12-28: An operator may supply a trusted, versioned store appearance at build time. The default makes no requests and preserves existing styling. Only named static assets are installed. Identity, access, accounting and printed records remain independent of appearance.
+
 - 2026-11-28: Store owners and admins may issue and revoke scoped keys for their store. New write grants execute directly through the engine, with issuer assurance, key attribution and replay protection. Existing review-only grants and pending requests retain their original terms.
 
 - 2026-11-27: Store API keys expire after 90 days and carry explicit scopes for one store. Writes are replay-safe proposals. A different owner or admin approves through the existing engine. Sale and return evidence stays immutable. Swagger UI is served locally.

@@ -489,3 +489,27 @@ version and a redacted page reference. Dynamic record identifiers and unknown
 query values are omitted; only recognized `view`/`tab` values are retained.
 Opening the draft sends nothing automatically. Search runs in the browser only.
 The country-blocked signup response uses the same configured support email.
+
+## Optional appearance package
+
+A normal build uses the bundled interface and does not request any visual package.
+To opt in, set `KOMISIO_APPEARANCE` in the build environment to an absolute path
+to a trusted local JSON file. For remote builds use a public HTTPS asset URL
+with a fragment containing its 64 lowercase SHA-256 hex digits. Redirects and
+URL credentials are rejected. Only the build process reads the source.
+
+Version 1 uses the JSON object `{ "version": 1, "target": "store", "files": {} }`.
+Populate `files` with standard base64 values for exactly these keys.
+
+- `theme.css` is the global stylesheet. Scope selectors under
+  `html[data-appearance]`. Reference files with relative URLs.
+- `wordmark.svg`, `mark.svg`, `welcome.svg`, `favicon.svg`, `icon.png`
+  supply local artwork. Use a square PNG and keep text alternatives accessible.
+- `body.ttf`, `display.ttf`, `body-OFL.txt`, `display-OFL.txt` provide typefaces
+  and their licenses.
+
+Review CSS and SVGs like application code. Only use assets intended for public
+distribution, with no tracking, external requests or secrets. The package limit
+is 8 MiB. Build from a clean checkout and include generated `public/operator-theme`
+files with the standalone static assets. To revert, unset the variable and rebuild
+from a clean checkout. Existing tenant settings and accounting records are unchanged.

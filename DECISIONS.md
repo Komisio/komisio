@@ -1,5 +1,7 @@
 # Technical decisions
 
+- 2026-12-28: #905 records expiry jobs without executing them in the disposable race database. Only the primary database can install pg_cron. Verify both active schedules there with pgTAP and preserve all deployed migrations.
+
 - 2026-12-28: #903 reconciles the already released directory, Scan and store tools with the operator appearance. Preserve all ten migration versions, access checks, consent gates, limits and existing opt-ins. Newer intake work stays separate.
 
 - 2026-12-22: Add an optional cross-feature USD ceiling for host-funded OpenAI calls. Reserve under a database lock before transport and retain the reservation if billing is uncertain. Managed indexing requires an explicit store opt-in and shares the daily input allowance. Preserve store credit and independently funded key behavior.

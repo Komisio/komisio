@@ -126,13 +126,25 @@ try {
       file === '20261027120000_store_owned_item_types.sql'
         ? await prepareStoreItemTypes(setup)
         : null
+    const sql = (
+      await readFile(
+        new URL(`../supabase/migrations/${file}`, import.meta.url),
+        'utf8',
+      )
+    ).replaceAll('\r\n', '\n')
+    // pg_cron can only load in the primary database. Record registrations
+    // locally without running background workers. pgTAP checks the real jobs.
     await setup.query(
-      (
-        await readFile(
-          new URL(`../supabase/migrations/${file}`, import.meta.url),
-          'utf8',
-        )
-      ).replaceAll('\r\n', '\n'),
+      file === '20261220090100_finds_expiry.sql'
+        ? sql.replace(
+            'create extension if not exists pg_cron;',
+            `create schema cron;
+             create table cron.job(jobid bigint generated always as identity primary key,
+               jobname text unique not null, schedule text not null, command text not null);
+             create function cron.schedule(text,text,text) returns bigint language sql as
+               'insert into cron.job(jobname,schedule,command) values ($1,$2,$3) returning jobid';`,
+          )
+        : sql,
     )
     if (backfill) await verifyCategoryBackfill(setup, backfill)
     if (registrationCategories)

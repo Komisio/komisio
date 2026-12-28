@@ -1,0 +1,63 @@
+name: Store-day photo regression
+on:
+  push:
+    branches: ['fix/908-wait-for-photo-save']
+permissions:
+  contents: read
+jobs:
+  store-day:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        appearance: [default, example]
+    env:
+      KOMISIO_INTAKE_ENABLED: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.117.0
+      - name: Start isolated local Supabase with test inbox
+        run: |
+          node scripts/prepare-local.mjs
+          rest_version=$(cat supabase/.temp/rest-version)
+          docker pull "postgrest/postgrest:${rest_version}"
+          docker tag "postgrest/postgrest:${rest_version}" "ghcr.io/supabase/postgrest:${rest_version}"
+          supabase start -x studio,imgproxy,edge-runtime,logflare,vector > /dev/null
+      - run: node scripts/configure-local.mjs
+      - name: Start local Auth email transport
+        run: node --env-file=.env.local --import tsx tests/fixtures/auth-email-server.ts > /tmp/komisio-auth-email.log 2>&1 &
+      - name: Prepare a synthetic operator appearance
+        if: matrix.appearance == 'example'
+        run: |
+          node <<'JS'
+          const names = ['theme.css','wordmark.svg','mark.svg','welcome.svg','favicon.svg','icon.png','body.ttf','display.ttf','body-OFL.txt','display-OFL.txt']
+          const files = Object.fromEntries(names.map(name => [name, Buffer.from(name === 'theme.css' ? 'body { background-color: #f7fafc }' : name.endsWith('.svg') ? '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="32"/>' : 'fixture').toString('base64')]))
+          require('node:fs').writeFileSync('/tmp/appearance.json', JSON.stringify({version:1,target:'store',files}))
+          JS
+          echo "KOMISIO_APPEARANCE=/tmp/appearance.json" >> "$GITHUB_ENV"
+      - run: npm run build
+      - name: Configure bounded browser dependency downloads
+        run: |
+          if [ -f /etc/apt/apt-mirrors.txt ]; then
+            printf '%s\n' 'https://archive.ubuntu.com/ubuntu/' 'https://security.ubuntu.com/ubuntu/' | sudo tee /etc/apt/apt-mirrors.txt > /dev/null
+          fi
+          printf '%s\n' 'Acquire::Retries "1";' 'Acquire::http::Timeout "30";' 'Acquire::https::Timeout "30";' | sudo tee /etc/apt/apt.conf.d/99-komisio-downloads > /dev/null
+      - run: npx playwright install --with-deps chromium
+      - name: Test appearance, pending photo edits and the full store day
+        run: npx playwright test tests/e2e/appearance.spec.ts tests/e2e/quick-photo-retry.spec.ts tests/e2e/store-day.spec.ts --reporter=list
+      - name: Check the remaining store and integration scenarios
+        if: matrix.appearance == 'default'
+        run: npx playwright test 'tests/e2e/(store-|sync-|tablet-|tenant-|title-|transfer-|vocabulary-|weblink-|work-|zettle).*' --reporter=list
+      - name: Stop local services
+        if: always()
+        run: supabase stop

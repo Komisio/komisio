@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from 'node:crypto'
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
 import { z } from 'zod'
 import {
   creditPrices,
@@ -502,6 +502,59 @@ export const stripeEvent = z.object({
   }),
 })
 export type StripeEvent = z.infer<typeof stripeEvent>
+
+// Fingerprint opaque Stripe object IDs only. Never hash or persist the
+// customer-supplied VAT value, address or verified business name.
+function fingerprint(id: string) {
+  return createHash('sha256').update(id).digest('hex')
+}
+
+export function stripeCustomerRef(event: StripeEvent) {
+  const customer = event.data.object.customer
+  const id = typeof customer === 'string' ? customer : customer?.id
+  return id && /^cus_[A-Za-z0-9_]{1,96}$/.test(id) ? fingerprint(id) : null
+}
+
+const verification = z.object({
+  status: z.enum(['pending', 'verified', 'unverified', 'unavailable']),
+})
+
+export function stripeVatCheck(event: StripeEvent) {
+  const o = event.data.object
+  const change = event.type.slice('customer.tax_id.'.length)
+  if (
+    !event.type.startsWith('customer.tax_id.') ||
+    !['created', 'updated', 'deleted'].includes(change) ||
+    o.type !== 'eu_vat'
+  )
+    return null
+  const customerRef = stripeCustomerRef(event)
+  if (
+    o.object !== 'tax_id' ||
+    !o.id ||
+    !/^txi_[A-Za-z0-9_]{1,96}$/.test(o.id) ||
+    !customerRef ||
+    !event.created ||
+    typeof event.livemode !== 'boolean' ||
+    !/^evt_[A-Za-z0-9_]{1,96}$/.test(event.id)
+  )
+    throw new Error('INVALID_TAX_ID_EVENT')
+  const result = verification.safeParse(o.verification)
+  return {
+    p_event_id: event.id,
+    p_change: change,
+    p_created: event.created,
+    p_live: event.livemode,
+    p_customer_ref: customerRef,
+    p_tax_ref: fingerprint(o.id),
+    p_status:
+      change === 'deleted'
+        ? 'deleted'
+        : result.success
+          ? result.data.status
+          : 'unavailable',
+  }
+}
 
 const minorUnits = z
   .number()

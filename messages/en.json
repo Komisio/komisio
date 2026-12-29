@@ -5740,5 +5740,17 @@
       "pending": "The booking needs confirmation. Do not create another booking for these items.",
       "sellerAmount": "Seller amount"
     }
+  },
+  "vat": {
+    "prompt": "Does your business have an EU VAT number? Select business purchase in Stripe and enter the number with its country prefix before paying. If the field is hidden, a number may already be saved. Check your details before continuing.",
+    "title": "EU VAT checks",
+    "alert": "Stripe rejected VAT numbers",
+    "action": "Check the number, company name and address in Stripe with the store owner. Request corrections as needed and review affected invoices separately.",
+    "retry": "Stripe could not complete these checks. Follow up in Stripe.",
+    "pending": "Awaiting Stripe",
+    "unverified": "Rejected",
+    "unavailable": "Check unavailable",
+    "open": "Open in Stripe",
+    "loadError": "VAT checks could not be loaded. Check the status in Stripe."
   }
 }

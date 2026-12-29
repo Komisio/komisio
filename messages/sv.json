@@ -5740,5 +5740,17 @@
       "pending": "Bokningen behöver bekräftas. Skapa inte en ny bokning för dessa varor.",
       "sellerAmount": "Säljarens belopp"
     }
+  },
+  "vat": {
+    "prompt": "Har företaget ett VAT-nummer i EU? Välj företagsköp i Stripe och ange numret med landskod före betalning. Om fältet saknas kan ett nummer redan vara sparat. Kontrollera uppgifterna innan du fortsätter.",
+    "title": "Kontroll av EU-momsnummer",
+    "alert": "Stripe har underkänt momsnummer",
+    "action": "Kontrollera nummer, företagsnamn och adress i Stripe med butiksägaren. Be om rättelse vid behov och granska berörda fakturor separat.",
+    "retry": "Stripe kunde inte slutföra kontrollen. Följ upp i Stripe.",
+    "pending": "Väntar på Stripe",
+    "unverified": "Underkänt",
+    "unavailable": "Kontroll ej tillgänglig",
+    "open": "Öppna i Stripe",
+    "loadError": "Det gick inte att hämta momskontrollerna. Kontrollera status i Stripe."
   }
 }

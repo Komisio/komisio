@@ -5740,5 +5740,17 @@
       "pending": "La prenotazione deve essere confermata. Non creare un’altra prenotazione per questi articoli.",
       "sellerAmount": "Importo del venditore"
     }
+  },
+  "vat": {
+    "prompt": "La tua azienda ha una partita IVA UE? Seleziona l’acquisto come azienda in Stripe e inserisci il numero con il prefisso del paese prima di pagare. Se il campo non compare, potrebbe esserci già un numero salvato. Controlla i dati prima di continuare.",
+    "title": "Verifica delle partite IVA UE",
+    "alert": "Stripe ha respinto numeri di partita IVA",
+    "action": "Verifica numero, ragione sociale e indirizzo in Stripe con il titolare del negozio. Chiedi eventuali correzioni e controlla separatamente le fatture interessate.",
+    "retry": "Stripe non ha potuto completare la verifica. Controlla in Stripe.",
+    "pending": "In attesa di Stripe",
+    "unverified": "Respinta",
+    "unavailable": "Verifica non disponibile",
+    "open": "Apri in Stripe",
+    "loadError": "Impossibile caricare le verifiche IVA. Controlla lo stato in Stripe."
   }
 }

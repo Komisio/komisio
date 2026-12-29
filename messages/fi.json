@@ -5746,5 +5746,17 @@
       "pending": "Varaus pitää vahvistaa. Älä tee näille tuotteille uutta varausta.",
       "sellerAmount": "Myyjän summa"
     }
+  },
+  "vat": {
+    "prompt": "Onko yritykselläsi EU-alv-tunniste? Valitse Stripessä yritysosto ja anna tunniste maatunnuksineen ennen maksua. Jos kenttää ei näy, tunniste voi olla jo tallennettu. Tarkista tiedot ennen kuin jatkat.",
+    "title": "EU-alv-tunnisteiden tarkistus",
+    "alert": "Stripe hylkäsi alv-tunnisteita",
+    "action": "Tarkista tunniste, yrityksen nimi ja osoite Stripessä kauppiaan kanssa. Pyydä tarvittaessa korjaus ja tarkista asiaan liittyvät laskut erikseen.",
+    "retry": "Stripe ei voinut suorittaa tarkistusta. Tarkista tilanne Stripessä.",
+    "pending": "Odotetaan Stripeä",
+    "unverified": "Hylätty",
+    "unavailable": "Tarkistus ei ole käytettävissä",
+    "open": "Avaa Stripessä",
+    "loadError": "Alv-tarkistuksia ei voitu ladata. Tarkista tila Stripessä."
   }
 }

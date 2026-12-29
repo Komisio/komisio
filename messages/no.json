@@ -5740,5 +5740,17 @@
       "pending": "Bestillingen må bekreftes. Ikke opprett en ny bestilling for disse varene.",
       "sellerAmount": "Selgerens beløp"
     }
+  },
+  "vat": {
+    "prompt": "Har bedriften et EU-mva-nummer? Velg bedriftskjøp i Stripe og oppgi nummeret med landskode før betaling. Hvis feltet mangler, kan et nummer allerede være lagret. Sjekk opplysningene før du fortsetter.",
+    "title": "Kontroll av EU-mva-numre",
+    "alert": "Stripe har avvist mva-numre",
+    "action": "Sjekk nummer, firmanavn og adresse i Stripe med butikkeieren. Be om retting ved behov og gå gjennom berørte fakturaer separat.",
+    "retry": "Stripe kunne ikke fullføre kontrollen. Følg opp i Stripe.",
+    "pending": "Venter på Stripe",
+    "unverified": "Avvist",
+    "unavailable": "Kontroll utilgjengelig",
+    "open": "Åpne i Stripe",
+    "loadError": "Kunne ikke hente mva-kontrollene. Sjekk status i Stripe."
   }
 }

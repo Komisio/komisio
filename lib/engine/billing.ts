@@ -8,6 +8,8 @@ import {
   stripeConfigured,
   hostedCheckoutConfigured,
   stripeAutomaticTax,
+  stripeCustomerRef,
+  stripeVatCheck,
   taxSummary,
   type StripeEnvironment,
   type StripeEvent,
@@ -135,13 +137,25 @@ export async function applyStripeEvent(
   client: SupabaseClient,
   event: StripeEvent,
 ) {
+  if (event.type.startsWith('customer.tax_id.')) {
+    const check = stripeVatCheck(event)
+    if (!check) return { replayed: false, matched: false }
+    const result = await client.rpc('record_stripe_vat', check)
+    if (result.error) throw new Error(result.error.message)
+    return outcome.parse(result.data)
+  }
   const purchase = creditsPurchase(event)
   if (purchase) {
+    const stripeCustomer =
+      event.data.object.payment_status === 'paid'
+        ? stripeCustomerRef(event)
+        : null
     const p = await client.rpc('record_ai_credit_purchase', {
       p_event_id: purchase.eventId,
       p_tenant: purchase.tenantId,
       p_amount_ore: purchase.amountOre,
       p_detail: {
+        ...(stripeCustomer ? { stripeCustomerRef: stripeCustomer } : {}),
         status: event.data.object.status ?? null,
         ...taxSummary(event),
       },

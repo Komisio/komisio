@@ -19,6 +19,7 @@ export function AiCreditsPanel({
   price,
   locale,
   d,
+  vatHint,
   purchaseLinks,
 }: {
   tenantId: string
@@ -28,6 +29,7 @@ export function AiCreditsPanel({
   price: CreditPrice
   locale: string
   d: Dictionary['credits']
+  vatHint?: string
   purchaseLinks?: ReactNode
 }) {
   const running = useRef(false)
@@ -137,8 +139,13 @@ export function AiCreditsPanel({
       {current.ownKey && <p role="status">{fill(d.ownKeyActive)}</p>}
       {current.enabled && canBuy && !current.ownKey && (
         <div>
+          {vatHint && <p id="credits-vat-hint">{vatHint}</p>}
           <div className="row">
-            <Button disabled={busy !== ''} onClick={buy}>
+            <Button
+              aria-describedby={vatHint ? 'credits-vat-hint' : undefined}
+              disabled={busy !== ''}
+              onClick={buy}
+            >
               {busy === 'buy' ? d.working : fill(d.buy)}
             </Button>
           </div>

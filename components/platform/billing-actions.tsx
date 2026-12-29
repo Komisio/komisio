@@ -12,6 +12,7 @@ export function BillingActions({
   configured,
   outcome,
   d,
+  vatHint,
   purchaseLinks,
 }: {
   tenantId: string
@@ -19,6 +20,7 @@ export function BillingActions({
   configured: boolean
   outcome: string | null
   d: Dictionary['plans']
+  vatHint?: string
   purchaseLinks?: ReactNode
 }) {
   const running = useRef(false)
@@ -72,27 +74,35 @@ export function BillingActions({
           <small>{d.notConfigured}</small>
         </p>
       ) : (
-        <div className="row wrap">
-          {canSubscribe && (
-            <Button
-              type="button"
-              disabled={busy}
-              onClick={() => void go('checkout')}
-            >
-              {busy ? d.busy : status.hosted ? d.hosted.subscribe : d.subscribe}
-            </Button>
-          )}
-          {onStripe && (
-            <Button
-              type="button"
-              variant="secondary"
-              disabled={busy}
-              onClick={() => void go('portal')}
-            >
-              {busy ? d.busy : d.manageSubscription}
-            </Button>
-          )}
-        </div>
+        <>
+          {canSubscribe && vatHint && <p id="plan-vat-hint">{vatHint}</p>}
+          <div className="row wrap">
+            {canSubscribe && (
+              <Button
+                type="button"
+                disabled={busy}
+                aria-describedby={vatHint ? 'plan-vat-hint' : undefined}
+                onClick={() => void go('checkout')}
+              >
+                {busy
+                  ? d.busy
+                  : status.hosted
+                    ? d.hosted.subscribe
+                    : d.subscribe}
+              </Button>
+            )}
+            {onStripe && (
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={busy}
+                onClick={() => void go('portal')}
+              >
+                {busy ? d.busy : d.manageSubscription}
+              </Button>
+            )}
+          </div>
+        </>
       )}
       {purchaseLinks}
       {error && <p role="alert">{error}</p>}

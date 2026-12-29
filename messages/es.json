@@ -5746,5 +5746,17 @@
       "pending": "La reserva necesita confirmación. No crees otra reserva para estos artículos.",
       "sellerAmount": "Importe del vendedor"
     }
+  },
+  "vat": {
+    "prompt": "¿Tu empresa tiene un NIF-IVA de la UE? Selecciona la compra como empresa en Stripe e introduce el número con el prefijo del país antes de pagar. Si no ves el campo, es posible que ya haya un número guardado. Revisa los datos antes de continuar.",
+    "title": "Verificación del NIF-IVA de la UE",
+    "alert": "Stripe ha rechazado números de IVA",
+    "action": "Comprueba el número, el nombre y la dirección en Stripe con el titular de la tienda. Pide las correcciones necesarias y revisa las facturas afectadas por separado.",
+    "retry": "Stripe no pudo completar la verificación. Revisa el caso en Stripe.",
+    "pending": "Pendiente de Stripe",
+    "unverified": "Rechazado",
+    "unavailable": "Verificación no disponible",
+    "open": "Abrir en Stripe",
+    "loadError": "No se pudieron cargar las verificaciones de IVA. Consulta el estado en Stripe."
   }
 }

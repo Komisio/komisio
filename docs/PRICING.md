@@ -85,8 +85,11 @@ do not edit granted credit events.
 
 ## Stripe Tax
 
-The integration uses one configured subscription Price, not per-market
-subscription prices. Credit-pack amounts in the table exclude VAT.
+Hosted subscriptions use a monthly Price for each supported currency.
+The published country selects SEK for Sweden, NOK for Norway, DKK for
+Denmark, EUR elsewhere in the EU and USD for other countries. The legacy
+subscription flow uses the default Price. Monthly and credit-pack prices
+exclude VAT.
 Credit packs retain the amounts in the table above and add exactly 100 credits
 regardless of the tax Stripe collects.
 
@@ -94,7 +97,9 @@ regardless of the tax Stripe collects.
 Any other value leaves automatic tax off; deploying code alone does not turn it
 on. Stripe determines tax from billing information, product classification and
 the operator's registrations, never from the store profile or app language.
-The profile selects the credit currency only. Customers see tax before payment.
+Customers see tax before payment. Buyers in other EU countries see a reminder
+to enter their optional VAT number in Stripe. Platform hosts review failed
+checks under [EU VAT verification](STRIPE-TAX.md#eu-vat-verification).
 
 A configured price must explicitly be tax-exclusive when the flag is on. A reused
 subscription customer's saved shipping address blocks Checkout until the operator

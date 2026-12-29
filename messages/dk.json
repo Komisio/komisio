@@ -5740,5 +5740,17 @@
       "pending": "Bestillingen skal bekræftes. Opret ikke en ny bestilling for disse varer.",
       "sellerAmount": "Sælgerens beløb"
     }
+  },
+  "vat": {
+    "prompt": "Har virksomheden et EU-momsnummer? Vælg erhvervskøb i Stripe og angiv nummeret med landekode inden betaling. Hvis feltet mangler, kan der allerede være gemt et nummer. Tjek oplysningerne, før du fortsætter.",
+    "title": "Kontrol af EU-momsnumre",
+    "alert": "Stripe har afvist momsnumre",
+    "action": "Kontrollér nummer, firmanavn og adresse i Stripe med butiksejeren. Bed om rettelser efter behov og gennemgå berørte fakturaer separat.",
+    "retry": "Stripe kunne ikke fuldføre kontrollen. Følg op i Stripe.",
+    "pending": "Afventer Stripe",
+    "unverified": "Afvist",
+    "unavailable": "Kontrol utilgængelig",
+    "open": "Åbn i Stripe",
+    "loadError": "Momskontrollerne kunne ikke hentes. Tjek status i Stripe."
   }
 }

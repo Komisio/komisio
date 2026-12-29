@@ -2956,7 +2956,15 @@
       "subject": "Free trial for {store} ends on {date}",
       "pending": "A subscription or checkout already exists. Refresh and check its status.",
       "reminder": "First payment for {store} is scheduled for {date}",
-      "rate": "{price} per store per month, excluding VAT."
+      "rate": "{price} per store per month, excluding VAT.",
+      "days": "{days} days left in your free trial",
+      "oneDay": "1 day left in your free trial",
+      "today": "Your free trial ends today",
+      "choose": "Choose a subscription",
+      "terms": "View pricing and terms",
+      "setCountry": "Set country to see the price",
+      "ends": "Ends {date}",
+      "optionalRate": "You can continue for {price}/month excluding VAT."
     }
   },
   "reconciliation": {

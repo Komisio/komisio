@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { dictionary, intlLocale, resolveLocale } from '../i18n'
+import { trialLabel, trialDeadline } from '../platform/trial-countdown'
 import { hostedPrice } from '../platform/hosted-prices'
 import { sendSellerEmailWithId } from '../platform/seller-email'
 
@@ -11,6 +12,7 @@ import { sendSellerEmailWithId } from '../platform/seller-email'
 export const noticeKinds = [
   'first_charge',
   'trial_start',
+  'trial_month',
   'trial_week',
   'trial_tomorrow',
   'trial_ended',
@@ -22,6 +24,7 @@ const dueRow = z.object({
   store_name: z.string(),
   kind: z.enum(noticeKinds),
   deadline: z.string().nullable(),
+  days_left: z.number().int().nonnegative().nullish(),
   locale: z.string(),
   hosted: z.boolean().optional(),
   country: z.string().nullable().optional(),
@@ -39,11 +42,18 @@ export async function readDueNotices(client: SupabaseClient) {
 export function renderNotice(notice: DueNotice, origin: string) {
   const locale = resolveLocale(undefined, notice.locale)
   const t = dictionary(locale).planNotices
-  const date = notice.deadline
-    ? new Date(notice.deadline).toLocaleDateString(intlLocale(locale), {
-        timeZone: 'Europe/Stockholm',
-      })
-    : ''
+  const trial =
+    notice.kind === 'trial_month' ||
+    notice.kind === 'trial_start' ||
+    (notice.hosted &&
+      (notice.kind === 'trial_week' || notice.kind === 'trial_tomorrow'))
+  const date = !notice.deadline
+    ? ''
+    : trial
+      ? trialDeadline(notice.deadline, intlLocale(locale))
+      : new Date(notice.deadline).toLocaleDateString(intlLocale(locale), {
+          timeZone: 'Europe/Stockholm',
+        })
   const fill = (s: string) =>
     s
       .replace('{date}', date)
@@ -66,13 +76,21 @@ export function renderNotice(notice: DueNotice, origin: string) {
         .join('\n\n'),
     }
   }
-  if (notice.hosted || notice.kind === 'trial_start') {
+  if (
+    notice.hosted ||
+    notice.kind === 'trial_start' ||
+    notice.kind === 'trial_month'
+  ) {
     const h = dictionary(locale).plans.hosted
     const price = hostedPrice(notice.country)
     const grace = notice.kind === 'grace_week'
     const ended = notice.kind === 'trial_ended'
     const subject =
-      notice.kind === 'trial_start' ? h.subject : t[notice.kind].subject
+      trial && notice.kind !== 'trial_start' && notice.days_left != null
+        ? trialLabel(h, notice.days_left) + ' · {store}'
+        : notice.kind === 'trial_start' || notice.kind === 'trial_month'
+          ? h.subject
+          : t[notice.kind].subject
     const parts = [
       notice.store_name,
       grace ? fill(h.grace) : ended ? h.paused : fill(h.trial),

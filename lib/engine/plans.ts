@@ -22,6 +22,7 @@ export const planStatus = z.object({
   writable: z.boolean(),
   provider: z.enum(['none', 'manual', 'stripe']).optional(),
   trialEndsAt: z.string().nullable().optional(),
+  trialRefreshAt: z.string().nullable().optional(),
   graceEndsAt: z.string().nullable().optional(),
   activeUntil: z.string().nullable().optional(),
   daysLeft: z.number().int().nullable().optional(),

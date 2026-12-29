@@ -2956,7 +2956,15 @@
       "subject": "Gratisperioden for {store} slutter {date}",
       "pending": "Et abonnement eller betalingsforsøk finnes allerede. Oppdater og sjekk status.",
       "reminder": "Første betaling for {store} er planlagt til {date}",
-      "rate": "{price} per måned per butikk ekskl. mva."
+      "rate": "{price} per måned per butikk ekskl. mva.",
+      "days": "{days} dager igjen av gratisperioden",
+      "oneDay": "1 dag igjen av gratisperioden",
+      "today": "Gratisperioden slutter i dag",
+      "choose": "Velg abonnement",
+      "terms": "Se pris og vilkår",
+      "setCountry": "Velg land for å se prisen",
+      "ends": "Slutter {date}",
+      "optionalRate": "Du kan fortsette for {price}/måned ekskl. mva."
     }
   },
   "reconciliation": {

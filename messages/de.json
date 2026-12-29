@@ -2956,7 +2956,15 @@
       "subject": "Die Testphase für {store} endet am {date}",
       "pending": "Ein Abo oder Zahlungsvorgang ist bereits vorhanden. Laden Sie die Seite neu und prüfen Sie den Status.",
       "reminder": "Die erste Zahlung für {store} ist für den {date} geplant",
-      "rate": "{price} pro Monat und Geschäft zzgl. MwSt."
+      "rate": "{price} pro Monat und Geschäft zzgl. MwSt.",
+      "days": "Noch {days} Tage kostenlos testen",
+      "oneDay": "Noch 1 Tag kostenlos testen",
+      "today": "Die kostenlose Testphase endet heute",
+      "choose": "Abo wählen",
+      "terms": "Preis und Bedingungen ansehen",
+      "setCountry": "Land wählen und Preis anzeigen",
+      "ends": "Endet am {date}",
+      "optionalRate": "Sie können für {price} pro Monat zzgl. MwSt. weitermachen."
     }
   },
   "reconciliation": {

@@ -2956,7 +2956,15 @@
       "subject": "Il periodo gratuito di {store} termina il {date}",
       "pending": "Esiste già un abbonamento o un tentativo di pagamento. Ricarica e verifica lo stato.",
       "reminder": "Il primo pagamento di {store} è previsto per il {date}",
-      "rate": "{price} al mese per negozio, IVA esclusa."
+      "rate": "{price} al mese per negozio, IVA esclusa.",
+      "days": "Restano {days} giorni di prova gratuita",
+      "oneDay": "Resta 1 giorno di prova gratuita",
+      "today": "La prova gratuita termina oggi",
+      "choose": "Scegli un abbonamento",
+      "terms": "Vedi prezzo e condizioni",
+      "setCountry": "Seleziona il paese per vedere il prezzo",
+      "ends": "Termina il {date}",
+      "optionalRate": "Puoi continuare per {price} al mese, IVA esclusa."
     }
   },
   "reconciliation": {

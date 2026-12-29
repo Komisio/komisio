@@ -2956,7 +2956,15 @@
       "subject": "Gratisperioden för {store} slutar {date}",
       "pending": "Ett abonnemang eller ett betalningsförsök finns redan. Uppdatera sidan och kontrollera status.",
       "reminder": "Första betalningen för {store} är planerad till {date}",
-      "rate": "{price} per månad och butik, exkl. moms."
+      "rate": "{price} per månad och butik, exkl. moms.",
+      "days": "{days} dagar kvar av gratisperioden",
+      "oneDay": "1 dag kvar av gratisperioden",
+      "today": "Gratisperioden slutar i dag",
+      "choose": "Välj abonnemang",
+      "terms": "Se pris och villkor",
+      "setCountry": "Ange land för att se priset",
+      "ends": "Slutar {date}",
+      "optionalRate": "Du kan fortsätta för {price}/månad exkl. moms."
     }
   },
   "reconciliation": {

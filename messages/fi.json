@@ -2956,7 +2956,15 @@
       "subject": "Myymälän {store} maksuton jakso päättyy {date}",
       "pending": "Tilaus tai maksuyritys on jo olemassa. Päivitä sivu ja tarkista tila.",
       "reminder": "Myymälän {store} ensimmäinen maksu on suunniteltu päivälle {date}",
-      "rate": "{price} kuukaudessa myymälää kohti ilman arvonlisäveroa."
+      "rate": "{price} kuukaudessa myymälää kohti ilman arvonlisäveroa.",
+      "days": "Maksutonta jaksoa jäljellä {days} päivää",
+      "oneDay": "Maksutonta jaksoa jäljellä 1 päivä",
+      "today": "Maksuton jakso päättyy tänään",
+      "choose": "Valitse tilaus",
+      "terms": "Katso hinta ja ehdot",
+      "setCountry": "Näytä hinta valitsemalla maa",
+      "ends": "Päättyy {date}",
+      "optionalRate": "Voit jatkaa hintaan {price}/kk ilman arvonlisäveroa."
     }
   },
   "reconciliation": {

@@ -1,5 +1,6 @@
 import { intlLocale, type Dictionary } from '@/lib/i18n'
 import { NavigationLink as Link } from './navigation-warning'
+import { trialLabel, trialDeadline } from '@/lib/platform/trial-countdown'
 import { hostedPrice } from '@/lib/platform/hosted-prices'
 import type { PlanStatus } from '@/lib/engine/plans'
 
@@ -35,10 +36,21 @@ export function PlanPanel({
       >
         <h2>{h.title}</h2>
         <p>
-          <strong>{d.states[status.state]}</strong>
+          <strong>
+            {status.state === 'trial' && status.daysLeft != null
+              ? trialLabel(h, status.daysLeft)
+              : d.states[status.state]}
+          </strong>
         </p>
         {status.state === 'trial' && (
-          <p>{h.trial.replace('{date}', date(status.trialEndsAt) ?? '')}</p>
+          <p>
+            {h.trial.replace(
+              '{date}',
+              status.trialEndsAt
+                ? trialDeadline(status.trialEndsAt, intlLocale(locale))
+                : '',
+            )}
+          </p>
         )}
         {canJoin &&
           (price ? (

@@ -112,12 +112,53 @@ To pause sales, turn the switch off and keep the signed endpoint running.
   Inspect delivery outcomes before relying on the schedule.
 - `GET /api/automation/plan-notices` runs daily from Vercel Cron (06:15 UTC)
   with `Authorization: Bearer <CRON_SECRET>`, signs in as the billing actor,
-  renders the fixed template in the owner's language (`planNotices`) and
+  renders the notice in the owner's language and
   sends through the same allowlisted transport as seller e-mails
   (`SELLER_EMAIL_*`, falling back to the invitation settings). A store with
   no owner address is recorded as `none` and not retried.
 - See migration `20261229130000` and the hosted trial countdown tests for
   calendar boundaries, eligibility, rendering and delivery.
+
+### Optional hosted email templates
+
+Set `KOMISIO_PLAN_EMAIL` only on the server and redeploy. Supply trusted
+operator-authored content only. Never accept templates from tenants or
+expose the variable to the browser. The value is standard base64 of Brotli
+compressed UTF-8 JSON (128 KiB encoded and 2 MiB expanded maximum, subject
+to the host's lower environment limits). Use this version 1 structure:
+
+```json
+{
+  "version": 1,
+  "templates": {
+    "en.trial_start.country": {
+      "subject": "Trial end date for {{store}}",
+      "text": "{{store}} • {{deadline}}\nSelect your country at {{url}}",
+      "html": "<p>{{store}} • {{deadline}}</p><a href=\"{{url}}\">Select your country</a>"
+    }
+  },
+  "images": []
+}
+```
+
+- Keys are `locale.stage.mode`. Stages are the seven notice kinds above
+  plus `trial_today` for the last partial day. Mode is `price` when the
+  store country resolves to a rate and `country` otherwise. Include
+  `{{url}}` in both bodies. It opens the profile for a missing country
+  during or after a trial, or subscription settings otherwise.
+- Other placeholders are `{{store}}`, `{{days}}`, `{{price}}` (price mode
+  only), `{{shortDate}}`, `{{date}}`, `{{deadline}}` (date plus time unless
+  midnight) and `{{timestamp}}` (always includes time). Dates use Stockholm
+  time. Use days only for trial countdowns. Values are substituted once and
+  escaped in HTML. Use them only in text and quoted link attributes.
+- Optional PNGs are objects with an `id` and bare base64 `content`, referenced
+  as `src="cid:example"` for ID `example`. Up to four are sent inline.
+  The transport retries an explicit short rate limit once with the same
+  idempotency key. It never retries ambiguous delivery failures.
+- Invalid bundles fail validation before delivery. The build logs a count
+  and digest only. Missing variants and legacy billing use built-in plain
+  text. To roll back, remove the variable and redeploy. Never replay a
+  scheduled run to preview a template.
 
 ## Weekly brief
 

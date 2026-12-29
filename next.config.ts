@@ -1,4 +1,6 @@
 import type { NextConfig } from 'next'
+import { createHash } from 'node:crypto'
+import { loadPlanEmailPack } from './lib/platform/plan-email-pack'
 import {
   PHASE_DEVELOPMENT_SERVER,
   PHASE_PRODUCTION_BUILD,
@@ -69,6 +71,15 @@ const config: NextConfig = {
 export default async function nextConfig(phase: string): Promise<NextConfig> {
   if (phase !== PHASE_DEVELOPMENT_SERVER && phase !== PHASE_PRODUCTION_BUILD)
     return config
+  const source = process.env.KOMISIO_PLAN_EMAIL
+  if (source) {
+    const bundle = loadPlanEmailPack(source)
+    console.log(
+      'Validated subscription mail templates',
+      Object.keys(bundle!.templates).length,
+      createHash('sha256').update(source).digest('hex'),
+    )
+  }
   const prefix = await installStoreAppearance(
     process.env.KOMISIO_APPEARANCE,
     process.cwd(),

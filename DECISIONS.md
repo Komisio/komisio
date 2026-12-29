@@ -1,5 +1,7 @@
 # Technical decisions
 
+- 2026-12-29: #916 allows operators to supply trusted, server-only subscription notice templates with HTML, text and inline images. Default mail, recipients, consent, billing state, due dates and delivery keys remain unchanged.
+
 - 2026-12-28: #908 keeps price entry available during photo processing. The store-day browser check waits for Save and next to become enabled before pressing Enter, preserving the guard against saving without a pending photo.
 
 - 2026-12-28: #905 records expiry jobs without executing them in the disposable race database. Only the primary database can install pg_cron. Verify both active schedules there with pgTAP and preserve all deployed migrations.

@@ -5,6 +5,7 @@ export const helpTopics = [
   'fortnox-connect',
   'fortnox-first-export',
   'fortnox-recovery',
+  'getting-started',
   'integrations',
   'items-lifecycle',
   'labels',
@@ -15,6 +16,7 @@ export const helpTopics = [
   'seller-portal',
   'sellers-agreements',
   'sign-in-mfa',
+  'store-policy',
 ] as const
 export const helpRouteClaims: (HelpRoute & {
   topic: (typeof helpTopics)[number]
@@ -26,6 +28,7 @@ export const helpRouteClaims: (HelpRoute & {
     path: '/intake/accounting',
     view: 'reconciliation',
   },
+  { topic: 'getting-started', path: '/' },
   { topic: 'integrations', path: '/intake/integrations' },
   { topic: 'items-lifecycle', path: '/intake/items' },
   { topic: 'items-lifecycle', path: '/intake/items/[id]' },
@@ -57,6 +60,7 @@ export const helpRouteClaims: (HelpRoute & {
   { topic: 'sellers-agreements', path: '/intake/sellers/email' },
   { topic: 'sellers-agreements', path: '/intake/agreements' },
   { topic: 'sign-in-mfa', path: '/account' },
+  { topic: 'store-policy', path: '/settings', tab: 'policy' },
 ]
 export const helpContent: Record<
   string,
@@ -3872,6 +3876,628 @@ export const helpContent: Record<
         },
       ],
       text: 'Distingui un invio fermato da una risposta mancante. La registrazione potrebbe già esistere anche senza risposta.\nSe Komisio indica esplicitamente che l’invio si è fermato prima della registrazione, correggi la causa e usa il tentativo proposto. Se l’invio è in attesa o l’esito è incerto, non inviare di nuovo. Chiedi al proprietario di confrontare il documento con le registrazioni nel database aziendale Fortnox associato all’invio. Confronta data, importi e tutte le righe. Se esiste una registrazione corrispondente, il proprietario può registrare serie, numero, esercizio e prove tramite la conferma sulla riga dell’esportazione. Se la registrazione non si trova, chiedi al gestore dell’installazione di aiutare nell’indagine. L’assenza non autorizza un altro invio. Non cancellare o ricreare documenti per aggirare il blocco.\nLa riconciliazione registra il controllo del proprietario, non una verifica automatica di Fortnox. Personale e amministratori possono leggere l’aiuto; solo il proprietario può registrare questa conferma.',
+    },
+  },
+  'getting-started': {
+    sv: {
+      title: 'Kom igång med butiken',
+      summary:
+        'Börja med en säljare och den första varan. Välj när ni ska sätta pris och hitta tillbaka till arbetet nästa dag.',
+      routes: [{ path: '/' }],
+      taskLinks: [
+        { href: '/intake/quick', label: 'Sätt pris direkt' },
+        { href: '/intake#bag-receiving', label: 'Ta emot nu, sortera senare' },
+        {
+          href: '/intake?state=open#bag-queue',
+          label: 'Fortsätt med en inlämning',
+        },
+        { href: '/intake/import', label: 'Importera säljare' },
+        {
+          href: '/help/store-policy',
+          label: 'Provision, moms och butikspolicy',
+        },
+        { href: '/help/sales-day-close', label: 'Försäljning' },
+      ],
+      externalLinks: [],
+      lastReviewed: '2026-12-29',
+      machineTranslated: false,
+      body: [
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Välj först vem som lämnar in. Den personen kallas säljare i Komisio. Du kan lägga till en ny säljare direkt i nästa steg.',
+            },
+          ],
+        },
+        {
+          type: 'heading',
+          depth: 2,
+          children: [{ type: 'text', value: 'Sätt pris direkt' }],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Sök först så att säljaren inte redan finns. Välj säljaren och kontrollera beskrivning och pris. Använd ',
+            },
+            {
+              type: 'strong',
+              children: [{ type: 'text', value: 'Spara och nästa' }],
+            },
+            {
+              type: 'text',
+              value:
+                ' för att behålla säljaren. Foto och fler uppgifter kan läggas till vid behov.',
+            },
+          ],
+        },
+        {
+          type: 'heading',
+          depth: 2,
+          children: [{ type: 'text', value: 'Ta emot nu, sortera senare' }],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Mottagandet bekräftar att varorna finns i butikens förvar. Varje vara godkänns för försäljning separat.',
+            },
+          ],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Kontrollera inlämningsnumret och säljaren när du fortsätter från översikten. Antalet visar registrerade varor. Markera inlämningen som färdig först när ni har gått igenom allt.',
+            },
+          ],
+        },
+      ],
+      text: 'Välj först vem som lämnar in. Den personen kallas säljare i Komisio. Du kan lägga till en ny säljare direkt i nästa steg.\nSätt pris direkt\nSök först så att säljaren inte redan finns. Välj säljaren och kontrollera beskrivning och pris. Använd  Spara och nästa  för att behålla säljaren. Foto och fler uppgifter kan läggas till vid behov.\nTa emot nu, sortera senare\nMottagandet bekräftar att varorna finns i butikens förvar. Varje vara godkänns för försäljning separat.\nKontrollera inlämningsnumret och säljaren när du fortsätter från översikten. Antalet visar registrerade varor. Markera inlämningen som färdig först när ni har gått igenom allt.',
+    },
+    en: {
+      title: 'Get started with your store',
+      summary:
+        'Start with a seller and your first item. Choose when to price it and how to resume later.',
+      routes: [{ path: '/' }],
+      taskLinks: [
+        { href: '/intake/quick', label: 'Price items now' },
+        { href: '/intake#bag-receiving', label: 'Receive now, sort later' },
+        { href: '/intake?state=open#bag-queue', label: 'Continue a drop-off' },
+        { href: '/intake/import', label: 'Import sellers' },
+        {
+          href: '/help/store-policy',
+          label: 'Commission, VAT and store policy',
+        },
+        { href: '/help/sales-day-close', label: 'Sales' },
+      ],
+      externalLinks: [],
+      lastReviewed: '2026-12-29',
+      machineTranslated: false,
+      body: [
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Start with the person bringing the items, called the seller in Komisio. You can add a new seller on the next screen.',
+            },
+          ],
+        },
+        {
+          type: 'heading',
+          depth: 2,
+          children: [{ type: 'text', value: 'Price items now' }],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Check for duplicates before adding a seller. Select the seller, check the description and price, then save and continue with the same seller. Add a photo or more details if needed.',
+            },
+          ],
+        },
+        {
+          type: 'heading',
+          depth: 2,
+          children: [{ type: 'text', value: 'Receive now, sort later' }],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'This receipt records that the store took custody. Each item is accepted for sale separately.',
+            },
+          ],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Check the receipt number and seller when resuming from the dashboard. The count shows registered items. Mark the drop-off complete only after reviewing everything.',
+            },
+          ],
+        },
+      ],
+      text: 'Start with the person bringing the items, called the seller in Komisio. You can add a new seller on the next screen.\nPrice items now\nCheck for duplicates before adding a seller. Select the seller, check the description and price, then save and continue with the same seller. Add a photo or more details if needed.\nReceive now, sort later\nThis receipt records that the store took custody. Each item is accepted for sale separately.\nCheck the receipt number and seller when resuming from the dashboard. The count shows registered items. Mark the drop-off complete only after reviewing everything.',
+    },
+    no: {
+      title: 'Kom i gang med butikken',
+      summary:
+        'Begynn med en selger og den første varen. Velg når du vil sette pris og finn tilbake til arbeidet.',
+      routes: [{ path: '/' }],
+      taskLinks: [
+        { href: '/intake/quick', label: 'Sett pris med en gang' },
+        { href: '/intake#bag-receiving', label: 'Ta imot nå, sorter senere' },
+        {
+          href: '/intake?state=open#bag-queue',
+          label: 'Fortsett med en innlevering',
+        },
+        { href: '/intake/import', label: 'Importer innleverere' },
+        {
+          href: '/help/store-policy',
+          label: 'Provisjon, mva. og butikkvilkår',
+        },
+        { href: '/help/sales-day-close', label: 'Salg' },
+      ],
+      externalLinks: [],
+      lastReviewed: '2026-12-29',
+      machineTranslated: true,
+      body: [
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Start med personen som leverer varene. I Komisio kalles personen selger. Du kan legge til en ny selger på neste side.',
+            },
+          ],
+        },
+        {
+          type: 'heading',
+          depth: 2,
+          children: [{ type: 'text', value: 'Sett pris med en gang' }],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Søk før du legger til en selger. Velg selgeren, kontroller beskrivelse og pris og lagre for å fortsette med samme selger. Legg til bilde ved behov.',
+            },
+          ],
+        },
+        {
+          type: 'heading',
+          depth: 2,
+          children: [{ type: 'text', value: 'Ta imot nå, sorter senere' }],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Mottaket bekrefter at butikken tok imot varene. Hver vare godkjennes for salg separat.',
+            },
+          ],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Kontroller nummer og selger fra oversikten. Antallet viser registrerte varer. Marker ferdig når alt er gjennomgått.',
+            },
+          ],
+        },
+      ],
+      text: 'Start med personen som leverer varene. I Komisio kalles personen selger. Du kan legge til en ny selger på neste side.\nSett pris med en gang\nSøk før du legger til en selger. Velg selgeren, kontroller beskrivelse og pris og lagre for å fortsette med samme selger. Legg til bilde ved behov.\nTa imot nå, sorter senere\nMottaket bekrefter at butikken tok imot varene. Hver vare godkjennes for salg separat.\nKontroller nummer og selger fra oversikten. Antallet viser registrerte varer. Marker ferdig når alt er gjennomgått.',
+    },
+    dk: {
+      title: 'Kom i gang med butikken',
+      summary:
+        'Start med en sælger og den første vare. Vælg hvornår du sætter pris, og find tilbage til arbejdet.',
+      routes: [{ path: '/' }],
+      taskLinks: [
+        { href: '/intake/quick', label: 'Sæt pris med det samme' },
+        { href: '/intake#bag-receiving', label: 'Modtag nu, sortér senere' },
+        {
+          href: '/intake?state=open#bag-queue',
+          label: 'Fortsæt med en indlevering',
+        },
+        { href: '/intake/import', label: 'Importér indleverere' },
+        {
+          href: '/help/store-policy',
+          label: 'Provision, moms og butikspolitik',
+        },
+        { href: '/help/sales-day-close', label: 'Salg' },
+      ],
+      externalLinks: [],
+      lastReviewed: '2026-12-29',
+      machineTranslated: true,
+      body: [
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Vælg først den person, der afleverer varerne. I Komisio kaldes personen sælger. Du kan tilføje en ny sælger på næste side.',
+            },
+          ],
+        },
+        {
+          type: 'heading',
+          depth: 2,
+          children: [{ type: 'text', value: 'Sæt pris med det samme' }],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Søg før du opretter sælgeren. Vælg sælger, tjek beskrivelse og pris, og gem for at fortsætte med samme sælger. Tilføj billede efter behov.',
+            },
+          ],
+        },
+        {
+          type: 'heading',
+          depth: 2,
+          children: [{ type: 'text', value: 'Modtag nu, sortér senere' }],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Modtagelsen bekræfter, at butikken har taget imod varerne. Hver vare godkendes særskilt til salg.',
+            },
+          ],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Tjek nummer og sælger fra oversigten. Antallet viser registrerede varer. Markér først som færdig, når alt er gennemgået.',
+            },
+          ],
+        },
+      ],
+      text: 'Vælg først den person, der afleverer varerne. I Komisio kaldes personen sælger. Du kan tilføje en ny sælger på næste side.\nSæt pris med det samme\nSøg før du opretter sælgeren. Vælg sælger, tjek beskrivelse og pris, og gem for at fortsætte med samme sælger. Tilføj billede efter behov.\nModtag nu, sortér senere\nModtagelsen bekræfter, at butikken har taget imod varerne. Hver vare godkendes særskilt til salg.\nTjek nummer og sælger fra oversigten. Antallet viser registrerede varer. Markér først som færdig, når alt er gennemgået.',
+    },
+    fi: {
+      title: 'Aloita kaupan käyttö',
+      summary:
+        'Aloita myyjästä ja ensimmäisestä tuotteesta. Valitse hinnoittelun ajankohta ja jatka myöhemmin.',
+      routes: [{ path: '/' }],
+      taskLinks: [
+        { href: '/intake/quick', label: 'Hinnoittele heti' },
+        {
+          href: '/intake#bag-receiving',
+          label: 'Ota vastaan nyt, lajittele myöhemmin',
+        },
+        { href: '/intake?state=open#bag-queue', label: 'Jatka vastaanottoa' },
+        { href: '/intake/import', label: 'Tuo tuojat' },
+        { href: '/help/store-policy', label: 'Provisio, ALV ja kaupan ehdot' },
+        { href: '/help/sales-day-close', label: 'Myynti' },
+      ],
+      externalLinks: [],
+      lastReviewed: '2026-12-29',
+      machineTranslated: true,
+      body: [
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Valitse ensin tavaroiden tuoja. Komisiossa häntä kutsutaan myyjäksi. Voit lisätä uuden myyjän seuraavassa vaiheessa.',
+            },
+          ],
+        },
+        {
+          type: 'heading',
+          depth: 2,
+          children: [{ type: 'text', value: 'Hinnoittele heti' }],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Etsi myyjä ennen uuden lisäämistä. Valitse myyjä, tarkista kuvaus ja hinta ja tallenna jatkaaksesi saman myyjän kanssa. Lisää kuva tarvittaessa.',
+            },
+          ],
+        },
+        {
+          type: 'heading',
+          depth: 2,
+          children: [
+            { type: 'text', value: 'Ota vastaan nyt, lajittele myöhemmin' },
+          ],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Vastaanotto vahvistaa tavaroiden siirtymisen kaupan haltuun. Jokainen tuote hyväksytään myyntiin erikseen.',
+            },
+          ],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Tarkista numero ja myyjä etusivulta. Määrä kertoo kirjatut tuotteet. Merkitse valmiiksi vasta tarkistettuasi kaiken.',
+            },
+          ],
+        },
+      ],
+      text: 'Valitse ensin tavaroiden tuoja. Komisiossa häntä kutsutaan myyjäksi. Voit lisätä uuden myyjän seuraavassa vaiheessa.\nHinnoittele heti\nEtsi myyjä ennen uuden lisäämistä. Valitse myyjä, tarkista kuvaus ja hinta ja tallenna jatkaaksesi saman myyjän kanssa. Lisää kuva tarvittaessa.\nOta vastaan nyt, lajittele myöhemmin\nVastaanotto vahvistaa tavaroiden siirtymisen kaupan haltuun. Jokainen tuote hyväksytään myyntiin erikseen.\nTarkista numero ja myyjä etusivulta. Määrä kertoo kirjatut tuotteet. Merkitse valmiiksi vasta tarkistettuasi kaiken.',
+    },
+    de: {
+      title: 'Erste Schritte im Laden',
+      summary:
+        'Beginne mit einem Verkäufer und dem ersten Artikel. Entscheide, wann du Preise festlegst und wie du später fortfährst.',
+      routes: [{ path: '/' }],
+      taskLinks: [
+        { href: '/intake/quick', label: 'Sofort auszeichnen' },
+        {
+          href: '/intake#bag-receiving',
+          label: 'Jetzt annehmen, später sortieren',
+        },
+        { href: '/intake?state=open#bag-queue', label: 'Annahme fortsetzen' },
+        { href: '/intake/import', label: 'Einlieferer importieren' },
+        {
+          href: '/help/store-policy',
+          label: 'Provision, Umsatzsteuer und Ladenrichtlinie',
+        },
+        { href: '/help/sales-day-close', label: 'Verkäufe' },
+      ],
+      externalLinks: [],
+      lastReviewed: '2026-12-29',
+      machineTranslated: true,
+      body: [
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Wähle zuerst die Person, die die Waren bringt. In Komisio heißt sie Verkäufer. Du kannst im nächsten Schritt einen Verkäufer anlegen.',
+            },
+          ],
+        },
+        {
+          type: 'heading',
+          depth: 2,
+          children: [{ type: 'text', value: 'Sofort auszeichnen' }],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Suche vor dem Anlegen nach dem Verkäufer. Prüfe Beschreibung und Preis und speichere, um mit demselben Verkäufer fortzufahren. Ein Foto ist optional.',
+            },
+          ],
+        },
+        {
+          type: 'heading',
+          depth: 2,
+          children: [
+            { type: 'text', value: 'Jetzt annehmen, später sortieren' },
+          ],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Die Annahme bestätigt die Übergabe an den Laden. Jeder Artikel wird einzeln zum Verkauf freigegeben.',
+            },
+          ],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Prüfe Nummer und Verkäufer in der Übersicht. Gezählt werden erfasste Artikel. Schließe erst nach der vollständigen Durchsicht ab.',
+            },
+          ],
+        },
+      ],
+      text: 'Wähle zuerst die Person, die die Waren bringt. In Komisio heißt sie Verkäufer. Du kannst im nächsten Schritt einen Verkäufer anlegen.\nSofort auszeichnen\nSuche vor dem Anlegen nach dem Verkäufer. Prüfe Beschreibung und Preis und speichere, um mit demselben Verkäufer fortzufahren. Ein Foto ist optional.\nJetzt annehmen, später sortieren\nDie Annahme bestätigt die Übergabe an den Laden. Jeder Artikel wird einzeln zum Verkauf freigegeben.\nPrüfe Nummer und Verkäufer in der Übersicht. Gezählt werden erfasste Artikel. Schließe erst nach der vollständigen Durchsicht ab.',
+    },
+    es: {
+      title: 'Primeros pasos en la tienda',
+      summary:
+        'Empieza con un vendedor y un artículo. Elige cuándo fijar el precio y cómo continuar más tarde.',
+      routes: [{ path: '/' }],
+      taskLinks: [
+        { href: '/intake/quick', label: 'Fijar el precio ahora' },
+        {
+          href: '/intake#bag-receiving',
+          label: 'Recibir ahora y clasificar después',
+        },
+        {
+          href: '/intake?state=open#bag-queue',
+          label: 'Continuar una entrega',
+        },
+        { href: '/intake/import', label: 'Importar depositantes' },
+        {
+          href: '/help/store-policy',
+          label: 'Comisión, IVA y condiciones de la tienda',
+        },
+        { href: '/help/sales-day-close', label: 'Ventas' },
+      ],
+      externalLinks: [],
+      lastReviewed: '2026-12-29',
+      machineTranslated: true,
+      body: [
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Elige primero a la persona que entrega los artículos. En Komisio se llama vendedor. Puedes añadirla en el siguiente paso.',
+            },
+          ],
+        },
+        {
+          type: 'heading',
+          depth: 2,
+          children: [{ type: 'text', value: 'Fijar el precio ahora' }],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Busca al vendedor antes de crearlo. Selecciona al vendedor, comprueba la descripción y el precio y guarda para continuar con él. Añade una foto si hace falta.',
+            },
+          ],
+        },
+        {
+          type: 'heading',
+          depth: 2,
+          children: [
+            { type: 'text', value: 'Recibir ahora y clasificar después' },
+          ],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'La recepción confirma la custodia de la tienda. Cada artículo se acepta para la venta por separado.',
+            },
+          ],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Comprueba el número y el vendedor en el resumen. Se cuentan los artículos registrados. Termina solo cuando hayas revisado todo.',
+            },
+          ],
+        },
+      ],
+      text: 'Elige primero a la persona que entrega los artículos. En Komisio se llama vendedor. Puedes añadirla en el siguiente paso.\nFijar el precio ahora\nBusca al vendedor antes de crearlo. Selecciona al vendedor, comprueba la descripción y el precio y guarda para continuar con él. Añade una foto si hace falta.\nRecibir ahora y clasificar después\nLa recepción confirma la custodia de la tienda. Cada artículo se acepta para la venta por separado.\nComprueba el número y el vendedor en el resumen. Se cuentan los artículos registrados. Termina solo cuando hayas revisado todo.',
+    },
+    it: {
+      title: 'Primi passi in negozio',
+      summary:
+        'Inizia con un venditore e un articolo. Scegli quando fissare il prezzo e come riprendere il lavoro.',
+      routes: [{ path: '/' }],
+      taskLinks: [
+        { href: '/intake/quick', label: 'Assegna il prezzo ora' },
+        { href: '/intake#bag-receiving', label: 'Ricevi ora, ordina dopo' },
+        {
+          href: '/intake?state=open#bag-queue',
+          label: 'Riprendi una consegna',
+        },
+        { href: '/intake/import', label: 'Importa conferenti' },
+        {
+          href: '/help/store-policy',
+          label: 'Commissione, IVA e condizioni del negozio',
+        },
+        { href: '/help/sales-day-close', label: 'Vendite' },
+      ],
+      externalLinks: [],
+      lastReviewed: '2026-12-29',
+      machineTranslated: true,
+      body: [
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Scegli prima chi consegna gli articoli. In Komisio si chiama venditore. Puoi aggiungere un venditore nel prossimo passaggio.',
+            },
+          ],
+        },
+        {
+          type: 'heading',
+          depth: 2,
+          children: [{ type: 'text', value: 'Assegna il prezzo ora' }],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Cerca il venditore prima di aggiungerlo. Selezionalo, verifica descrizione e prezzo e salva per proseguire con lo stesso venditore. Aggiungi una foto se serve.',
+            },
+          ],
+        },
+        {
+          type: 'heading',
+          depth: 2,
+          children: [{ type: 'text', value: 'Ricevi ora, ordina dopo' }],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'La ricevuta conferma la presa in custodia. Ogni articolo viene accettato per la vendita separatamente.',
+            },
+          ],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Controlla numero e venditore nel riepilogo. Il conteggio indica gli articoli registrati. Chiudi solo dopo aver verificato tutto.',
+            },
+          ],
+        },
+      ],
+      text: 'Scegli prima chi consegna gli articoli. In Komisio si chiama venditore. Puoi aggiungere un venditore nel prossimo passaggio.\nAssegna il prezzo ora\nCerca il venditore prima di aggiungerlo. Selezionalo, verifica descrizione e prezzo e salva per proseguire con lo stesso venditore. Aggiungi una foto se serve.\nRicevi ora, ordina dopo\nLa ricevuta conferma la presa in custodia. Ogni articolo viene accettato per la vendita separatamente.\nControlla numero e venditore nel riepilogo. Il conteggio indica gli articoli registrati. Chiudi solo dopo aver verificato tutto.',
     },
   },
   integrations: {
@@ -7962,6 +8588,11 @@ export const helpContent: Record<
         'Kontrollera registrerade försäljningar och skapa underlag för butikens bokföring.',
       routes: [{ path: '/intake/sales' }, { path: '/intake/sales/[id]' }],
       taskLinks: [
+        {
+          href: '/intake/sales#sales-manual',
+          label: 'Registrera en genomförd försäljning',
+        },
+        { href: '/help/store-policy', label: 'Provision och moms' },
         { href: '/intake/sales', label: 'Öppna försäljningar' },
         { href: '/intake/accounting', label: 'Öppna dagsavslut' },
         {
@@ -7970,7 +8601,7 @@ export const helpContent: Record<
         },
       ],
       externalLinks: [],
-      lastReviewed: '2026-10-20',
+      lastReviewed: '2026-12-29',
       machineTranslated: false,
       body: [
         {
@@ -7980,6 +8611,81 @@ export const helpContent: Record<
               type: 'text',
               value:
                 'Kontrollera registrerade försäljningar och skapa underlag för butikens bokföring.',
+            },
+          ],
+        },
+        {
+          type: 'heading',
+          depth: 2,
+          children: [{ type: 'text', value: 'Första försäljningen' }],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Kontrollera först att försäljningen inte redan finns från en kassakoppling. Komisio registrerar en genomförd försäljning. Betalningen tar du emot separat.',
+            },
+          ],
+        },
+        {
+          type: 'list',
+          ordered: true,
+          start: 1,
+          children: [
+            {
+              type: 'listItem',
+              children: [
+                {
+                  type: 'paragraph',
+                  children: [
+                    { type: 'text', value: 'Öppna varan och välj ' },
+                    {
+                      type: 'strong',
+                      children: [{ type: 'text', value: 'Markera som såld' }],
+                    },
+                    { type: 'text', value: ' eller sök fram den under ' },
+                    {
+                      type: 'strong',
+                      children: [
+                        { type: 'text', value: 'Registrera manuellt' },
+                      ],
+                    },
+                    { type: 'text', value: '.' },
+                  ],
+                },
+              ],
+            },
+            {
+              type: 'listItem',
+              children: [
+                {
+                  type: 'paragraph',
+                  children: [
+                    {
+                      type: 'text',
+                      value:
+                        'Kontrollera faktiskt försäljningspris och betalningssätt. Om ett momsval saknas, följ länken till momshanteringen och återgå till varukorgen.',
+                    },
+                  ],
+                },
+              ],
+            },
+            {
+              type: 'listItem',
+              children: [
+                {
+                  type: 'paragraph',
+                  children: [
+                    {
+                      type: 'text',
+                      value:
+                        'Granska beloppen på nytt innan du bekräftar. Öppna kvittot när du ser att försäljningen är registrerad.',
+                    },
+                  ],
+                },
+              ],
             },
           ],
         },
@@ -8080,7 +8786,7 @@ export const helpContent: Record<
           ],
         },
       ],
-      text: 'Kontrollera registrerade försäljningar och skapa underlag för butikens bokföring.\nKontrollera försäljningen\nÖppna Försäljningar och använd sökningen och filtren för att hitta rätt händelse. Öppna en försäljning för att se vilka varor och belopp som registrerats.\nOm en försäljning saknas efter en kassaförsäljning, kontrollera kassakopplingens synkstatus. Registrera inte samma försäljning en gång till för att rätta en oklar synkning.\nSkapa bokföringsunderlaget\nÖppna Bokföring och välj datum för dagsavslutet. Granska beloppen och butikens kontoplan innan du förbereder en export. Följ exportens status i avstämningen. Läs den separata hjälpen för anslutning och skickning till bokföringssystemet.\nEtt dagsavslut är ett sparat underlag. Det innebär inte att beloppen har bokförts hos ditt bokföringssystem. Senare händelser kan kräva en ny version.',
+      text: 'Kontrollera registrerade försäljningar och skapa underlag för butikens bokföring.\nFörsta försäljningen\nKontrollera först att försäljningen inte redan finns från en kassakoppling. Komisio registrerar en genomförd försäljning. Betalningen tar du emot separat.\nÖppna varan och välj  Markera som såld  eller sök fram den under  Registrera manuellt . Kontrollera faktiskt försäljningspris och betalningssätt. Om ett momsval saknas, följ länken till momshanteringen och återgå till varukorgen. Granska beloppen på nytt innan du bekräftar. Öppna kvittot när du ser att försäljningen är registrerad.\nKontrollera försäljningen\nÖppna Försäljningar och använd sökningen och filtren för att hitta rätt händelse. Öppna en försäljning för att se vilka varor och belopp som registrerats.\nOm en försäljning saknas efter en kassaförsäljning, kontrollera kassakopplingens synkstatus. Registrera inte samma försäljning en gång till för att rätta en oklar synkning.\nSkapa bokföringsunderlaget\nÖppna Bokföring och välj datum för dagsavslutet. Granska beloppen och butikens kontoplan innan du förbereder en export. Följ exportens status i avstämningen. Läs den separata hjälpen för anslutning och skickning till bokföringssystemet.\nEtt dagsavslut är ett sparat underlag. Det innebär inte att beloppen har bokförts hos ditt bokföringssystem. Senare händelser kan kräva en ny version.',
     },
     en: {
       title: 'Sales and day closes',
@@ -8088,12 +8794,17 @@ export const helpContent: Record<
         'Check recorded sales and prepare the store’s accounting evidence.',
       routes: [{ path: '/intake/sales' }, { path: '/intake/sales/[id]' }],
       taskLinks: [
+        {
+          href: '/intake/sales#sales-manual',
+          label: 'Record a completed sale',
+        },
+        { href: '/help/store-policy', label: 'Commission and VAT' },
         { href: '/intake/sales', label: 'Open sales' },
         { href: '/intake/accounting', label: 'Open day closes' },
         { href: '/help/fortnox-first-export', label: 'First export help' },
       ],
       externalLinks: [],
-      lastReviewed: '2026-10-20',
+      lastReviewed: '2026-12-29',
       machineTranslated: false,
       body: [
         {
@@ -8103,6 +8814,73 @@ export const helpContent: Record<
               type: 'text',
               value:
                 'Check recorded sales and prepare the store’s accounting evidence.',
+            },
+          ],
+        },
+        {
+          type: 'heading',
+          depth: 2,
+          children: [{ type: 'text', value: 'First sale' }],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Check for a connected checkout record first. Record only a completed sale. Take payment separately.',
+            },
+          ],
+        },
+        {
+          type: 'list',
+          ordered: true,
+          start: 1,
+          children: [
+            {
+              type: 'listItem',
+              children: [
+                {
+                  type: 'paragraph',
+                  children: [
+                    {
+                      type: 'text',
+                      value:
+                        'Mark the item as sold on the item page or find it under manual entry.',
+                    },
+                  ],
+                },
+              ],
+            },
+            {
+              type: 'listItem',
+              children: [
+                {
+                  type: 'paragraph',
+                  children: [
+                    {
+                      type: 'text',
+                      value:
+                        'Check the actual price and payment method. If VAT settings are missing, follow the link and return to your cart.',
+                    },
+                  ],
+                },
+              ],
+            },
+            {
+              type: 'listItem',
+              children: [
+                {
+                  type: 'paragraph',
+                  children: [
+                    {
+                      type: 'text',
+                      value:
+                        'Review the prices again before confirming. Open the receipt after confirmation.',
+                    },
+                  ],
+                },
+              ],
             },
           ],
         },
@@ -8206,7 +8984,7 @@ export const helpContent: Record<
           ],
         },
       ],
-      text: "Check recorded sales and prepare the store’s accounting evidence.\nCheck the sale\nOpen Sales and use search and filters to find the event. Open a sale to see its recorded items and amounts.\nIf a POS sale is missing, check the integration's synchronization status. Do not register the same sale again to resolve an uncertain synchronization.\nPrepare the accounting evidence\nOpen Accounting and choose the date for the day close. Review the amounts and the store's account map before preparing an export. Follow the export in Reconciliation. Use the separate connection and sending guides for the accounting system.\nA day close is saved evidence. It does not mean that the amounts have been booked in your accounting system. Later events may require a new version.",
+      text: "Check recorded sales and prepare the store’s accounting evidence.\nFirst sale\nCheck for a connected checkout record first. Record only a completed sale. Take payment separately.\nMark the item as sold on the item page or find it under manual entry. Check the actual price and payment method. If VAT settings are missing, follow the link and return to your cart. Review the prices again before confirming. Open the receipt after confirmation.\nCheck the sale\nOpen Sales and use search and filters to find the event. Open a sale to see its recorded items and amounts.\nIf a POS sale is missing, check the integration's synchronization status. Do not register the same sale again to resolve an uncertain synchronization.\nPrepare the accounting evidence\nOpen Accounting and choose the date for the day close. Review the amounts and the store's account map before preparing an export. Follow the export in Reconciliation. Use the separate connection and sending guides for the accounting system.\nA day close is saved evidence. It does not mean that the amounts have been booked in your accounting system. Later events may require a new version.",
     },
   },
   'seller-portal': {
@@ -9015,6 +9793,527 @@ export const helpContent: Record<
         },
       ],
       text: "Manage your account and get help if you cannot sign in.\nYour account\nIn My account you can change profile details, language and password. Use an email address you can access and complete confirmation when requested.\nAdd extra sign-in protection\nOpen two-factor authentication on the account page. Add the account to your authenticator app by scanning the QR code privately. Enter the app's current code to confirm activation.\nWhen two-factor authentication is required, enter a current code during sign-in.\nIf you are locked out\nUse password recovery on the sign-in page if you have forgotten your password. If you have lost access to your authenticator, contact support for recovery help. Help contains contact details; if you cannot sign in, use the service's support contact.\nNever send passwords, QR codes or current one-time codes to support. Two-factor recovery requires operator checks and is not a shortcut around sign-in protection.",
+    },
+  },
+  'store-policy': {
+    sv: {
+      title: 'Provision, moms och butikspolicy',
+      summary:
+        'Se vilka villkor som följer med en vara och vad ägaren behöver granska innan en försäljning kan registreras.',
+      routes: [{ path: '/settings', tab: 'policy' }],
+      taskLinks: [
+        {
+          href: '/settings#policy-section-economy',
+          label: 'Butikens provision (%)',
+        },
+        { href: '/settings#policy-section-vat', label: 'Öppna momshantering' },
+        { href: '/intake/items', label: 'Varor' },
+        { href: '/help/sales-day-close', label: 'Försäljning' },
+      ],
+      externalLinks: [],
+      lastReviewed: '2026-12-29',
+      machineTranslated: false,
+      body: [
+        {
+          type: 'heading',
+          depth: 2,
+          children: [{ type: 'text', value: 'Butikens grundvillkor' }],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Butikens provision är den andel som butiken tar för att sälja varan. Granska procentsats, beräkningsgrund och säljperiod före godkännandet. För en redan godkänd vara öppnar du ',
+            },
+            { type: 'strong', children: [{ type: 'text', value: 'Villkor' }] },
+            {
+              type: 'text',
+              value:
+                ' på varusidan. En ny butikspolicy ändrar inte den provision som sparats på varan.',
+            },
+          ],
+        },
+        {
+          type: 'heading',
+          depth: 2,
+          children: [
+            { type: 'text', value: 'Välj momshantering före försäljning' },
+          ],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Granska med din redovisningskonsult vilka val som gäller för era varor. Komisio kontrollerar momshanteringen per vara när försäljningen registreras.',
+            },
+          ],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'En publicerad standardpolicy kan fortfarande sakna momsval. En ägare eller administratör behöver granska och publicera valet. Kontrollera sedan varan och priset på nytt. En försäljning registreras först när du bekräftar den.',
+            },
+          ],
+        },
+      ],
+      text: 'Butikens grundvillkor\nButikens provision är den andel som butiken tar för att sälja varan. Granska procentsats, beräkningsgrund och säljperiod före godkännandet. För en redan godkänd vara öppnar du  Villkor  på varusidan. En ny butikspolicy ändrar inte den provision som sparats på varan.\nVälj momshantering före försäljning\nGranska med din redovisningskonsult vilka val som gäller för era varor. Komisio kontrollerar momshanteringen per vara när försäljningen registreras.\nEn publicerad standardpolicy kan fortfarande sakna momsval. En ägare eller administratör behöver granska och publicera valet. Kontrollera sedan varan och priset på nytt. En försäljning registreras först när du bekräftar den.',
+    },
+    en: {
+      title: 'Commission, VAT and store policy',
+      summary:
+        'Find the terms saved with an item and what to review before recording a sale.',
+      routes: [{ path: '/settings', tab: 'policy' }],
+      taskLinks: [
+        {
+          href: '/settings#policy-section-economy',
+          label: 'Store commission (%)',
+        },
+        { href: '/settings#policy-section-vat', label: 'Open VAT settings' },
+        { href: '/intake/items', label: 'Goods' },
+        { href: '/help/sales-day-close', label: 'Sales' },
+      ],
+      externalLinks: [],
+      lastReviewed: '2026-12-29',
+      machineTranslated: false,
+      body: [
+        {
+          type: 'heading',
+          depth: 2,
+          children: [{ type: 'text', value: 'Store defaults' }],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Review the store’s commission rate, calculation basis and sale period before acceptance. For an accepted item open its terms. A new policy does not change the commission saved with that item.',
+            },
+          ],
+        },
+        {
+          type: 'heading',
+          depth: 2,
+          children: [
+            { type: 'text', value: 'Choose VAT treatment before selling' },
+          ],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Review the settings for your goods with your accountant. Komisio checks VAT treatment per item when recording a sale.',
+            },
+          ],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Published defaults can still lack a VAT setting. An owner or admin must review and publish the choice. Check the item and price again before confirming the sale.',
+            },
+          ],
+        },
+      ],
+      text: 'Store defaults\nReview the store’s commission rate, calculation basis and sale period before acceptance. For an accepted item open its terms. A new policy does not change the commission saved with that item.\nChoose VAT treatment before selling\nReview the settings for your goods with your accountant. Komisio checks VAT treatment per item when recording a sale.\nPublished defaults can still lack a VAT setting. An owner or admin must review and publish the choice. Check the item and price again before confirming the sale.',
+    },
+    no: {
+      title: 'Provisjon, mva. og butikkvilkår',
+      summary: 'Se vilkårene for varen og hva som må kontrolleres før salg.',
+      routes: [{ path: '/settings', tab: 'policy' }],
+      taskLinks: [
+        {
+          href: '/settings#policy-section-economy',
+          label: 'Butikkens kommisjon (%)',
+        },
+        {
+          href: '/settings#policy-section-vat',
+          label: 'Åpne momsinnstillinger',
+        },
+        { href: '/intake/items', label: 'Varer' },
+        { href: '/help/sales-day-close', label: 'Salg' },
+      ],
+      externalLinks: [],
+      lastReviewed: '2026-12-29',
+      machineTranslated: true,
+      body: [
+        {
+          type: 'heading',
+          depth: 2,
+          children: [{ type: 'text', value: 'Butikkens standardvilkår' }],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Sjekk butikkens provisjon, beregningsgrunnlag og salgsperiode før godkjenning. En ny policy endrer ikke lagret provisjon. Se vilkårene på varen.',
+            },
+          ],
+        },
+        {
+          type: 'heading',
+          depth: 2,
+          children: [{ type: 'text', value: 'Velg mva-behandling før salg' }],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Gå gjennom valgene for varene med regnskapsføreren. Komisio kontrollerer mva. per vare ved registrering av salg.',
+            },
+          ],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Publiserte standardvilkår kan mangle mva-valg. Eier eller administrator må gjennomgå og publisere valget. Kontroller vare og pris på nytt før du bekrefter.',
+            },
+          ],
+        },
+      ],
+      text: 'Butikkens standardvilkår\nSjekk butikkens provisjon, beregningsgrunnlag og salgsperiode før godkjenning. En ny policy endrer ikke lagret provisjon. Se vilkårene på varen.\nVelg mva-behandling før salg\nGå gjennom valgene for varene med regnskapsføreren. Komisio kontrollerer mva. per vare ved registrering av salg.\nPubliserte standardvilkår kan mangle mva-valg. Eier eller administrator må gjennomgå og publisere valget. Kontroller vare og pris på nytt før du bekrefter.',
+    },
+    dk: {
+      title: 'Provision, moms og butikspolitik',
+      summary: 'Se varens vilkår og hvad der skal kontrolleres før salg.',
+      routes: [{ path: '/settings', tab: 'policy' }],
+      taskLinks: [
+        {
+          href: '/settings#policy-section-economy',
+          label: 'Butikkens kommission (%)',
+        },
+        {
+          href: '/settings#policy-section-vat',
+          label: 'Åbn momsindstillinger',
+        },
+        { href: '/intake/items', label: 'Varer' },
+        { href: '/help/sales-day-close', label: 'Salg' },
+      ],
+      externalLinks: [],
+      lastReviewed: '2026-12-29',
+      machineTranslated: true,
+      body: [
+        {
+          type: 'heading',
+          depth: 2,
+          children: [{ type: 'text', value: 'Butikkens standardvilkår' }],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Tjek butikkens provision, beregningsgrundlag og salgsperiode før godkendelse. Nye vilkår ændrer ikke den gemte provision. Se vilkårene på varen.',
+            },
+          ],
+        },
+        {
+          type: 'heading',
+          depth: 2,
+          children: [{ type: 'text', value: 'Vælg momsbehandling før salg' }],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Gennemgå valgene for dine varer med din revisor. Komisio kontrollerer moms pr. vare, når salget registreres.',
+            },
+          ],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Standardvilkår kan mangle momsvalg. En ejer eller administrator skal gennemgå og offentliggøre valget. Tjek vare og pris igen, før du bekræfter.',
+            },
+          ],
+        },
+      ],
+      text: 'Butikkens standardvilkår\nTjek butikkens provision, beregningsgrundlag og salgsperiode før godkendelse. Nye vilkår ændrer ikke den gemte provision. Se vilkårene på varen.\nVælg momsbehandling før salg\nGennemgå valgene for dine varer med din revisor. Komisio kontrollerer moms pr. vare, når salget registreres.\nStandardvilkår kan mangle momsvalg. En ejer eller administrator skal gennemgå og offentliggøre valget. Tjek vare og pris igen, før du bekræfter.',
+    },
+    fi: {
+      title: 'Provisio, ALV ja kaupan ehdot',
+      summary: 'Katso tuotteen ehdot ja tarkistettavat asiat ennen myyntiä.',
+      routes: [{ path: '/settings', tab: 'policy' }],
+      taskLinks: [
+        {
+          href: '/settings#policy-section-economy',
+          label: 'Kaupan komissio (%)',
+        },
+        { href: '/settings#policy-section-vat', label: 'Avaa ALV-asetukset' },
+        { href: '/intake/items', label: 'Tavarat' },
+        { href: '/help/sales-day-close', label: 'Myynti' },
+      ],
+      externalLinks: [],
+      lastReviewed: '2026-12-29',
+      machineTranslated: true,
+      body: [
+        {
+          type: 'heading',
+          depth: 2,
+          children: [{ type: 'text', value: 'Kaupan oletusehdot' }],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Tarkista provisio, laskentaperuste ja myyntiaika ennen hyväksyntää. Uudet ehdot eivät muuta tuotteen tallennettua provisiota. Avaa tuotteen ehdot.',
+            },
+          ],
+        },
+        {
+          type: 'heading',
+          depth: 2,
+          children: [
+            { type: 'text', value: 'Valitse ALV-käsittely ennen myyntiä' },
+          ],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Tarkista tuotteidesi asetukset kirjanpitäjäsi kanssa. Komisio tarkistaa ALV-käsittelyn tuotekohtaisesti myynnin kirjauksessa.',
+            },
+          ],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Oletusehdoista voi puuttua ALV-valinta. Omistaja tai ylläpitäjä tarkistaa ja julkaisee valinnan. Tarkista tuote ja hinta uudelleen ennen vahvistamista.',
+            },
+          ],
+        },
+      ],
+      text: 'Kaupan oletusehdot\nTarkista provisio, laskentaperuste ja myyntiaika ennen hyväksyntää. Uudet ehdot eivät muuta tuotteen tallennettua provisiota. Avaa tuotteen ehdot.\nValitse ALV-käsittely ennen myyntiä\nTarkista tuotteidesi asetukset kirjanpitäjäsi kanssa. Komisio tarkistaa ALV-käsittelyn tuotekohtaisesti myynnin kirjauksessa.\nOletusehdoista voi puuttua ALV-valinta. Omistaja tai ylläpitäjä tarkistaa ja julkaisee valinnan. Tarkista tuote ja hinta uudelleen ennen vahvistamista.',
+    },
+    de: {
+      title: 'Provision, Umsatzsteuer und Ladenrichtlinie',
+      summary: 'Prüfe die Artikelbedingungen vor dem Erfassen eines Verkaufs.',
+      routes: [{ path: '/settings', tab: 'policy' }],
+      taskLinks: [
+        {
+          href: '/settings#policy-section-economy',
+          label: 'Store-Kommission (%)',
+        },
+        {
+          href: '/settings#policy-section-vat',
+          label: 'Umsatzsteuereinstellungen öffnen',
+        },
+        { href: '/intake/items', label: 'Ware' },
+        { href: '/help/sales-day-close', label: 'Verkäufe' },
+      ],
+      externalLinks: [],
+      lastReviewed: '2026-12-29',
+      machineTranslated: true,
+      body: [
+        {
+          type: 'heading',
+          depth: 2,
+          children: [{ type: 'text', value: 'Standardbedingungen des Ladens' }],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Prüfe Provision, Berechnungsgrundlage und Verkaufszeitraum vor der Freigabe. Geänderte Richtlinien ändern die gespeicherte Provision am Artikel nicht. Öffne dort die Bedingungen.',
+            },
+          ],
+        },
+        {
+          type: 'heading',
+          depth: 2,
+          children: [
+            { type: 'text', value: 'Umsatzsteuer vor dem Verkauf festlegen' },
+          ],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Kläre die Einstellungen für deine Waren mit deiner Steuerberatung. Komisio prüft sie pro Artikel beim Erfassen des Verkaufs.',
+            },
+          ],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Auch bei veröffentlichten Vorgaben kann die Umsatzsteuer fehlen. Inhaber oder Administratoren prüfen und veröffentlichen die Wahl. Prüfe vor dem Bestätigen Artikel und Preis erneut.',
+            },
+          ],
+        },
+      ],
+      text: 'Standardbedingungen des Ladens\nPrüfe Provision, Berechnungsgrundlage und Verkaufszeitraum vor der Freigabe. Geänderte Richtlinien ändern die gespeicherte Provision am Artikel nicht. Öffne dort die Bedingungen.\nUmsatzsteuer vor dem Verkauf festlegen\nKläre die Einstellungen für deine Waren mit deiner Steuerberatung. Komisio prüft sie pro Artikel beim Erfassen des Verkaufs.\nAuch bei veröffentlichten Vorgaben kann die Umsatzsteuer fehlen. Inhaber oder Administratoren prüfen und veröffentlichen die Wahl. Prüfe vor dem Bestätigen Artikel und Preis erneut.',
+    },
+    es: {
+      title: 'Comisión, IVA y condiciones de la tienda',
+      summary:
+        'Consulta las condiciones del artículo antes de registrar una venta.',
+      routes: [{ path: '/settings', tab: 'policy' }],
+      taskLinks: [
+        {
+          href: '/settings#policy-section-economy',
+          label: 'Comisión de la tienda (%)',
+        },
+        {
+          href: '/settings#policy-section-vat',
+          label: 'Abrir ajustes del IVA',
+        },
+        { href: '/intake/items', label: 'Artículos' },
+        { href: '/help/sales-day-close', label: 'Ventas' },
+      ],
+      externalLinks: [],
+      lastReviewed: '2026-12-29',
+      machineTranslated: true,
+      body: [
+        {
+          type: 'heading',
+          depth: 2,
+          children: [
+            { type: 'text', value: 'Condiciones predeterminadas de la tienda' },
+          ],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Revisa la comisión, la base de cálculo y el plazo antes de aceptar. Una nueva política no modifica la comisión guardada. Consulta las condiciones del artículo.',
+            },
+          ],
+        },
+        {
+          type: 'heading',
+          depth: 2,
+          children: [
+            { type: 'text', value: 'Configura el IVA antes de vender' },
+          ],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Revisa los ajustes de tus artículos con tu asesor. Komisio comprueba el IVA de cada artículo al registrar la venta.',
+            },
+          ],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Puede faltar el IVA aunque se hayan publicado los ajustes. El propietario o administrador debe revisar y publicar la elección. Revisa el artículo y el precio antes de confirmar.',
+            },
+          ],
+        },
+      ],
+      text: 'Condiciones predeterminadas de la tienda\nRevisa la comisión, la base de cálculo y el plazo antes de aceptar. Una nueva política no modifica la comisión guardada. Consulta las condiciones del artículo.\nConfigura el IVA antes de vender\nRevisa los ajustes de tus artículos con tu asesor. Komisio comprueba el IVA de cada artículo al registrar la venta.\nPuede faltar el IVA aunque se hayan publicado los ajustes. El propietario o administrador debe revisar y publicar la elección. Revisa el artículo y el precio antes de confirmar.',
+    },
+    it: {
+      title: 'Commissione, IVA e condizioni del negozio',
+      summary:
+        'Verifica le condizioni dell’articolo prima di registrare una vendita.',
+      routes: [{ path: '/settings', tab: 'policy' }],
+      taskLinks: [
+        {
+          href: '/settings#policy-section-economy',
+          label: 'Commissione del negozio (%)',
+        },
+        {
+          href: '/settings#policy-section-vat',
+          label: 'Apri impostazioni IVA',
+        },
+        { href: '/intake/items', label: 'Merce' },
+        { href: '/help/sales-day-close', label: 'Vendite' },
+      ],
+      externalLinks: [],
+      lastReviewed: '2026-12-29',
+      machineTranslated: true,
+      body: [
+        {
+          type: 'heading',
+          depth: 2,
+          children: [{ type: 'text', value: 'Condizioni base del negozio' }],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Verifica commissione, base di calcolo e periodo prima di accettare. Le nuove regole non modificano la commissione salvata. Consulta le condizioni dell’articolo.',
+            },
+          ],
+        },
+        {
+          type: 'heading',
+          depth: 2,
+          children: [
+            { type: 'text', value: 'Imposta l’IVA prima della vendita' },
+          ],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'Verifica le impostazioni degli articoli con il tuo commercialista. Komisio controlla l’IVA per ogni articolo alla registrazione della vendita.',
+            },
+          ],
+        },
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'text',
+              value:
+                'L’IVA può mancare anche se le condizioni sono pubblicate. Il titolare o amministratore deve verificare e pubblicare la scelta. Ricontrolla articolo e prezzo prima di confermare.',
+            },
+          ],
+        },
+      ],
+      text: 'Condizioni base del negozio\nVerifica commissione, base di calcolo e periodo prima di accettare. Le nuove regole non modificano la commissione salvata. Consulta le condizioni dell’articolo.\nImposta l’IVA prima della vendita\nVerifica le impostazioni degli articoli con il tuo commercialista. Komisio controlla l’IVA per ogni articolo alla registrazione della vendita.\nL’IVA può mancare anche se le condizioni sono pubblicate. Il titolare o amministratore deve verificare e pubblicare la scelta. Ricontrolla articolo e prezzo prima di confermare.',
     },
   },
 }

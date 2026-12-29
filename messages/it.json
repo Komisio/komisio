@@ -260,7 +260,8 @@
     },
     "tabLabel": "Accordo",
     "tabApproved": "approvato",
-    "tabMissing": "non approvato"
+    "tabMissing": "non approvato",
+    "saveWithoutAgreement": "Puoi salvare il venditore ora. Controlla i requisiti contrattuali prima della consegna."
   },
   "quickIntake": {
     "similar": {
@@ -4035,7 +4036,7 @@
   },
   "helpCenter": {
     "title": "Aiuto",
-    "intro": "Guida a ricezione, etichette e integrazioni.",
+    "intro": "Avvia il negozio, riprendi una consegna o trova aiuto per vendite e pagamenti.",
     "open": "Aiuto per questa pagina",
     "close": "Chiudi aiuto",
     "fullArticle": "Apri la guida completa in una nuova scheda",

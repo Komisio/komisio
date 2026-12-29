@@ -89,7 +89,7 @@ export default async function DashboardLayout({
               locale: ctx.locale,
               articles:
                 process.env.KOMISIO_INTAKE_ENABLED === 'true'
-                  ? helpCatalog(ctx.locale)
+                  ? helpCatalog(ctx.locale, ctx.active.role)
                   : {},
             }}
           >

@@ -260,7 +260,8 @@
     },
     "tabLabel": "Vereinbarung",
     "tabApproved": "genehmigt",
-    "tabMissing": "nicht genehmigt"
+    "tabMissing": "nicht genehmigt",
+    "saveWithoutAgreement": "Du kannst den Verkäufer jetzt speichern. Prüfe vor der Annahme die Vertragsvorgaben des Ladens."
   },
   "quickIntake": {
     "similar": {
@@ -4041,7 +4042,7 @@
   },
   "helpCenter": {
     "title": "Hilfe",
-    "intro": "Hilfe zu Warenannahme, Etiketten und Integrationen.",
+    "intro": "Starte deinen Laden, setze eine Annahme fort oder finde Hilfe zu Verkäufen und Auszahlungen.",
     "open": "Hilfe zu dieser Seite",
     "close": "Hilfe schließen",
     "fullArticle": "Vollständige Hilfeseite in neuem Tab öffnen",

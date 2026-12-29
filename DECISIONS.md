@@ -57,3 +57,4 @@ business planning and installation-specific procedures do not belong here.
 - 2026-12-29: Use confirmed store facts for the starting view. Keep optional setup available and queues visible when unknown. Guide answers suggest routes only and never publish terms.
 - 2026-12-29: Keep a chosen seller within the active store and group optional intake fields behind a disclosure. Retain the expected fields, photo review, agreement checks, save modes and pending request identity.
 - 2026-12-29: Resume explicitly open drop-offs from the dashboard. Read saved counts without claiming remaining physical quantities. A receipt records custody only and does not imply acceptance or completion.
+- 2026-12-29: Rank local help by store tasks and localized terms. Keep search text in the browser, limit task links by role and distinguish published policy, seller terms and recorded sale facts.

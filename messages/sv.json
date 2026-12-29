@@ -260,7 +260,8 @@
     },
     "tabLabel": "Avtal",
     "tabApproved": "godkänt",
-    "tabMissing": "ej godkänt"
+    "tabMissing": "ej godkänt",
+    "saveWithoutAgreement": "Du kan spara säljaren nu. Kontrollera butikens avtalskrav innan du tar emot varor."
   },
   "quickIntake": {
     "similar": {
@@ -4035,7 +4036,7 @@
   },
   "helpCenter": {
     "title": "Hjälp",
-    "intro": "Vägledning för mottagning, märkning och integrationer.",
+    "intro": "Kom igång med butiken, hitta en påbörjad inlämning eller få hjälp med försäljning och utbetalning.",
     "open": "Hjälp på sidan",
     "close": "Stäng hjälpen",
     "fullArticle": "Öppna hela hjälpsidan i ny flik",

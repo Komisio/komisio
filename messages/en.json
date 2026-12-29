@@ -260,7 +260,8 @@
     },
     "tabLabel": "Agreement",
     "tabApproved": "approved",
-    "tabMissing": "not approved"
+    "tabMissing": "not approved",
+    "saveWithoutAgreement": "You can save the seller now. Check the store’s agreement requirements before taking items."
   },
   "quickIntake": {
     "similar": {
@@ -4035,7 +4036,7 @@
   },
   "helpCenter": {
     "title": "Help",
-    "intro": "Guidance for receiving, labelling and integrations.",
+    "intro": "Start your store, resume a drop-off or get help with sales and payouts.",
     "open": "Help on this page",
     "close": "Close help",
     "fullArticle": "Open the full help page in a new tab",

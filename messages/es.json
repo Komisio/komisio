@@ -260,7 +260,8 @@
     },
     "tabLabel": "Acuerdo",
     "tabApproved": "aprobado",
-    "tabMissing": "no aprobado"
+    "tabMissing": "no aprobado",
+    "saveWithoutAgreement": "Puedes guardar al vendedor ahora. Revisa los requisitos de contrato antes de recibir artículos."
   },
   "quickIntake": {
     "similar": {
@@ -4041,7 +4042,7 @@
   },
   "helpCenter": {
     "title": "Ayuda",
-    "intro": "Guía de recepción, etiquetado e integraciones.",
+    "intro": "Abre tu tienda, retoma una entrega o consulta la ayuda de ventas y pagos.",
     "open": "Ayuda de esta página",
     "close": "Cerrar ayuda",
     "fullArticle": "Abrir la ayuda completa en una pestaña nueva",

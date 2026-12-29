@@ -260,7 +260,8 @@
     },
     "tabLabel": "Aftale",
     "tabApproved": "godkendt",
-    "tabMissing": "ikke godkendt"
+    "tabMissing": "ikke godkendt",
+    "saveWithoutAgreement": "Du kan gemme sælgeren nu. Tjek butikkens aftalekrav før modtagelse."
   },
   "quickIntake": {
     "similar": {
@@ -4035,7 +4036,7 @@
   },
   "helpCenter": {
     "title": "Hjælp",
-    "intro": "Vejledning til modtagelse, mærkning og integrationer.",
+    "intro": "Kom i gang med butikken, fortsæt en indlevering eller få hjælp til salg og udbetaling.",
     "open": "Hjælp på siden",
     "close": "Luk hjælpen",
     "fullArticle": "Åbn hele hjælpesiden i en ny fane",

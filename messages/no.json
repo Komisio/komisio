@@ -260,7 +260,8 @@
     },
     "tabLabel": "Avtale",
     "tabApproved": "godkjent",
-    "tabMissing": "ikke godkjent"
+    "tabMissing": "ikke godkjent",
+    "saveWithoutAgreement": "Du kan lagre selgeren nå. Sjekk butikkens avtalekrav før mottak."
   },
   "quickIntake": {
     "similar": {
@@ -4035,7 +4036,7 @@
   },
   "helpCenter": {
     "title": "Hjelp",
-    "intro": "Veiledning for mottak, merking og integrasjoner.",
+    "intro": "Kom i gang med butikken, fortsett en innlevering eller få hjelp med salg og utbetaling.",
     "open": "Hjelp på siden",
     "close": "Lukk hjelpen",
     "fullArticle": "Åpne hele hjelpesiden i ny fane",

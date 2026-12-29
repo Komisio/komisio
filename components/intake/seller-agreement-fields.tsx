@@ -30,7 +30,25 @@ export function SellerAgreementFields({
   const [checked, setChecked] = useState(false)
   const id = useId(),
     w = d.workspace
-  if (!base) return <p>{d.none}</p>
+  if (!base)
+    return (
+      <div>
+        <p>{d.none}</p>
+        {saveWithSeller && (
+          <p className="muted">
+            {d.saveWithoutAgreement}{' '}
+            <a
+              href="/help/sellers-agreements"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-link"
+            >
+              {d.tabLabel}
+            </a>
+          </p>
+        )}
+      </div>
+    )
   return (
     <section className="seller-agreement-fields">
       {!!base.translations?.length && (

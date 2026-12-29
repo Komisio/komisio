@@ -260,7 +260,8 @@
     },
     "tabLabel": "Sopimus",
     "tabApproved": "hyväksytty",
-    "tabMissing": "ei hyväksytty"
+    "tabMissing": "ei hyväksytty",
+    "saveWithoutAgreement": "Voit tallentaa myyjän nyt. Tarkista sopimusvaatimukset ennen vastaanottoa."
   },
   "quickIntake": {
     "similar": {
@@ -4041,7 +4042,7 @@
   },
   "helpCenter": {
     "title": "Ohje",
-    "intro": "Ohjeita vastaanottoon, merkintään ja integraatioihin.",
+    "intro": "Aloita kaupan käyttö, jatka vastaanottoa tai hae apua myyntiin ja maksuihin.",
     "open": "Tämän sivun ohje",
     "close": "Sulje ohje",
     "fullArticle": "Avaa koko ohjesivu uuteen välilehteen",

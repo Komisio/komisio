@@ -62,6 +62,11 @@ test('unmapped pages offer keyboard support and help search stays in the browser
     const requests: string[] = []
     const capture = (request: { url(): string }) => requests.push(request.url())
     page.on('request', capture)
+    await search.fill('påbörjad inlämning')
+    await expect(page.locator('.help-topic').first()).toHaveAttribute(
+      'href',
+      '/help/receiving',
+    )
     await search.fill('zz-synthetic-search-no-match')
     await expect(page.getByRole('status')).toHaveText(d.helpCenter.search.empty)
     await expect(page.locator('.help-topic')).toHaveCount(0)
@@ -112,9 +117,10 @@ test('help task links reveal the current section while cancelled navigation keep
       .click()
     await expect(dialog).toHaveCount(0)
     await expect(open).toBeFocused()
-    expect(await page.evaluate(() => document.body.style.overflow)).not.toBe(
-      'hidden',
-    )
+    // The native dialog restores focus before React runs its scroll cleanup.
+    await expect
+      .poll(() => page.evaluate(() => document.body.style.overflow))
+      .not.toBe('hidden')
 
     const automation = page.getByRole('button', {
       name: legacyHelp.sv.articles['fortnox-automation'].title,
@@ -161,9 +167,9 @@ test('help task links reveal the current section while cancelled navigation keep
       .click()
     await expect(page).toHaveURL('/intake/accounting')
     await expect(dialog).toHaveCount(0)
-    expect(await page.evaluate(() => document.body.style.overflow)).not.toBe(
-      'hidden',
-    )
+    await expect
+      .poll(() => page.evaluate(() => document.body.style.overflow))
+      .not.toBe('hidden')
   } finally {
     await f.close()
   }

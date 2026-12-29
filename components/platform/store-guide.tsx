@@ -26,6 +26,7 @@ export function StoreGuide({
   editable,
   c,
   help,
+  routes,
   recovery,
   leaveWarning,
 }: {
@@ -35,6 +36,13 @@ export function StoreGuide({
   editable: boolean
   c: GuideCopy
   help: GuideOptionHelp
+  routes?: {
+    agreement: string
+    direct: string
+    later: string
+    purchases: string
+    full: boolean
+  }
   recovery: Pick<Dictionary['intake'], 'failed' | 'retry' | 'reload'>
   leaveWarning: string
 }) {
@@ -325,6 +333,35 @@ export function StoreGuide({
         <p role="status">
           ✓ {c.saved} {tenantName}
         </p>
+      )}
+      {saved && summary && editable && routes && (
+        <div className="store-start-links">
+          {answers.agreement.includes('yes') && (
+            <Link className="text-link" href="/intake/agreements">
+              {routes.agreement}
+            </Link>
+          )}
+          {(answers.intake.includes('single') ||
+            answers.intake.includes('bags') ||
+            answers.intake.includes('pickup')) &&
+            (answers.intake.includes('bags') ||
+            routes.full ||
+            answers.intake.includes('pickup') ? (
+              <Link className="text-link" href="/intake#bag-receiving">
+                {routes.later}
+              </Link>
+            ) : (
+              <Link className="text-link" href="/intake/quick">
+                {routes.direct}
+              </Link>
+            ))}
+          {(answers.intake.includes('owned') ||
+            answers.intake.includes('new')) && (
+            <Link className="text-link" href="/intake/purchases#purchases-new">
+              {routes.purchases}
+            </Link>
+          )}
+        </div>
       )}
       {error && <p role="alert">{error}</p>}
     </section>

@@ -9866,3 +9866,42 @@ button.text-link:hover:not(:disabled) {
 .sale-readiness p {
   margin: 0;
 }
+
+.store-start {
+  padding: clamp(18px, 3vw, 34px);
+  display: grid;
+  gap: 16px;
+  background: var(--mint);
+  border-radius: 16px;
+  min-width: 0;
+}
+.store-start h2 {
+  font-size: clamp(1.35rem, 3vw, 1.9rem);
+  line-height: 1.16;
+  letter-spacing: -0.03em;
+}
+.store-start p {
+  margin: 0;
+  max-width: 60ch;
+}
+.store-start-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  font-size: 0.925rem;
+}
+.store-start-links a,
+.store-start .btn {
+  overflow-wrap: anywhere;
+  white-space: normal;
+  text-align: start;
+}
+.store-start .btn svg {
+  flex: none;
+}
+@media (max-width: 600px) {
+  .store-start .dashboard-actions .btn {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}

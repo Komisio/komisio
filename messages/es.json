@@ -597,7 +597,7 @@
   "stepPolicy": "Elegir el primer ajuste del IVA de la tienda",
   "stepAgreement": "Publica el acuerdo de depositante",
   "stepSeller": "Registra tu primer depositante",
-  "stepItem": "Recibe y acepta tu primer artículo",
+  "stepItem": "Registra tu primer artículo",
   "stepSale": "Registra tu primera venta",
   "stepDayClose": "Genera tu primer cierre del día",
   "stepIntegrations": "Conecta PayPal POS o Fortnox",
@@ -4131,7 +4131,12 @@
     "daysPending": "{count} días por revisar en contabilidad",
     "thisMonth": "Este mes",
     "viewDays": "Ver días",
-    "introductionHelp": "Introducción y ayuda"
+    "introductionHelp": "Introducción y ayuda",
+    "begin": "¿Cómo quieres recibir los artículos?",
+    "who": "Elige primero a la persona que entrega los artículos. En Komisio se llama vendedor. Puedes añadirla en el siguiente paso.",
+    "priceNow": "Fijar el precio ahora",
+    "sortLater": "Recibir ahora y clasificar después",
+    "sameSeller": "Elige un vendedor registrado. Fija los precios ahora o cuando revises la entrega."
   },
   "auditHint": "Los 12 eventos registrados más recientes de la tienda.",
   "otherActivity": "Otro evento de la tienda",

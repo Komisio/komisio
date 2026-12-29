@@ -73,6 +73,16 @@ export default async function Home() {
           { key: 'team' as const, done: (count ?? 0) > 1, path: '/members' },
         ]
   ).map((step) => ({ ...step, label: labels[step.key] }))
+  const writable = intakeEnabled && active.role !== 'readonly'
+  const manage = ['owner', 'admin'].includes(active.role)
+  const emptyStep = (key: string) =>
+    steps.some((step) => step.key === key && 'empty' in step && step.empty)
+  const firstItems = writable && emptyStep('item') && emptyStep('sale')
+  const newStore = firstItems && emptyStep('seller')
+  const quickPath =
+    storePolicy?.policy.intakeProfile === 'full'
+      ? '/intake#bag-receiving'
+      : '/intake/quick'
   const complete = steps.filter((step) => step.done).length
   const pending = steps.filter((step) => !step.done)
   const ui = d.dashboard
@@ -141,7 +151,7 @@ export default async function Home() {
     <div className="dashboard">
       <header className="dashboard-header">
         <h1>{d.home}</h1>
-        {intakeEnabled && active.role !== 'readonly' && (
+        {writable && !newStore && (
           <div className="dashboard-actions">
             <Link href="/intake/quick" className="btn primary">
               <Plus size={18} aria-hidden="true" />
@@ -154,48 +164,116 @@ export default async function Home() {
           </div>
         )}
       </header>
+      {newStore && (
+        <section className="store-start" aria-labelledby="start-heading">
+          <h2 id="start-heading">{ui.begin}</h2>
+          <p>{ui.who}</p>
+          <div className="dashboard-actions">
+            {quickPath === '/intake/quick' && (
+              <Link className="btn primary" href={quickPath}>
+                <Plus size={18} aria-hidden="true" />
+                {ui.priceNow}
+              </Link>
+            )}
+            <Link className="btn" href="/intake#bag-receiving">
+              <PackageOpen size={18} aria-hidden="true" />
+              {ui.sortLater}
+            </Link>
+          </div>
+          <div className="store-start-links">
+            {manage && (
+              <Link className="text-link" href="/intake/import">
+                {d.importer.title}
+              </Link>
+            )}
+            <Link className="text-link" href="/intake/purchases#purchases-new">
+              {d.purchases.newPurchase}
+            </Link>
+          </div>
+        </section>
+      )}
+      {firstItems && !newStore && (
+        <p className="intake-method-hint">{ui.sameSeller}</p>
+      )}
+      {writable &&
+        emptyStep('sale') &&
+        steps.some((s) => s.key === 'item' && s.done) &&
+        !vatSelected &&
+        storePolicy && (
+          <div className="intake-notice">
+            {manage ? (
+              <Link className="text-link" href="/settings#policy-section-vat">
+                {d.sales.configureVat}
+              </Link>
+            ) : (
+              d.sales.askManager
+            )}{' '}
+            · {d.storePolicy.vat}
+          </div>
+        )}
       {overview && (
         <>
-          <section aria-label={ui.snapshot}>
-            <dl className="dashboard-metrics">
-              <div className="dashboard-metric">
-                <dt>{ui.salesToday}</dt>
-                <dd>
-                  <span className="dashboard-metric-amount">
-                    {overview.today
-                      ? money(overview.today.grossOre, overview.today.currency)
-                      : ui.unavailable}
-                  </span>
-                  <small>{ui.beforeReturns}</small>
-                </dd>
-              </div>
-              <div className="dashboard-metric">
-                <dt>{o.todaySales}</dt>
-                <dd>
-                  <span className="dashboard-metric-amount">
-                    {overview.today
-                      ? format.number(overview.today.salesCount)
-                      : ui.unavailable}
-                  </span>
-                </dd>
-              </div>
-              <div className="dashboard-metric">
-                <dt>{o.owed}</dt>
-                <dd>
-                  <span className="dashboard-metric-amount">
-                    {overview.owedOre !== null
-                      ? money(
-                          overview.owedOre,
-                          overview.today?.currency ?? 'SEK',
-                        )
-                      : ui.unavailable}
-                  </span>
-                  <small>{ui.currentTotal}</small>
-                </dd>
-              </div>
-            </dl>
-          </section>
-          <DashboardFollowUps items={followUp} ui={ui} />
+          {!(
+            firstItems &&
+            overview.today?.salesCount === 0 &&
+            overview.owedOre === 0
+          ) && (
+            <section aria-label={ui.snapshot}>
+              <dl className="dashboard-metrics">
+                <div className="dashboard-metric">
+                  <dt>{ui.salesToday}</dt>
+                  <dd>
+                    <span className="dashboard-metric-amount">
+                      {overview.today
+                        ? money(
+                            overview.today.grossOre,
+                            overview.today.currency,
+                          )
+                        : ui.unavailable}
+                    </span>
+                    <small>{ui.beforeReturns}</small>
+                  </dd>
+                </div>
+                <div className="dashboard-metric">
+                  <dt>{o.todaySales}</dt>
+                  <dd>
+                    <span className="dashboard-metric-amount">
+                      {overview.today
+                        ? format.number(overview.today.salesCount)
+                        : ui.unavailable}
+                    </span>
+                  </dd>
+                </div>
+                <div className="dashboard-metric">
+                  <dt>
+                    {writable &&
+                    overview.owedOre !== null &&
+                    overview.owedOre > 0 ? (
+                      <Link className="text-link" href="/intake/sellers">
+                        {o.owed}
+                      </Link>
+                    ) : (
+                      o.owed
+                    )}
+                  </dt>
+                  <dd>
+                    <span className="dashboard-metric-amount">
+                      {overview.owedOre !== null
+                        ? money(
+                            overview.owedOre,
+                            overview.today?.currency ?? 'SEK',
+                          )
+                        : ui.unavailable}
+                    </span>
+                    <small>{ui.currentTotal}</small>
+                  </dd>
+                </div>
+              </dl>
+            </section>
+          )}
+          {(!newStore || followUp.some((q) => q.count !== 0)) && (
+            <DashboardFollowUps items={followUp} ui={ui} />
+          )}
         </>
       )}
       <details className="dashboard-help" open={!intakeEnabled}>
@@ -228,7 +306,18 @@ export default async function Home() {
               {steps.map((step) => (
                 <Link
                   key={step.key}
-                  href={step.path}
+                  href={
+                    step.key === 'item' && writable
+                      ? quickPath
+                      : !writable &&
+                          ['sale', 'item', 'seller'].includes(step.key)
+                        ? ({
+                            sale: '/intake/sales',
+                            item: '/intake/items',
+                            seller: '/intake/sellers',
+                          }[step.key] ?? step.path)
+                        : step.path
+                  }
                   className={'step ' + (step.done ? '' : 'pending')}
                 >
                   <span className="step-icon">
@@ -239,7 +328,7 @@ export default async function Home() {
                     )}
                   </span>
                   <span className="step-content">{step.label}</span>
-                  <small>{step.done ? d.complete : d.nextStep}</small>
+                  {step.done && <small>{d.complete}</small>}
                 </Link>
               ))}
             </div>

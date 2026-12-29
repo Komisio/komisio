@@ -597,7 +597,7 @@
   "stepPolicy": "Choose an initial VAT setting in store policy",
   "stepAgreement": "Publish the seller agreement",
   "stepSeller": "Register your first seller",
-  "stepItem": "Receive and accept your first item",
+  "stepItem": "Register your first item",
   "stepSale": "Record your first sale",
   "stepDayClose": "Generate your first day close",
   "stepIntegrations": "Connect PayPal POS or Fortnox",
@@ -4125,7 +4125,12 @@
     "daysPending": "{count} days to follow up in accounting",
     "thisMonth": "This month",
     "viewDays": "View days",
-    "introductionHelp": "Introduction and help"
+    "introductionHelp": "Introduction and help",
+    "begin": "How would you like to take in the items?",
+    "who": "Start with the person bringing the items, called the seller in Komisio. You can add a new seller on the next screen.",
+    "priceNow": "Price items now",
+    "sortLater": "Receive now, sort later",
+    "sameSeller": "Choose a registered seller at intake. Price the items now or wait until you review the drop-off."
   },
   "auditHint": "The 12 most recent recorded events in the store.",
   "otherActivity": "Other store event",

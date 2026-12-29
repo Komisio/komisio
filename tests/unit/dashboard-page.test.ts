@@ -135,3 +135,26 @@ it('retains open setup guidance when intake is disabled without reading domain s
   expect(mocks.onboarding).not.toHaveBeenCalled()
   expect(mocks.registrations).not.toHaveBeenCalled()
 })
+
+it('offers actual intake and import instead of empty figures only for a confirmed new store', async () => {
+  const start = ['seller', 'item', 'sale'].map((key) => ({
+    key,
+    done: false,
+    empty: true,
+    path: '/',
+  }))
+  mocks.onboarding.mockResolvedValue(start)
+  const html = renderToStaticMarkup(await Home())
+  expect(html).toContain(dictionary('sv').dashboard.begin)
+  expect(html).toContain('href="/intake/import"')
+  expect(html).not.toContain('dashboard-metrics')
+  expect(html).not.toContain(dictionary('sv').nextStep)
+  mocks.context.mockResolvedValue(context('staff'))
+  expect(renderToStaticMarkup(await Home())).not.toContain(
+    'href="/intake/import"',
+  )
+  mocks.context.mockResolvedValue(context('readonly'))
+  expect(renderToStaticMarkup(await Home())).not.toContain(
+    'href="/intake/quick"',
+  )
+})

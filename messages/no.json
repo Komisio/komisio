@@ -597,7 +597,7 @@
   "stepPolicy": "Velg første mva-innstilling i butikkvilkårene",
   "stepAgreement": "Publiser innlevereravtalen",
   "stepSeller": "Registrer din første innleverer",
-  "stepItem": "Ta imot og godkjenn din første vare",
+  "stepItem": "Registrer din første vare",
   "stepSale": "Registrer ditt første salg",
   "stepDayClose": "Generer ditt første dagsoppgjør",
   "stepIntegrations": "Koble til PayPal POS eller Fortnox",
@@ -4125,7 +4125,12 @@
     "daysPending": "{count} dager å følge opp i regnskapet",
     "thisMonth": "Denne måneden",
     "viewDays": "Vis dagene",
-    "introductionHelp": "Introduksjon og hjelp"
+    "introductionHelp": "Introduksjon og hjelp",
+    "begin": "Hvordan vil du ta imot varene?",
+    "who": "Start med personen som leverer varene. I Komisio kalles personen selger. Du kan legge til en ny selger på neste side.",
+    "priceNow": "Sett pris med en gang",
+    "sortLater": "Ta imot nå, sorter senere",
+    "sameSeller": "Velg en registrert selger ved mottak. Sett pris nå eller når du går gjennom innleveringen."
   },
   "auditHint": "De 12 siste registrerte hendelsene i butikken.",
   "otherActivity": "Annen butikkhendelse",

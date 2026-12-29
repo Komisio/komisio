@@ -54,3 +54,4 @@ business planning and installation-specific procedures do not belong here.
 
 - 2026-12-18: Retire hosted central app intake, including the approval queue and mobile access to test requests. Preserve financial evidence and exact retries in the engine. Ordinary store intake is independent.
 - 2026-12-29: Show the first explicit VAT choice separately from automatic policy publication. Warn from frozen item context before sale. Keep the cart mounted during policy review, require confirmation again and retain engine validation and exact retries.
+- 2026-12-29: Use confirmed store facts for the starting view. Keep optional setup available and queues visible when unknown. Guide answers suggest routes only and never publish terms.

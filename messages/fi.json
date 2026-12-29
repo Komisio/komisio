@@ -597,7 +597,7 @@
   "stepPolicy": "Valitse ensimmäinen ALV-asetus kaupan ehdoissa",
   "stepAgreement": "Julkaise tuojasopimus",
   "stepSeller": "Rekisteröi ensimmäinen tuojasi",
-  "stepItem": "Ota vastaan ja hyväksy ensimmäinen tuotteesi",
+  "stepItem": "Kirjaa ensimmäinen tuote",
   "stepSale": "Kirjaa ensimmäinen myyntisi",
   "stepDayClose": "Luo ensimmäinen päivän päätöksesi",
   "stepIntegrations": "Yhdistä PayPal POS tai Fortnox",
@@ -4131,7 +4131,12 @@
     "daysPending": "{count} päivää tarkistettavana kirjanpidossa",
     "thisMonth": "Tässä kuussa",
     "viewDays": "Näytä päivät",
-    "introductionHelp": "Aloitus ja ohjeet"
+    "introductionHelp": "Aloitus ja ohjeet",
+    "begin": "Miten haluat ottaa tuotteet vastaan?",
+    "who": "Valitse ensin tavaroiden tuoja. Komisiossa häntä kutsutaan myyjäksi. Voit lisätä uuden myyjän seuraavassa vaiheessa.",
+    "priceNow": "Hinnoittele heti",
+    "sortLater": "Ota vastaan nyt, lajittele myöhemmin",
+    "sameSeller": "Valitse rekisteröity myyjä. Hinnoittele tuotteet heti tai käy ne läpi myöhemmin."
   },
   "auditHint": "Myymälän 12 viimeisintä kirjattua tapahtumaa.",
   "otherActivity": "Muu myymälän tapahtuma",

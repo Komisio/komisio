@@ -597,7 +597,7 @@
   "stepPolicy": "Erste Umsatzsteuereinstellung in der Ladenrichtlinie wählen",
   "stepAgreement": "Veröffentlichen Sie die Einlieferervereinbarung",
   "stepSeller": "Registrieren Sie Ihren ersten Einlieferer",
-  "stepItem": "Nehmen Sie Ihren ersten Artikel an",
+  "stepItem": "Ersten Artikel erfassen",
   "stepSale": "Erfassen Sie Ihren ersten Verkauf",
   "stepDayClose": "Erstellen Sie Ihren ersten Tagesabschluss",
   "stepIntegrations": "Verbinden Sie PayPal POS oder Fortnox",
@@ -4131,7 +4131,12 @@
     "daysPending": "{count} Tage in der Buchhaltung prüfen",
     "thisMonth": "Diesen Monat",
     "viewDays": "Tage anzeigen",
-    "introductionHelp": "Einführung und Hilfe"
+    "introductionHelp": "Einführung und Hilfe",
+    "begin": "Wie möchtest du die Waren annehmen?",
+    "who": "Wähle zuerst die Person, die die Waren bringt. In Komisio heißt sie Verkäufer. Du kannst im nächsten Schritt einen Verkäufer anlegen.",
+    "priceNow": "Sofort auszeichnen",
+    "sortLater": "Jetzt annehmen, später sortieren",
+    "sameSeller": "Wähle bei der Annahme einen registrierten Verkäufer. Lege die Preise sofort oder erst bei der Durchsicht fest."
   },
   "auditHint": "Die 12 zuletzt erfassten Ereignisse im Geschäft.",
   "otherActivity": "Anderes Ereignis im Geschäft",

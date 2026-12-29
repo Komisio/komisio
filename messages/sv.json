@@ -597,7 +597,7 @@
   "stepPolicy": "Gör ett första momsval i butikspolicyn",
   "stepAgreement": "Publicera säljaravtalet",
   "stepSeller": "Registrera din första säljare",
-  "stepItem": "Ta emot och godkänn ditt första plagg",
+  "stepItem": "Registrera din första vara",
   "stepSale": "Registrera din första försäljning",
   "stepDayClose": "Gör ditt första dagsavslut",
   "stepIntegrations": "Koppla PayPal POS eller Fortnox",
@@ -4125,7 +4125,12 @@
     "daysPending": "{count} dagar att följa upp i bokföringen",
     "thisMonth": "Den här månaden",
     "viewDays": "Visa dagarna",
-    "introductionHelp": "Introduktion och hjälp"
+    "introductionHelp": "Introduktion och hjälp",
+    "begin": "Hur vill du ta emot varorna?",
+    "who": "Välj först vem som lämnar in. Den personen kallas säljare i Komisio. Du kan lägga till en ny säljare direkt i nästa steg.",
+    "priceNow": "Sätt pris direkt",
+    "sortLater": "Ta emot nu, sortera senare",
+    "sameSeller": "Välj en registrerad säljare när du tar emot varorna. Du kan sätta pris direkt eller vänta tills du går igenom inlämningen."
   },
   "auditHint": "De 12 senaste registrerade händelserna i butiken.",
   "otherActivity": "Annan butikshändelse",

@@ -34,6 +34,7 @@ export type OnboardingFacts = {
 }
 export type OnboardingStep = {
   key: OnboardingStepKey
+  empty?: boolean
   done: boolean
   path: string
 }
@@ -45,8 +46,8 @@ const paths: Record<OnboardingStepKey, string> = {
   policy: '/settings#policy-section-vat',
   agreement: '/intake/agreements',
   seller: '/intake/sellers',
-  item: '/intake',
-  sale: '/intake/sales',
+  item: '/intake/quick',
+  sale: '/intake/sales#sales-manual',
   dayClose: '/intake/accounting',
   integrations: '/intake/integrations',
   team: '/members',
@@ -74,7 +75,12 @@ export function onboardingSteps(f: OnboardingFacts): OnboardingStep[] {
   return onboardingStepKeys.map((key) => ({
     key,
     done: done[key],
-    path: paths[key],
+    path:
+      key === 'seller' && f.sellers === 0 ? '/intake/sellers/new' : paths[key],
+    empty:
+      (key === 'seller' && f.sellers === 0) ||
+      (key === 'item' && f.items === 0) ||
+      (key === 'sale' && f.sales === 0),
   }))
 }
 

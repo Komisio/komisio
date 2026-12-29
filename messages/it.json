@@ -597,7 +597,7 @@
   "stepPolicy": "Scegli una prima impostazione IVA per il negozio",
   "stepAgreement": "Pubblica l'accordo con i conferenti",
   "stepSeller": "Registra il tuo primo conferente",
-  "stepItem": "Ricevi e accetta il tuo primo articolo",
+  "stepItem": "Registra il primo articolo",
   "stepSale": "Registra la tua prima vendita",
   "stepDayClose": "Genera la tua prima chiusura giornaliera",
   "stepIntegrations": "Collega PayPal POS o Fortnox",
@@ -4125,7 +4125,12 @@
     "daysPending": "{count} giorni da verificare in contabilità",
     "thisMonth": "Questo mese",
     "viewDays": "Vedi giorni",
-    "introductionHelp": "Introduzione e aiuto"
+    "introductionHelp": "Introduzione e aiuto",
+    "begin": "Come vuoi ricevere gli articoli?",
+    "who": "Scegli prima chi consegna gli articoli. In Komisio si chiama venditore. Puoi aggiungere un venditore nel prossimo passaggio.",
+    "priceNow": "Assegna il prezzo ora",
+    "sortLater": "Ricevi ora, ordina dopo",
+    "sameSeller": "Scegli un venditore registrato. Fissa i prezzi subito o al momento di esaminare la consegna."
   },
   "auditHint": "I 12 eventi registrati più recenti del negozio.",
   "otherActivity": "Altro evento del negozio",

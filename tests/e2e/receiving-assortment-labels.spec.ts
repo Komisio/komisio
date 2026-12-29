@@ -24,6 +24,7 @@ test('receive with an assortment, print four attributes and find the group in st
       .getByLabel(d.quickIntake.description, { exact: true })
       .fill('Synthetic blue trousers')
     await page.getByLabel(d.quickIntake.price, { exact: true }).fill('200')
+    await page.locator('.quick-more').click()
     await page
       .getByLabel(d.quickIntake.assortment, { exact: true })
       .selectOption(group)

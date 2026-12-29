@@ -50,6 +50,7 @@ test('bag reception saves one item at a time with optional photo and inherited s
     await page
       .getByLabel(d.quickIntake.description, { exact: true })
       .fill('Synthetic lamp')
+    await page.locator('.quick-more').click()
     await page.locator('#quick-category').selectOption(categoryId)
     await page.locator('#quick-condition').fill('Synthetic minor wear')
     await page.getByLabel(d.quickIntake.price, { exact: true }).fill('150')

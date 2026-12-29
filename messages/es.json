@@ -425,7 +425,9 @@
     "noAssortment": "Sin grupo de surtido",
     "noCategory": "Sin categoría",
     "internalNote": "Nota interna",
-    "internalNoteHint": "Solo para el personal. No se muestra al vendedor ni se incluye en etiquetas, resúmenes de venta o datos del TPV."
+    "internalNoteHint": "Solo para el personal. No se muestra al vendedor ni se incluye en etiquetas, resúmenes de venta o datos del TPV.",
+    "moreDetails": "Más datos",
+    "hasDetails": "Datos añadidos"
   },
   "intake": {
     "quickLink": "Registrar artículos ahora",

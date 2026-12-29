@@ -112,6 +112,7 @@ test('choosing an item type with Enter does not register the item', async ({
       .getByLabel(d.quickIntake.description, { exact: true })
       .fill('Synthetic type choice')
     await page.getByLabel(d.quickIntake.price, { exact: true }).fill('120')
+    await page.locator('.quick-more').click()
     const type = page.getByLabel(d.quickIntake.itemType, { exact: true })
     const label = await page
       .locator('#quick-item-type option:not([value=""])')
@@ -214,6 +215,7 @@ test('an explicit non-pointer button activation works while the type input stays
       .getByLabel(d.quickIntake.description, { exact: true })
       .fill('Synthetic explicit activation')
     await page.getByLabel(d.quickIntake.price, { exact: true }).fill('120')
+    await page.locator('.quick-more').click()
     await page.getByLabel(d.quickIntake.itemType, { exact: true }).focus()
     // A DOM activation has detail=0 without being an implicit Enter submit.
     await page

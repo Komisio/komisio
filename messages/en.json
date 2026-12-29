@@ -425,7 +425,9 @@
     "noAssortment": "No assortment group",
     "noCategory": "No category",
     "internalNote": "Internal note",
-    "internalNoteHint": "Staff only. Not shown to sellers or included on labels, sales summaries or in POS data."
+    "internalNoteHint": "Staff only. Not shown to sellers or included on labels, sales summaries or in POS data.",
+    "moreDetails": "More details",
+    "hasDetails": "Details added"
   },
   "intake": {
     "quickLink": "Register items now",

@@ -9905,3 +9905,31 @@ button.text-link:hover:not(:disabled) {
     justify-content: flex-start;
   }
 }
+
+.quick-more {
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  text-align: left;
+  cursor: pointer;
+}
+.quick-workspace[data-facts='false'] .quick-photo-field {
+  display: flex;
+  flex-flow: row wrap;
+  gap: 8px 14px;
+  align-items: center;
+}
+.quick-workspace[data-facts='false'] .quick-photo-field small {
+  flex: 1 1 200px;
+}
+.quick-item-form:has(.quick-more[aria-expanded='false']) {
+  row-gap: 10px;
+}
+.seller-workspace-actions {
+  flex-wrap: wrap;
+}

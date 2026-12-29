@@ -425,7 +425,9 @@
     "noAssortment": "Utan sortimentsgrupp",
     "noCategory": "Ingen kategori",
     "internalNote": "Intern anteckning",
-    "internalNoteHint": "Endast för personal. Visas inte för säljaren och följer inte med till etiketter, försäljningsunderlag eller kassasystem."
+    "internalNoteHint": "Endast för personal. Visas inte för säljaren och följer inte med till etiketter, försäljningsunderlag eller kassasystem.",
+    "moreDetails": "Fler uppgifter",
+    "hasDetails": "Ifyllt"
   },
   "intake": {
     "quickLink": "Registrera varor direkt",

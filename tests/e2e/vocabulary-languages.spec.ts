@@ -109,6 +109,7 @@ test('standard item questions and choices use every UI language on a phone', asy
         await expect(
           page.getByLabel(d.operations.fields.description, { exact: true }),
         ).toBeVisible()
+        await page.locator('.quick-more').click()
         const type = page.getByLabel(d.quickIntake.itemType, { exact: true })
         await type.selectOption({ label: lamp })
         const socketInput = page.getByLabel(socket, { exact: true })

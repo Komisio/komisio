@@ -425,7 +425,9 @@
     "noAssortment": "Nessun gruppo di assortimento",
     "noCategory": "Nessuna categoria",
     "internalNote": "Nota interna",
-    "internalNoteHint": "Solo per il personale. Non viene mostrata al venditore né inclusa nelle etichette, nei riepiloghi di vendita o nei dati del POS."
+    "internalNoteHint": "Solo per il personale. Non viene mostrata al venditore né inclusa nelle etichette, nei riepiloghi di vendita o nei dati del POS.",
+    "moreDetails": "Altri dettagli",
+    "hasDetails": "Dati inseriti"
   },
   "intake": {
     "quickLink": "Registra gli articoli ora",

@@ -176,6 +176,8 @@ export function QuickReception({
   similar = false,
   vocabulary: initialVocabulary,
   typeSettings,
+  initialSeller,
+  emptyDirectory = false,
   termsSummary,
   canManageTypes = false,
   groups = [],
@@ -196,6 +198,8 @@ export function QuickReception({
   similar?: boolean
   vocabulary: AttributeVocabulary
   typeSettings: Dictionary['vocabularySettings']
+  initialSeller?: Seller
+  emptyDirectory?: boolean
   termsSummary?: React.ReactNode
   canManageTypes?: boolean
   groups?: { id: string; name: string }[]
@@ -226,7 +230,10 @@ export function QuickReception({
   }
   const router = useRouter()
   const confirmNavigation = useConfirmNavigation()
-  const [registering, setRegistering] = useState(false)
+  const [registering, setRegistering] = useState(
+    !!sellerForms && emptyDirectory && !initialSeller && !bagId,
+  )
+  const [more, setMore] = useState(false)
   const [registrationLocked, setRegistrationLocked] = useState(false)
   const [agreementRevision, setAgreementRevision] = useState(0)
   const [registered, setRegistered] = useState(false)
@@ -244,7 +251,7 @@ export function QuickReception({
     )
   }
   const [seller, setSeller] = useState<Seller | null>(
-      bagId ? (sellers[0] ?? null) : null,
+      bagId ? (sellers[0] ?? null) : (initialSeller ?? null),
     ),
     [printerId, setPrinterId] = useState(''),
     [facts, setFacts] = useState<Facts>(emptyFacts),
@@ -286,6 +293,10 @@ export function QuickReception({
     visible('itemType') ||
     visible('category') ||
     questions.some((q) => q.definition.slug !== 'description')
+  const expectedDetails = questions.some(
+    (q) => q.definition.slug !== 'description' && q.expected,
+  )
+  const expanded = more || creatingType || expectedDetails
   const descriptionRequired =
     vocabulary.registration?.settings.descriptionRequired ?? false
   const [internalNote, setInternalNote] = useState('')
@@ -619,6 +630,13 @@ export function QuickReception({
           if (result?.status === 'proposed' && s) {
             const filled = quickAiProposal(s)
             setFacts(filled.facts)
+            if (
+              filled.itemType ||
+              Object.keys(filled.facts).some(
+                (k) => k !== 'description' && filled.facts[k],
+              )
+            )
+              setMore(true)
             selectType(filled.itemType)
             setSuggestedPrice(filled.price)
             setMessage(d.aiDone)
@@ -1245,13 +1263,35 @@ export function QuickReception({
                   d={d.similar}
                 />
               )}
-              {(hasDetails || visible('photo')) && (
+              {(hasDetails || visible('internalNote')) && !expectedDetails && (
+                <button
+                  type="button"
+                  className="quick-more text-link"
+                  aria-expanded={expanded}
+                  disabled={creatingType}
+                  onClick={() => setMore(!more)}
+                >
+                  <span aria-hidden="true">{expanded ? '−' : '+'}</span>{' '}
+                  {d.moreDetails}
+                  {!expanded &&
+                    (internalNote ||
+                      effectiveType ||
+                      categoryId ||
+                      assortment ||
+                      questions.some(
+                        (q) =>
+                          q.definition.slug !== 'description' &&
+                          facts[q.definition.slug],
+                      )) && <span> · {d.hasDetails}</span>}
+                </button>
+              )}
+              {((hasDetails && expanded) || visible('photo')) && (
                 <div
                   className="quick-workspace"
                   data-photo={visible('photo')}
-                  data-facts={hasDetails}
+                  data-facts={hasDetails && expanded}
                 >
-                  {hasDetails && (
+                  {hasDetails && expanded && (
                     <div className="quick-facts">
                       {visible('assortment') && (
                         <div className="field">
@@ -1447,7 +1487,7 @@ export function QuickReception({
                   )}
                 </div>
               )}
-              {visible('internalNote') && (
+              {expanded && visible('internalNote') && (
                 <div className="field">
                   <label htmlFor="quick-internal-note">{d.internalNote}</label>
                   <textarea

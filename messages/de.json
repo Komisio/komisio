@@ -425,7 +425,9 @@
     "noAssortment": "Ohne Sortimentsgruppe",
     "noCategory": "Keine Kategorie",
     "internalNote": "Interne Notiz",
-    "internalNoteHint": "Nur für Mitarbeitende. Wird Verkäufern nicht angezeigt und nicht auf Etiketten, Verkaufsübersichten oder in Kassendaten ausgegeben."
+    "internalNoteHint": "Nur für Mitarbeitende. Wird Verkäufern nicht angezeigt und nicht auf Etiketten, Verkaufsübersichten oder in Kassendaten ausgegeben.",
+    "moreDetails": "Weitere Angaben",
+    "hasDetails": "Ausgefüllt"
   },
   "intake": {
     "quickLink": "Artikel direkt erfassen",

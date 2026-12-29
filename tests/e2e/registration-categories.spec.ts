@@ -152,6 +152,7 @@ for (const bagFlow of [false, true]) {
       await page.goto(bag ? `/intake/bags/${bag}/inspect` : '/intake/quick')
       if (!bag)
         await page.getByRole('button', { name: /Synthetic P2 seller/ }).click()
+      await page.locator('.quick-more').click()
       const category = page.getByLabel(d.quickIntake.category, { exact: true })
       await expect(category).toHaveCount(1)
       await expect(category).toHaveValue('')

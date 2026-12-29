@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import { StoreTerms } from '@/components/intake/store-terms'
 import { readStorePolicy } from '@/lib/engine/store-policy'
 import { similarEnabled } from '@/lib/engine/similar-items'
@@ -18,11 +19,28 @@ import type { AgreementSummary } from '@/components/intake/seller-agreement-fiel
 import { QuickReception } from '@/components/intake/quick-reception'
 
 /** Quick reception: seller, photo, facts, price, label; one screen per item. */
-export default async function QuickIntake() {
+export default async function QuickIntake({
+  searchParams,
+}: {
+  searchParams: Promise<{ seller?: string }>
+}) {
   if (process.env.KOMISIO_INTAKE_ENABLED !== 'true') notFound()
   const ctx = await requirePlatform()
   const a = ctx.active
   if (!a || !['owner', 'admin', 'staff'].includes(a.role)) notFound()
+  const sellerId = (await searchParams).seller
+  if (sellerId !== undefined && !z.uuid().safeParse(sellerId).success)
+    notFound()
+  const selected = sellerId
+    ? await ctx.client
+        .from('sellers')
+        .select('id,name,email,phone')
+        .eq('tenant_id', a.id)
+        .eq('id', sellerId)
+        .maybeSingle()
+    : null
+  if (selected?.error) throw new Error('Unable to read seller')
+  if (sellerId && !selected?.data) notFound()
   const all = dictionary(ctx.locale)
   const d = all.quickIntake
   const { policy } = await readStorePolicy(ctx.client, a.id)
@@ -77,7 +95,17 @@ export default async function QuickIntake() {
           similar={similarEnabled(a.id)}
           currency={currency}
           scanFocusLabel={all.scanFocus}
-          key={a.id}
+          key={a.id + ':' + (sellerId ?? '')}
+          initialSeller={
+            selected?.data
+              ? {
+                  id: selected.data.id,
+                  name: selected.data.name,
+                  contact: selected.data.email || selected.data.phone,
+                }
+              : undefined
+          }
+          emptyDirectory={sellers?.total === 0}
           tenantId={a.id}
           sellersTotal={sellers?.total ?? 0}
           sellers={(sellers?.sellers ?? []).map((s) => ({

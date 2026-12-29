@@ -83,6 +83,15 @@ export default async function Home() {
     storePolicy?.policy.intakeProfile === 'full'
       ? '/intake#bag-receiving'
       : '/intake/quick'
+  const stepDestinations: Partial<
+    Record<(typeof steps)[number]['key'], string>
+  > = writable
+    ? { item: quickPath }
+    : {
+        seller: '/intake/sellers',
+        item: '/intake/items',
+        sale: '/intake/sales',
+      }
   const complete = steps.filter((step) => step.done).length
   const pending = steps.filter((step) => !step.done)
   const ui = d.dashboard
@@ -306,18 +315,7 @@ export default async function Home() {
               {steps.map((step) => (
                 <Link
                   key={step.key}
-                  href={
-                    step.key === 'item' && writable
-                      ? quickPath
-                      : !writable &&
-                          ['sale', 'item', 'seller'].includes(step.key)
-                        ? ({
-                            sale: '/intake/sales',
-                            item: '/intake/items',
-                            seller: '/intake/sellers',
-                          }[step.key] ?? step.path)
-                        : step.path
-                  }
+                  href={stepDestinations[step.key] ?? step.path}
                   className={'step ' + (step.done ? '' : 'pending')}
                 >
                   <span className="step-icon">

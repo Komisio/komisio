@@ -425,7 +425,9 @@
     "noAssortment": "Uten sortimentsgruppe",
     "noCategory": "Ingen kategori",
     "internalNote": "Internt notat",
-    "internalNoteHint": "Kun for ansatte. Vises ikke til selgeren og tas ikke med på etiketter, salgsoversikter eller i kassadata."
+    "internalNoteHint": "Kun for ansatte. Vises ikke til selgeren og tas ikke med på etiketter, salgsoversikter eller i kassadata.",
+    "moreDetails": "Flere opplysninger",
+    "hasDetails": "Fylt ut"
   },
   "intake": {
     "quickLink": "Registrer varer nå",

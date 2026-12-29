@@ -425,7 +425,9 @@
     "noAssortment": "Ei valikoimaryhmää",
     "noCategory": "Ei kategoriaa",
     "internalNote": "Sisäinen huomautus",
-    "internalNoteHint": "Vain henkilökunnalle. Ei näytetä myyjälle eikä sisälly etiketteihin, myyntiyhteenvetoihin tai kassajärjestelmän tietoihin."
+    "internalNoteHint": "Vain henkilökunnalle. Ei näytetä myyjälle eikä sisälly etiketteihin, myyntiyhteenvetoihin tai kassajärjestelmän tietoihin.",
+    "moreDetails": "Lisätiedot",
+    "hasDetails": "Täytetty"
   },
   "intake": {
     "quickLink": "Rekisteröi tuotteet nyt",

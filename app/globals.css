@@ -9849,3 +9849,20 @@ button.text-link:hover:not(:disabled) {
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas: 'photo';
 }
+
+.store-terms {
+  font-size: 0.875rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.store-terms summary {
+  cursor: pointer;
+  padding-block: 6px;
+}
+.sale-readiness {
+  display: grid;
+  gap: 6px;
+}
+.sale-readiness p {
+  margin: 0;
+}

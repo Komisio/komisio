@@ -594,7 +594,7 @@
   "setupIntro": "Build the foundation together with your team.",
   "stepAccount": "Your account is ready",
   "stepTenant": "Your store is created",
-  "stepPolicy": "Set the store policy with your accountant",
+  "stepPolicy": "Choose an initial VAT setting in store policy",
   "stepAgreement": "Publish the seller agreement",
   "stepSeller": "Register your first seller",
   "stepItem": "Receive and accept your first item",
@@ -1424,7 +1424,7 @@
     "notificationsIntro": "When switched on, an accepted item, a sold item, an approved or paid payout and an issued statement each send the seller the matching e-mail through the communication log, once per fact. Sellers without an e-mail address are skipped. Every message stays visible on the seller page.",
     "automaticSellerNotifications": "Send seller notifications automatically",
     "vat": "VAT treatment",
-    "vatIntro": "Which VAT treatment applies is the store's decision, made together with its accountant. Komisio computes the selected mode exactly per sale line and records mode, basis and amount; it does not judge whether the choice is correct for your store. No sale can be recorded until both modes are chosen.",
+    "vatIntro": "Review the settings for your goods with your accountant. Komisio checks VAT treatment per item when recording a sale.",
     "vatModeConsignmentPrivate": "Consignment goods from private sellers",
     "vatModeStoreOwned": "Store-owned goods",
     "vatRatePercent": "VAT rate (%)",
@@ -1473,7 +1473,8 @@
     "communicationLanguageHint": "Used for seller emails and the default staff invitation language when the store profile has no language. The seller’s preference takes priority, followed by the store profile language. Your own menu language does not affect emails.",
     "vatModeConsignmentBusiness": "VAT for VAT-registered businesses",
     "consignment_business": "VAT on the whole sale price",
-    "dayCollectionHelp": "Optional for periods in days. Applies to new consignment items to be returned to the seller. Leave blank for no fixed collection deadline. The grace period starts at the end of the sale period; ownership does not change automatically."
+    "dayCollectionHelp": "Optional for periods in days. Applies to new consignment items to be returned to the seller. Leave blank for no fixed collection deadline. The grace period starts at the end of the sale period; ownership does not change automatically.",
+    "baseTerms": "Store defaults"
   },
   "sellerTerms": {
     "title": "Seller terms",
@@ -1735,7 +1736,10 @@
     },
     "paymentHint": "Record how payment was already received. Komisio does not collect payment.",
     "guaranteeAccountingPending": "The seller amount is fixed. Accounting and VAT await review.",
-    "guaranteeCreditThisSale": "Added to the balance on this sale"
+    "guaranteeCreditThisSale": "Added to the balance on this sale",
+    "vatBeforeSale": "Choose VAT treatment before selling",
+    "reviewCart": "Opens in a new tab. Check prices again when you return.",
+    "askManager": "Ask an owner or admin to review the settings."
   },
   "ledger": {
     "title": "Balance and ledger",
@@ -1838,7 +1842,8 @@
     "candidateLimit": "Up to 100 per batch.",
     "selectCandidates": "Select first 100",
     "clearCandidates": "Clear selection",
-    "bankReviewHint": "Payouts with bank details need review under Open before payment."
+    "bankReviewHint": "Payouts with bank details need review under Open before payment.",
+    "balanceHint": "A balance can exist without an open payout. The minimum payout is {threshold}. See available and reserved amounts by seller."
   },
   "returns": {
     "reason": "Return reason",

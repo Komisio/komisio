@@ -5,6 +5,7 @@ import { requirePlatform } from '@/lib/platform/context'
 import { dictionary } from '@/lib/i18n'
 import { guideCopy } from '@/lib/guide-copy'
 import { can } from '@/lib/platform/permissions'
+import { readStorePolicy } from '@/lib/engine/store-policy'
 import { readOnboarding } from '@/lib/engine/onboarding'
 import { readOverview } from '@/lib/engine/overview'
 import { readPendingRegistrationCount } from '@/lib/engine/seller-registration'
@@ -46,10 +47,19 @@ export default async function Home() {
       : null
   const format = economyFormat(ctx.locale)
   const money = format.money
+  const storePolicy = intakeEnabled
+    ? await readStorePolicy(ctx.client, active.id).catch(() => null)
+    : null
+  const vatSelected = !!(
+    storePolicy?.policy.vatModeConsignmentPrivate ||
+    storePolicy?.policy.vatModeStoreOwned ||
+    storePolicy?.policy.vatModeConsignmentBusiness
+  )
   const steps = (
     intakeEnabled
       ? await readOnboarding(ctx.client, active.id, {
           profileName: !!ctx.profile?.display_name,
+          vatSelected,
           members: count ?? 0,
         })
       : [

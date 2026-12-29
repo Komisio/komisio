@@ -53,3 +53,4 @@ business planning and installation-specific procedures do not belong here.
 - 2026-11-20: Central purchase notifications confirm payout registration only when the item's credit is linked to an automatic payout that was requested, approved or paid. Other purchase notifications confirm the purchase alone.
 
 - 2026-12-18: Retire hosted central app intake, including the approval queue and mobile access to test requests. Preserve financial evidence and exact retries in the engine. Ordinary store intake is independent.
+- 2026-12-29: Show the first explicit VAT choice separately from automatic policy publication. Warn from frozen item context before sale. Keep the cart mounted during policy review, require confirmation again and retain engine validation and exact retries.

@@ -594,7 +594,7 @@
   "setupIntro": "Bygg grunden tillsammans med ditt team.",
   "stepAccount": "Ditt konto är klart",
   "stepTenant": "Butiken är skapad",
-  "stepPolicy": "Sätt butikspolicyn tillsammans med din redovisningskonsult",
+  "stepPolicy": "Gör ett första momsval i butikspolicyn",
   "stepAgreement": "Publicera säljaravtalet",
   "stepSeller": "Registrera din första säljare",
   "stepItem": "Ta emot och godkänn ditt första plagg",
@@ -1424,7 +1424,7 @@
     "notificationsIntro": "När det är påslaget skickar en mottagen vara, en såld vara, en godkänd eller gjord utbetalning och en utfärdad avräkning motsvarande e-post till säljaren via kommunikationsloggen, en gång per händelse. Säljare utan e-postadress hoppas över. Varje meddelande syns på säljarsidan.",
     "automaticSellerNotifications": "Skicka säljarnotiser automatiskt",
     "vat": "Momshantering",
-    "vatIntro": "Vilken momshantering som gäller är butikens beslut, taget tillsammans med er redovisningskonsult. Komisio räknar det valda läget exakt per försäljningsrad och sparar läge, underlag och belopp; Komisio bedömer inte om valet är rätt för er butik. Ingen försäljning kan registreras förrän båda lägena är valda.",
+    "vatIntro": "Granska med din redovisningskonsult vilka val som gäller för era varor. Komisio kontrollerar momshanteringen per vara när försäljningen registreras.",
     "vatModeConsignmentPrivate": "Inlämnade varor från privatpersoner",
     "vatModeStoreOwned": "Butiksägda varor",
     "vatRatePercent": "Momssats (%)",
@@ -1473,7 +1473,8 @@
     "communicationLanguageHint": "Används för säljarmejl och som förval för personalinbjudningar när butiksprofilen saknar språk. Säljarens eget språk går först, därefter butiksprofilens språk. Språket i din egen meny påverkar inte mejlen.",
     "vatModeConsignmentBusiness": "Moms för momsregistrerade företag",
     "consignment_business": "Moms på hela försäljningspriset",
-    "dayCollectionHelp": "Valfritt i dagläge. Gäller nya kommissionsvaror som ska återlämnas till säljaren. Tomt fält betyder ingen fast hämtningsfrist. Fristen räknas från säljperiodens slut; ägandet ändras inte automatiskt."
+    "dayCollectionHelp": "Valfritt i dagläge. Gäller nya kommissionsvaror som ska återlämnas till säljaren. Tomt fält betyder ingen fast hämtningsfrist. Fristen räknas från säljperiodens slut; ägandet ändras inte automatiskt.",
+    "baseTerms": "Butikens grundvillkor"
   },
   "sellerTerms": {
     "title": "Säljarvillkor",
@@ -1735,7 +1736,10 @@
     },
     "paymentHint": "Registrera hur betalningen redan togs emot. Komisio utför ingen betalning.",
     "guaranteeAccountingPending": "Säljarbeloppet är fast. Bokföring och moms väntar på avstämning.",
-    "guaranteeCreditThisSale": "Tillagt på saldot vid denna försäljning"
+    "guaranteeCreditThisSale": "Tillagt på saldot vid denna försäljning",
+    "vatBeforeSale": "Välj momshantering före försäljning",
+    "reviewCart": "Öppnas i ny flik. Kontrollera priserna på nytt när du kommer tillbaka.",
+    "askManager": "Be en ägare eller administratör granska inställningarna."
   },
   "ledger": {
     "title": "Saldo",
@@ -1838,7 +1842,8 @@
     "candidateLimit": "Högst 100 per omgång.",
     "selectCandidates": "Välj de första 100",
     "clearCandidates": "Avmarkera alla",
-    "bankReviewHint": "Utbetalningar med kontouppgifter behöver granskas under Pågående innan betalning."
+    "bankReviewHint": "Utbetalningar med kontouppgifter behöver granskas under Pågående innan betalning.",
+    "balanceHint": "Ett saldo kan finnas utan en pågående utbetalning. Lägsta utbetalning är {threshold}. Se tillgängligt och reserverat belopp per säljare."
   },
   "returns": {
     "reason": "Anledning till retur",

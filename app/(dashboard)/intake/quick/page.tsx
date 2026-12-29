@@ -1,3 +1,5 @@
+import { StoreTerms } from '@/components/intake/store-terms'
+import { readStorePolicy } from '@/lib/engine/store-policy'
 import { similarEnabled } from '@/lib/engine/similar-items'
 import { readStoreCurrency } from '@/lib/engine/money'
 import { platformPageMetadata } from '@/lib/platform/page-metadata'
@@ -23,11 +25,8 @@ export default async function QuickIntake() {
   if (!a || !['owner', 'admin', 'staff'].includes(a.role)) notFound()
   const all = dictionary(ctx.locale)
   const d = all.quickIntake
-  const policy = await ctx.client.rpc('current_store_policy', {
-    p_tenant: a.id,
-  })
-  const profile =
-    (policy.data?.policy?.intakeProfile as string | undefined) ?? 'quick'
+  const { policy } = await readStorePolicy(ctx.client, a.id)
+  const profile = policy.intakeProfile ?? 'quick'
   const [sellers, printers, assistance, vocabulary, agreement, currency] =
     await Promise.all([
       readSellersOverview(ctx.client, a.id, '', 12),
@@ -68,6 +67,13 @@ export default async function QuickIntake() {
         </p>
       ) : (
         <QuickReception
+          termsSummary={
+            <StoreTerms
+              policy={policy}
+              all={all}
+              manage={['owner', 'admin'].includes(a.role)}
+            />
+          }
           similar={similarEnabled(a.id)}
           currency={currency}
           scanFocusLabel={all.scanFocus}

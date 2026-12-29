@@ -594,7 +594,7 @@
   "setupIntro": "Construye la base junto con tu equipo.",
   "stepAccount": "Tu cuenta está lista",
   "stepTenant": "Tu tienda está creada",
-  "stepPolicy": "Define la política de la tienda con tu contable",
+  "stepPolicy": "Elegir el primer ajuste del IVA de la tienda",
   "stepAgreement": "Publica el acuerdo de depositante",
   "stepSeller": "Registra tu primer depositante",
   "stepItem": "Recibe y acepta tu primer artículo",
@@ -1424,7 +1424,7 @@
     "notificationsIntro": "Cuando está activado, un artículo aceptado, un artículo vendido, un pago aprobado o pagado y una liquidación emitida envían al depositante el correo correspondiente a través del registro de comunicaciones, una vez por hecho. Los depositantes sin correo electrónico se omiten. Todos los mensajes siguen visibles en la página del depositante.",
     "automaticSellerNotifications": "Enviar notificaciones al depositante automáticamente",
     "vat": "Tratamiento del IVA",
-    "vatIntro": "Qué tratamiento del IVA se aplica es una decisión de la tienda, tomada junto con su contable. Komisio calcula el modo seleccionado exactamente por línea de venta y registra modo, base e importe; no juzga si la elección es correcta para tu tienda. No se puede registrar ninguna venta hasta que se hayan elegido ambos modos.",
+    "vatIntro": "Revisa los ajustes de tus artículos con tu asesor. Komisio comprueba el IVA de cada artículo al registrar la venta.",
     "vatModeConsignmentPrivate": "Artículos en depósito de depositantes particulares",
     "vatModeStoreOwned": "Artículos propiedad de la tienda",
     "vatRatePercent": "Tipo de IVA (%)",
@@ -1473,7 +1473,8 @@
     "communicationLanguageHint": "Se usa en los correos a vendedores y como idioma predeterminado de las invitaciones al personal cuando el perfil de la tienda no tiene idioma. Tiene prioridad el idioma del vendedor y después el del perfil de la tienda. El idioma de tu menú no afecta a los correos.",
     "vatModeConsignmentBusiness": "IVA de empresas registradas",
     "consignment_business": "IVA sobre todo el precio de venta",
-    "dayCollectionHelp": "Opcional para períodos en días. Se aplica a los nuevos artículos en consignación que deben devolverse al vendedor. Déjalo vacío si no hay un plazo fijo de recogida. El plazo comienza al terminar el período de venta; la propiedad no cambia automáticamente."
+    "dayCollectionHelp": "Opcional para períodos en días. Se aplica a los nuevos artículos en consignación que deben devolverse al vendedor. Déjalo vacío si no hay un plazo fijo de recogida. El plazo comienza al terminar el período de venta; la propiedad no cambia automáticamente.",
+    "baseTerms": "Condiciones predeterminadas de la tienda"
   },
   "sellerTerms": {
     "title": "Condiciones del depositante",
@@ -1735,7 +1736,10 @@
     },
     "paymentHint": "Indique cómo se recibió el pago. Komisio no cobra el pago.",
     "guaranteeAccountingPending": "El importe del vendedor es fijo. La contabilidad y el IVA están pendientes de revisión.",
-    "guaranteeCreditThisSale": "Abonado al saldo en esta venta"
+    "guaranteeCreditThisSale": "Abonado al saldo en esta venta",
+    "vatBeforeSale": "Configura el IVA antes de vender",
+    "reviewCart": "Se abre en otra pestaña. Revisa los precios al volver.",
+    "askManager": "Pide al propietario o administrador que revise los ajustes."
   },
   "ledger": {
     "title": "Saldo y libro",
@@ -1838,7 +1842,8 @@
     "candidateLimit": "Hasta 100 por lote.",
     "selectCandidates": "Seleccionar los primeros 100",
     "clearCandidates": "Quitar selección",
-    "bankReviewHint": "Los pagos con datos bancarios deben revisarse en Pendientes antes de pagar."
+    "bankReviewHint": "Los pagos con datos bancarios deben revisarse en Pendientes antes de pagar.",
+    "balanceHint": "Puede haber saldo sin pagos en curso. El pago mínimo es {threshold}. Consulta los importes disponibles y reservados por vendedor."
   },
   "returns": {
     "reason": "Motivo de la devolución",

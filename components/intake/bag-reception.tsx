@@ -1,3 +1,5 @@
+import { StoreTerms } from './store-terms'
+import { readStorePolicy } from '@/lib/engine/store-policy'
 import { similarEnabled } from '@/lib/engine/similar-items'
 import { BackLink } from '@/components/platform/back-link'
 import type { ItemSort } from '@/lib/engine/item-directory'
@@ -51,8 +53,9 @@ export async function BagReception({
     .eq('id', bagId)
     .single()
   if (bag.error) throw new Error('Unable to read bag')
-  const [seller, printers, vocabulary, assistance, received] =
+  const [policy, seller, printers, vocabulary, assistance, received] =
     await Promise.all([
+      readonly ? null : readStorePolicy(client, tenantId),
       client
         .from('sellers')
         .select('id,name,email,phone')
@@ -128,6 +131,15 @@ export async function BagReception({
       )}
       {!readonly && processing.state === 'open' && (
         <QuickReception
+          termsSummary={
+            policy && (
+              <StoreTerms
+                policy={policy.policy}
+                all={d}
+                manage={['owner', 'admin'].includes(role)}
+              />
+            )
+          }
           similar={similarEnabled(tenantId)}
           currency={received.currency}
           scanFocusLabel={d.scanFocus}

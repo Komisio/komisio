@@ -594,7 +594,7 @@
   "setupIntro": "Byg fundamentet sammen med dit team.",
   "stepAccount": "Din konto er klar",
   "stepTenant": "Din butik er oprettet",
-  "stepPolicy": "Fastsæt butikspolitikken sammen med din revisor",
+  "stepPolicy": "Vælg første momsindstilling i butikspolitikken",
   "stepAgreement": "Udgiv indlevereraftalen",
   "stepSeller": "Registrer din første indleverer",
   "stepItem": "Modtag og accepter din første vare",
@@ -1424,7 +1424,7 @@
     "notificationsIntro": "Når det er slået til, sender en accepteret vare, en solgt vare, en godkendt eller betalt udbetaling og en udstedt afregning hver især den tilsvarende e-mail til indlevereren via kommunikationsloggen, én gang pr. faktum. Indleverere uden e-mailadresse springes over. Hver besked forbliver synlig på indleverersiden.",
     "automaticSellerNotifications": "Send beskeder til indleverere automatisk",
     "vat": "Momsbehandling",
-    "vatIntro": "Hvilken momsbehandling der gælder, er butikkens beslutning, truffet sammen med dens revisor. Komisio beregner den valgte tilstand nøjagtigt pr. salgslinje og registrerer tilstand, grundlag og beløb; det vurderer ikke, om valget er korrekt for din butik. Intet salg kan registreres, før begge tilstande er valgt.",
+    "vatIntro": "Gennemgå valgene for dine varer med din revisor. Komisio kontrollerer moms pr. vare, når salget registreres.",
     "vatModeConsignmentPrivate": "Kommissionsvarer fra private indleverere",
     "vatModeStoreOwned": "Butiksejede varer",
     "vatRatePercent": "Momssats (%)",
@@ -1473,7 +1473,8 @@
     "communicationLanguageHint": "Bruges til e-mails til sælgere og som standard for personaleinvitationer, når butiksprofilen ikke har et sprog. Sælgerens eget sprog har førsteprioritet, derefter butiksprofilens sprog. Sproget i din egen menu påvirker ikke e-mails.",
     "vatModeConsignmentBusiness": "Moms for momsregistrerede virksomheder",
     "consignment_business": "Moms af hele salgsprisen",
-    "dayCollectionHelp": "Valgfrit for perioder i dage. Gælder nye kommissionsvarer, der skal returneres til sælgeren. Et tomt felt betyder ingen fast afhentningsfrist. Fristen regnes fra salgsperiodens slutning; ejerskabet ændres ikke automatisk."
+    "dayCollectionHelp": "Valgfrit for perioder i dage. Gælder nye kommissionsvarer, der skal returneres til sælgeren. Et tomt felt betyder ingen fast afhentningsfrist. Fristen regnes fra salgsperiodens slutning; ejerskabet ændres ikke automatisk.",
+    "baseTerms": "Butikkens standardvilkår"
   },
   "sellerTerms": {
     "title": "Indleverervilkår",
@@ -1735,7 +1736,10 @@
     },
     "paymentHint": "Registrér, hvordan betalingen allerede blev modtaget. Komisio opkræver ingen betaling.",
     "guaranteeAccountingPending": "Sælgerbeløbet er fast. Bogføring og moms afventer afstemning.",
-    "guaranteeCreditThisSale": "Tilføjet til saldoen ved dette salg"
+    "guaranteeCreditThisSale": "Tilføjet til saldoen ved dette salg",
+    "vatBeforeSale": "Vælg momsbehandling før salg",
+    "reviewCart": "Åbner i en ny fane. Kontrollér priserne igen, når du vender tilbage.",
+    "askManager": "Bed en ejer eller administrator gennemgå indstillingerne."
   },
   "ledger": {
     "title": "Saldo og konto",
@@ -1838,7 +1842,8 @@
     "candidateLimit": "Højst 100 pr. omgang.",
     "selectCandidates": "Vælg de første 100",
     "clearCandidates": "Fravælg alle",
-    "bankReviewHint": "Udbetalinger med kontooplysninger skal kontrolleres under Igangværende før betaling."
+    "bankReviewHint": "Udbetalinger med kontooplysninger skal kontrolleres under Igangværende før betaling.",
+    "balanceHint": "En saldo kan findes uden aktiv udbetaling. Mindste udbetaling er {threshold}. Se disponible og reserverede beløb pr. sælger."
   },
   "returns": {
     "reason": "Returårsag",

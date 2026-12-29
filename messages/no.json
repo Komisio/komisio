@@ -594,7 +594,7 @@
   "setupIntro": "Bygg grunnlaget sammen med teamet ditt.",
   "stepAccount": "Kontoen din er klar",
   "stepTenant": "Butikken din er opprettet",
-  "stepPolicy": "Sett butikkpolicyen sammen med regnskapsføreren din",
+  "stepPolicy": "Velg første mva-innstilling i butikkvilkårene",
   "stepAgreement": "Publiser innlevereravtalen",
   "stepSeller": "Registrer din første innleverer",
   "stepItem": "Ta imot og godkjenn din første vare",
@@ -1424,7 +1424,7 @@
     "notificationsIntro": "Når det er slått på, sender en mottatt vare, en solgt vare, en godkjent eller betalt utbetaling og en utstedt avregning hver sin e-post til innlevereren via kommunikasjonsloggen, én gang per faktum. Innleverere uten e-postadresse hoppes over. Hver melding forblir synlig på innlevererens side.",
     "automaticSellerNotifications": "Send innlevererevarsler automatisk",
     "vat": "Mva-behandling",
-    "vatIntro": "Hvilken mva-behandling som gjelder er butikkens avgjørelse, tatt sammen med regnskapsføreren. Komisio beregner valgt modus nøyaktig per salgslinje og registrerer modus, grunnlag og beløp; det vurderer ikke om valget er riktig for butikken din. Ingen salg kan registreres før begge modusene er valgt.",
+    "vatIntro": "Gå gjennom valgene for varene med regnskapsføreren. Komisio kontrollerer mva. per vare ved registrering av salg.",
     "vatModeConsignmentPrivate": "Kommisjonsvarer fra private innleverere",
     "vatModeStoreOwned": "Butikkeide varer",
     "vatRatePercent": "Mva-sats (%)",
@@ -1473,7 +1473,8 @@
     "communicationLanguageHint": "Brukes for e-post til selgere og som standard for personalinvitasjoner når butikkprofilen mangler språk. Selgerens eget språk har prioritet, deretter butikkprofilens språk. Språket i din egen meny påvirker ikke e-postene.",
     "vatModeConsignmentBusiness": "MVA for MVA-registrerte bedrifter",
     "consignment_business": "Mva på hele salgsprisen",
-    "dayCollectionHelp": "Valgfritt for perioder i dager. Gjelder nye kommisjonsvarer som skal returneres til selgeren. Et tomt felt betyr ingen fast hentefrist. Fristen regnes fra salgsperiodens slutt; eierskapet endres ikke automatisk."
+    "dayCollectionHelp": "Valgfritt for perioder i dager. Gjelder nye kommisjonsvarer som skal returneres til selgeren. Et tomt felt betyr ingen fast hentefrist. Fristen regnes fra salgsperiodens slutt; eierskapet endres ikke automatisk.",
+    "baseTerms": "Butikkens standardvilkår"
   },
   "sellerTerms": {
     "title": "Innleverervilkår",
@@ -1735,7 +1736,10 @@
     },
     "paymentHint": "Registrer hvordan betalingen allerede ble mottatt. Komisio tar ikke imot betaling.",
     "guaranteeAccountingPending": "Selgerbeløpet er fast. Regnskap og mva venter på avstemming.",
-    "guaranteeCreditThisSale": "Lagt til saldoen ved dette salget"
+    "guaranteeCreditThisSale": "Lagt til saldoen ved dette salget",
+    "vatBeforeSale": "Velg mva-behandling før salg",
+    "reviewCart": "Åpnes i ny fane. Sjekk prisene igjen når du kommer tilbake.",
+    "askManager": "Be en eier eller administrator se over innstillingene."
   },
   "ledger": {
     "title": "Saldo og reskontro",
@@ -1838,7 +1842,8 @@
     "candidateLimit": "Maksimalt 100 per omgang.",
     "selectCandidates": "Velg de første 100",
     "clearCandidates": "Fjern alle valg",
-    "bankReviewHint": "Utbetalinger med kontoopplysninger må kontrolleres under Pågående før betaling."
+    "bankReviewHint": "Utbetalinger med kontoopplysninger må kontrolleres under Pågående før betaling.",
+    "balanceHint": "Saldo kan finnes uten pågående utbetaling. Minste utbetaling er {threshold}. Se tilgjengelig og reservert beløp per selger."
   },
   "returns": {
     "reason": "Returårsak",

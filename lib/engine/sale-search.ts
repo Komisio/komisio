@@ -5,6 +5,9 @@ export const saleSearchRows = z
     z.object({
       id: z.guid(),
       title: z.string(),
+      vatScope: z
+        .enum(['vatModeConsignmentPrivate', 'vatModeStoreOwned'])
+        .optional(),
       priceOre: z.string().regex(/^\d+$/),
     }),
   )
@@ -20,5 +23,30 @@ export async function searchSaleItems(
     p_query: z.string().trim().min(2).max(120).parse(query),
   })
   if (result.error) throw new Error('SEARCH_FAILED')
-  return saleSearchRows.parse(result.data)
+  const items = saleSearchRows.parse(result.data)
+  if (!items.length) return items
+  // Only expose the applicable setting. Line amounts and the final decision stay in the engine.
+  const facts = await client
+    .from('items')
+    .select('id,ownership,basis:terms->>commissionBasis')
+    .eq('tenant_id', tenant)
+    .in(
+      'id',
+      items.map((i) => i.id),
+    )
+  if (facts.error) return items
+  return items.map((item) => {
+    const row = facts.data.find((r) => r.id === item.id)
+    return { ...item, vatScope: saleVatScope(row?.ownership, row?.basis) }
+  })
+}
+
+export function saleVatScope(
+  ownership: unknown,
+  basis: unknown,
+): SaleSearchItem['vatScope'] {
+  if (ownership === 'store') return 'vatModeStoreOwned'
+  if (ownership === 'consignment' && basis === 'inclusive')
+    return 'vatModeConsignmentPrivate'
+  return undefined
 }

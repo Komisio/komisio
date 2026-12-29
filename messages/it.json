@@ -594,7 +594,7 @@
   "setupIntro": "Costruisci le basi insieme al tuo team.",
   "stepAccount": "Il tuo account è pronto",
   "stepTenant": "Il tuo negozio è creato",
-  "stepPolicy": "Definisci la politica del negozio con il tuo commercialista",
+  "stepPolicy": "Scegli una prima impostazione IVA per il negozio",
   "stepAgreement": "Pubblica l'accordo con i conferenti",
   "stepSeller": "Registra il tuo primo conferente",
   "stepItem": "Ricevi e accetta il tuo primo articolo",
@@ -1424,7 +1424,7 @@
     "notificationsIntro": "Se attivo, un articolo accettato, un articolo venduto, un pagamento approvato o pagato e un rendiconto emesso inviano ciascuno al conferente l'e-mail corrispondente tramite il registro delle comunicazioni, una volta per fatto. I conferenti senza indirizzo e-mail vengono saltati. Ogni messaggio resta visibile nella pagina del conferente.",
     "automaticSellerNotifications": "Invia automaticamente le notifiche ai conferenti",
     "vat": "Trattamento IVA",
-    "vatIntro": "Quale trattamento IVA si applica è una decisione del negozio, presa insieme al suo commercialista. Komisio calcola esattamente la modalità selezionata per ogni riga di vendita e registra modalità, base e importo; non giudica se la scelta sia corretta per il tuo negozio. Nessuna vendita può essere registrata finché entrambe le modalità non sono scelte.",
+    "vatIntro": "Verifica le impostazioni degli articoli con il tuo commercialista. Komisio controlla l’IVA per ogni articolo alla registrazione della vendita.",
     "vatModeConsignmentPrivate": "Merce in conto vendita da conferenti privati",
     "vatModeStoreOwned": "Merce di proprietà del negozio",
     "vatRatePercent": "Aliquota IVA (%)",
@@ -1473,7 +1473,8 @@
     "communicationLanguageHint": "Usata per le email ai venditori e come lingua predefinita degli inviti al personale quando il profilo del negozio non ha una lingua. Ha priorità la lingua del venditore, poi quella del profilo del negozio. La lingua del tuo menu non influisce sulle email.",
     "vatModeConsignmentBusiness": "IVA per aziende registrate",
     "consignment_business": "IVA sull'intero prezzo di vendita",
-    "dayCollectionHelp": "Facoltativo per i periodi in giorni. Si applica ai nuovi articoli in conto vendita da restituire al venditore. Lasciare vuoto se non è prevista una scadenza fissa per il ritiro. Il termine decorre dalla fine del periodo di vendita; la proprietà non cambia automaticamente."
+    "dayCollectionHelp": "Facoltativo per i periodi in giorni. Si applica ai nuovi articoli in conto vendita da restituire al venditore. Lasciare vuoto se non è prevista una scadenza fissa per il ritiro. Il termine decorre dalla fine del periodo di vendita; la proprietà non cambia automaticamente.",
+    "baseTerms": "Condizioni base del negozio"
   },
   "sellerTerms": {
     "title": "Condizioni del conferente",
@@ -1735,7 +1736,10 @@
     },
     "paymentHint": "Registra come è stato ricevuto il pagamento. Komisio non riscuote pagamenti.",
     "guaranteeAccountingPending": "L’importo del venditore è fisso. Contabilità e IVA sono in attesa di verifica.",
-    "guaranteeCreditThisSale": "Accreditato al saldo con questa vendita"
+    "guaranteeCreditThisSale": "Accreditato al saldo con questa vendita",
+    "vatBeforeSale": "Imposta l’IVA prima della vendita",
+    "reviewCart": "Si apre in una nuova scheda. Ricontrolla i prezzi al ritorno.",
+    "askManager": "Chiedi al titolare o all’amministratore di controllare le impostazioni."
   },
   "ledger": {
     "title": "Saldo e registro",
@@ -1838,7 +1842,8 @@
     "candidateLimit": "Massimo 100 per gruppo.",
     "selectCandidates": "Seleziona i primi 100",
     "clearCandidates": "Deseleziona tutti",
-    "bankReviewHint": "I pagamenti con dati bancari devono essere verificati in Aperto prima di pagare."
+    "bankReviewHint": "I pagamenti con dati bancari devono essere verificati in Aperto prima di pagare.",
+    "balanceHint": "Può esserci un saldo senza pagamenti in corso. Il pagamento minimo è {threshold}. Consulta gli importi disponibili e riservati per venditore."
   },
   "returns": {
     "reason": "Motivo del reso",

@@ -594,7 +594,7 @@
   "setupIntro": "Bauen Sie die Grundlage gemeinsam mit Ihrem Team auf.",
   "stepAccount": "Ihr Konto ist bereit",
   "stepTenant": "Ihr Store ist erstellt",
-  "stepPolicy": "Legen Sie die Store-Richtlinien mit Ihrem Steuerberater fest",
+  "stepPolicy": "Erste Umsatzsteuereinstellung in der Ladenrichtlinie wählen",
   "stepAgreement": "Veröffentlichen Sie die Einlieferervereinbarung",
   "stepSeller": "Registrieren Sie Ihren ersten Einlieferer",
   "stepItem": "Nehmen Sie Ihren ersten Artikel an",
@@ -1424,7 +1424,7 @@
     "notificationsIntro": "Wenn eingeschaltet, senden ein angenommener Artikel, ein verkaufter Artikel, eine genehmigte oder bezahlte Auszahlung und eine ausgestellte Abrechnung dem Einlieferer jeweils die passende E-Mail über das Kommunikationsprotokoll, einmal pro Fakt. Einlieferer ohne E-Mail-Adresse werden übersprungen. Jede Nachricht bleibt auf der Einliefererseite sichtbar.",
     "automaticSellerNotifications": "Einlieferer-Benachrichtigungen automatisch senden",
     "vat": "MwSt.-Behandlung",
-    "vatIntro": "Welche MwSt.-Behandlung gilt, entscheidet der Store gemeinsam mit seinem Steuerberater. Komisio berechnet den gewählten Modus exakt pro Verkaufszeile und erfasst Modus, Basis und Betrag; es beurteilt nicht, ob die Wahl für Ihren Store richtig ist. Es kann kein Verkauf erfasst werden, bis beide Modi gewählt sind.",
+    "vatIntro": "Kläre die Einstellungen für deine Waren mit deiner Steuerberatung. Komisio prüft sie pro Artikel beim Erfassen des Verkaufs.",
     "vatModeConsignmentPrivate": "Kommissionsware von privaten Einlieferern",
     "vatModeStoreOwned": "Store-eigene Ware",
     "vatRatePercent": "MwSt.-Satz (%)",
@@ -1473,7 +1473,8 @@
     "communicationLanguageHint": "Wird für E-Mails an Verkäufer und als Vorgabe für Mitarbeitereinladungen verwendet, wenn im Ladenprofil keine Sprache festgelegt ist. Die Sprache des Verkäufers hat Vorrang, danach die Sprache des Ladenprofils. Ihre eigene Menüsprache beeinflusst die E-Mails nicht.",
     "vatModeConsignmentBusiness": "Umsatzsteuer für registrierte Unternehmen",
     "consignment_business": "MwSt. auf den gesamten Verkaufspreis",
-    "dayCollectionHelp": "Optional bei Zeiträumen in Tagen. Gilt für neue Kommissionsware, die an den Verkäufer zurückgegeben werden soll. Leer lassen, wenn keine feste Abholfrist gilt. Die Frist beginnt mit dem Ende des Verkaufszeitraums; das Eigentum wechselt nicht automatisch."
+    "dayCollectionHelp": "Optional bei Zeiträumen in Tagen. Gilt für neue Kommissionsware, die an den Verkäufer zurückgegeben werden soll. Leer lassen, wenn keine feste Abholfrist gilt. Die Frist beginnt mit dem Ende des Verkaufszeitraums; das Eigentum wechselt nicht automatisch.",
+    "baseTerms": "Standardbedingungen des Ladens"
   },
   "sellerTerms": {
     "title": "Einlieferer-Bedingungen",
@@ -1735,7 +1736,10 @@
     },
     "paymentHint": "Erfassen Sie, wie die Zahlung bereits eingegangen ist. Komisio zieht keine Zahlung ein.",
     "guaranteeAccountingPending": "Der Verkäuferbetrag steht fest. Buchhaltung und Umsatzsteuer warten auf Prüfung.",
-    "guaranteeCreditThisSale": "Bei diesem Verkauf gutgeschrieben"
+    "guaranteeCreditThisSale": "Bei diesem Verkauf gutgeschrieben",
+    "vatBeforeSale": "Umsatzsteuer vor dem Verkauf festlegen",
+    "reviewCart": "Öffnet in einem neuen Tab. Prüfe danach die Preise erneut.",
+    "askManager": "Bitte einen Inhaber oder Administrator, die Einstellungen zu prüfen."
   },
   "ledger": {
     "title": "Guthaben und Konto",
@@ -1838,7 +1842,8 @@
     "candidateLimit": "Höchstens 100 pro Durchgang.",
     "selectCandidates": "Erste 100 auswählen",
     "clearCandidates": "Auswahl aufheben",
-    "bankReviewHint": "Auszahlungen mit Bankdaten müssen vor der Zahlung unter Offen geprüft werden."
+    "bankReviewHint": "Auszahlungen mit Bankdaten müssen vor der Zahlung unter Offen geprüft werden.",
+    "balanceHint": "Ein Guthaben kann ohne offene Auszahlung bestehen. Mindestbetrag für Auszahlungen ist {threshold}. Verfügbare und reservierte Beträge stehen beim Verkäufer."
   },
   "returns": {
     "reason": "Rückgabegrund",

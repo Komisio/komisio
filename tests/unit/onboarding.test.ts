@@ -3,7 +3,7 @@ import { onboardingSteps } from '../../lib/engine/onboarding'
 
 const empty = {
   profileName: false,
-  policyVersions: 0,
+  vatSelected: false,
   agreementVersions: 0,
   sellers: 0,
   items: 0,
@@ -66,7 +66,7 @@ describe('onboarding steps', () => {
   it('completes the whole list for a running store', () => {
     const all = onboardingSteps({
       profileName: true,
-      policyVersions: 2,
+      vatSelected: true,
       agreementVersions: 1,
       sellers: 5,
       items: 40,

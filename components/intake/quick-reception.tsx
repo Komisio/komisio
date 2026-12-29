@@ -176,6 +176,7 @@ export function QuickReception({
   similar = false,
   vocabulary: initialVocabulary,
   typeSettings,
+  termsSummary,
   canManageTypes = false,
   groups = [],
   categories = [],
@@ -195,6 +196,7 @@ export function QuickReception({
   similar?: boolean
   vocabulary: AttributeVocabulary
   typeSettings: Dictionary['vocabularySettings']
+  termsSummary?: React.ReactNode
   canManageTypes?: boolean
   groups?: { id: string; name: string }[]
   categories?: ItemCategory[]
@@ -1132,6 +1134,7 @@ export function QuickReception({
             >
               {d.garment}
             </h2>
+            {termsSummary}
             {lastSaved && (
               <div className="quick-last-saved">
                 <div>

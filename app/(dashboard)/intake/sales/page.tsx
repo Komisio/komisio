@@ -1,3 +1,4 @@
+import { readStorePolicy } from '@/lib/engine/store-policy'
 import { searchSaleItems } from '@/lib/engine/sale-search'
 import { WorkingForm } from '@/components/platform/working-form'
 import { WorkspaceTabs } from '@/components/ui/workspace-tabs'
@@ -30,6 +31,10 @@ export default async function Sales({
   const parsed = receiptSearch.safeParse(await searchParams)
   if (!parsed.success) notFound()
   const search = parsed.data
+  const terms =
+    active.role !== 'readonly'
+      ? await readStorePolicy(ctx.client, active.id).catch(() => null)
+      : null
   const selectedItem =
     search.item && active.role !== 'readonly'
       ? (await searchSaleItems(ctx.client, active.id, search.item)).find(
@@ -172,6 +177,20 @@ export default async function Sales({
                       <SaleForm
                         key={`${active.id}:${search.item ?? ''}`}
                         initialItem={selectedItem}
+                        missingVat={
+                          terms
+                            ? {
+                                vatModeConsignmentPrivate: terms.policy
+                                  .vatModeConsignmentPrivate
+                                  ? null
+                                  : all.storePolicy.vatModeConsignmentPrivate,
+                                vatModeStoreOwned: terms.policy
+                                  .vatModeStoreOwned
+                                  ? null
+                                  : all.storePolicy.vatModeStoreOwned,
+                              }
+                            : null
+                        }
                         unavailableItem={!!search.item && !selectedItem}
                         tenantId={active.id}
                         currency={currency}

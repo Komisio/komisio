@@ -1,6 +1,6 @@
 'use client'
 import { useBusyState } from '@/components/platform/work-activity'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useRouter } from '@/components/platform/use-working-router'
 import {
   NavigationLink as Link,
@@ -43,9 +43,14 @@ export function SaleForm({
   leaveUnsaved,
   canConfigureVat = false,
   initialItem,
+  missingVat,
   unavailableItem = false,
   scanFocusLabel,
 }: {
+  missingVat: Record<
+    NonNullable<SaleSearchItem['vatScope']>,
+    string | null
+  > | null
   initialItem?: SaleSearchItem
   unavailableItem?: boolean
   tenantId: string
@@ -75,6 +80,28 @@ export function SaleForm({
   const searchVersion = useRef(0),
     searchInput = useRef<HTMLInputElement>(null)
   const locked = action.busy || action.locked || action.needsReload
+  const confirmation = useRef<HTMLInputElement>(null)
+  const reviewing = useRef(false)
+  const missing = [
+    ...new Set(
+      cart.flatMap(({ vatScope }) =>
+        vatScope && missingVat?.[vatScope] ? [missingVat[vatScope]] : [],
+      ),
+    ),
+  ]
+  useEffect(() => {
+    function returned() {
+      if (!reviewing.current || document.hidden) return
+      reviewing.current = false
+      router.refresh()
+    }
+    window.addEventListener('focus', returned)
+    document.addEventListener('visibilitychange', returned)
+    return () => {
+      window.removeEventListener('focus', returned)
+      document.removeEventListener('visibilitychange', returned)
+    }
+  }, [router])
   const scan = useScanFocus(searchInput, !locked)
   useUnsavedChanges(
     cart.length > 0 || note.trim() || payment !== 'unspecified' || action.locked
@@ -270,6 +297,37 @@ export function SaleForm({
       {!cart.length && <p>{d.cartEmpty}</p>}
       <form onSubmit={submit}>
         <fieldset disabled={locked} className="intake-fields">
+          {cart.length > 0 &&
+            !locked &&
+            (missing.length > 0 || action.saleVatRequired) && (
+              <div className="intake-notice sale-readiness">
+                {missing.length > 0 && (
+                  <p>
+                    <strong>{d.vatBeforeSale}</strong> {missing.join(' · ')}
+                  </p>
+                )}
+                {canConfigureVat ? (
+                  <>
+                    <a
+                      className="text-link"
+                      href="/settings#policy-section-vat"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => {
+                        reviewing.current = true
+                        if (confirmation.current)
+                          confirmation.current.checked = false
+                      }}
+                    >
+                      {d.configureVat}
+                    </a>
+                    <small>{d.reviewCart}</small>
+                  </>
+                ) : (
+                  <p>{d.askManager}</p>
+                )}
+              </div>
+            )}
           <ul className="sale-cart">
             {cart.map((item) => (
               <li key={item.id}>
@@ -394,7 +452,7 @@ export function SaleForm({
               />
               <small id="sale-note-hint">{d.noteHint}</small>
               <label className="intake-confirm">
-                <input type="checkbox" required />
+                <input ref={confirmation} type="checkbox" required />
                 {d.confirm}
               </label>
             </>
@@ -402,13 +460,7 @@ export function SaleForm({
         </fieldset>
         {error && <p role="alert">{error}</p>}
         {action.error && <p role="alert">{action.error}</p>}
-        {action.saleVatRequired && canConfigureVat && (
-          <p>
-            <Link className="text-link" href="/settings#policy-section-vat">
-              {d.configureVat}
-            </Link>
-          </p>
-        )}
+
         {action.needsReload && <ReloadAction label={intake.reload} />}
         {cart.length > 0 && (
           <Button type="submit" disabled={action.busy || action.needsReload}>

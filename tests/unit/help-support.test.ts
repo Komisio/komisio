@@ -179,6 +179,29 @@ describe('browser-only help search', () => {
   })
 })
 
+it('finds the receiving guide from each localized help introduction', () => {
+  const queries = {
+    sv: 'hitta en påbörjad inlämning',
+    en: 'resume a drop-off',
+    no: 'fortsett en innlevering',
+    dk: 'fortsæt en indlevering',
+    fi: 'jatka vastaanottoa',
+    de: 'setze eine Annahme fort',
+    es: 'retoma una entrega',
+    it: 'riprendi una consegna',
+  } as const
+  for (const locale of locales) {
+    const phrase = queries[locale]
+    expect(dictionary(locale).helpCenter.intro).toContain(phrase)
+    expect(searchHelp(helpCatalog(locale), phrase)[0], phrase).toBe('receiving')
+  }
+  expect(searchHelp(helpCatalog('sv'), 'påbörjad inlämning')[0]).toBe(
+    'receiving',
+  )
+  expect(searchHelp(helpCatalog('sv'), 'PABORJAD')[0]).toBe('receiving')
+  expect(searchHelp(helpCatalog('en'), 'påbörjad inlämning')).toEqual([])
+})
+
 it('puts new store tasks before setup integrations and ranks everyday terms first', () => {
   const sv = helpCatalog('sv')
   expect(searchHelp(sv, '').slice(0, 3)).toEqual([

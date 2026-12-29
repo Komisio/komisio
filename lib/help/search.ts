@@ -36,6 +36,10 @@ const terms: Record<string, Record<string, string[]>> = {
       'lägg till vara',
       'lägga till en vara',
       'inlämning',
+      'påbörjad',
+      'påbörjad inlämning',
+      'hitta en påbörjad inlämning',
+      'fortsätt en inlämning',
       'påse',
       'fortsätta',
       'ta emot',
@@ -71,12 +75,18 @@ const terms: Record<string, Record<string, string[]>> = {
   },
   en: {
     'getting-started': ['getting started', 'get started', 'new store'],
-    receiving: ['first item', 'register item', 'add item'],
+    receiving: ['first item', 'register item', 'add item', 'resume a drop-off'],
     'sellers-agreements': ['add seller', 'consignor'],
     'store-policy': ['commission', 'vat', 'tax settings'],
     'sales-day-close': ['first sale', 'sell an item', 'sold'],
     'payouts-settlements': ['payout', 'balance'],
   },
+  no: { receiving: ['fortsett en innlevering'] },
+  dk: { receiving: ['fortsæt en indlevering'] },
+  fi: { receiving: ['jatka vastaanottoa'] },
+  de: { receiving: ['setze eine Annahme fort'] },
+  es: { receiving: ['retoma una entrega'] },
+  it: { receiving: ['riprendi una consegna'] },
 }
 
 /** Selected locale only. No query leaves the browser. Preserve phrase matches and allow words in a different order. */

@@ -1,10 +1,14 @@
 # Hosted MCP connector
 
-Stores connect their own MCP-compatible assistant: add a connector, sign in
-and approve its scopes.
-Nothing is installed at the store, and Komisio pays no model tokens: the
-assistant is the store's own (Claude, ChatGPT or another MCP client), and it
-calls Komisio's tools over HTTPS.
+Stores can connect their own MCP-compatible assistant (Claude, ChatGPT or
+another MCP client) to Komisio. The assistant calls Komisio's tools over
+HTTPS.
+
+Komisio is open source. You can [self-host Komisio](SELF-HOSTING.md),
+including the MCP connector, without a Komisio subscription or licence fee.
+You cover your own infrastructure costs. If you use a hosted service, its
+provider may charge a subscription fee. Your AI provider may also charge for
+usage. See [Software licensing and optional billing](PRICING.md).
 
 Delivered in migration `20260916430000` with the endpoints below. It builds on
 the local MCP adapter in [mcp/README.md](../mcp/README.md): the same tool
@@ -17,14 +21,13 @@ yet SQL functions (listed at the end).
    `https://<app>/api/mcp`.
 2. The assistant discovers Komisio's OAuth metadata, registers itself and
    sends the person to `https://<app>/oauth/authorize`.
-3. The person signs in (with MFA where the account has it), picks the store
-   and unticks any scope the assistant should not have, and approves.
+3. The person signs in (with MFA where the account has it), checks the
+   receiving host, picks the store and approves the permissions they want
+   to grant. Permissions to propose changes are off by default.
 4. The assistant receives a code, exchanges it for tokens and starts calling
    tools. The connection is listed under Settings, "AI assistants", and can
    be disconnected there at any time.
 
-The connector is free, like everything else in Komisio ([PRICING.md](PRICING.md)); the
-store's own assistant pays its own model tokens.
 The setting `KOMISIO_CONNECTORS_ENABLED=true` turns the endpoints on; they
 answer 404 otherwise. `NEXT_PUBLIC_APP_URL` is the issuer.
 

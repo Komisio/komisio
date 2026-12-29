@@ -23,6 +23,9 @@ test('an owner can start with one seller and price consecutive items on a phone'
   await expect(
     page.locator('.step').filter({ hasText: d.stepPolicy }),
   ).not.toContainText(d.complete)
+  await start.getByRole('link', { name: d.dashboard.sortLater }).click()
+  await expect(page.locator('#seller-name')).toBeVisible()
+  await page.goto('/')
   await start.getByRole('link', { name: d.dashboard.priceNow }).click()
   await page.locator('#seller-name').fill('Synthetic seller')
   await page

@@ -4137,7 +4137,8 @@
     "priceNow": "Sett pris med en gang",
     "sortLater": "Ta imot nå, sorter senere",
     "sameSeller": "Velg en registrert selger ved mottak. Sett pris nå eller når du går gjennom innleveringen.",
-    "continueIntake": "Fortsett med en innlevering"
+    "continueIntake": "Fortsett med en innlevering",
+    "beforeSale": "Sjekk mva-behandlingen for varene før første salg."
   },
   "auditHint": "De 12 siste registrerte hendelsene i butikken.",
   "otherActivity": "Annen butikkhendelse",

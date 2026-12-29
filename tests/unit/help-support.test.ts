@@ -206,3 +206,18 @@ it('puts new store tasks before setup integrations and ranks everyday terms firs
   expect(searchHelp(helpCatalog('en'), 'first sale')[0]).toBe('sales-day-close')
   expect(searchHelp(helpCatalog('en'), 'första varan')).toEqual([])
 })
+
+it('offers only accessible setup actions for the current member', () => {
+  for (const role of ['readonly', 'staff', 'owner', 'admin']) {
+    const articles = helpCatalog('sv', role)
+    const paths = articles['getting-started'].taskLinks.map((link) => link.href)
+    const manage = ['owner', 'admin'].includes(role)
+    expect(paths.includes('/intake/import')).toBe(manage)
+    expect(paths.includes('/intake/quick')).toBe(role !== 'readonly')
+    expect(
+      articles['store-policy'].taskLinks.some((l) =>
+        l.href.startsWith('/settings#'),
+      ),
+    ).toBe(manage)
+  }
+})

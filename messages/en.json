@@ -4137,7 +4137,8 @@
     "priceNow": "Price items now",
     "sortLater": "Receive now, sort later",
     "sameSeller": "Choose a registered seller at intake. Price the items now or wait until you review the drop-off.",
-    "continueIntake": "Continue a drop-off"
+    "continueIntake": "Continue a drop-off",
+    "beforeSale": "Review VAT treatment for your items before your first sale."
   },
   "auditHint": "The 12 most recent recorded events in the store.",
   "otherActivity": "Other store event",

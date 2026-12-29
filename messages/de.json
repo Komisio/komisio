@@ -4143,7 +4143,8 @@
     "priceNow": "Sofort auszeichnen",
     "sortLater": "Jetzt annehmen, später sortieren",
     "sameSeller": "Wähle bei der Annahme einen registrierten Verkäufer. Lege die Preise sofort oder erst bei der Durchsicht fest.",
-    "continueIntake": "Annahme fortsetzen"
+    "continueIntake": "Annahme fortsetzen",
+    "beforeSale": "Prüfe die Umsatzsteuer für deine Artikel vor dem ersten Verkauf."
   },
   "auditHint": "Die 12 zuletzt erfassten Ereignisse im Geschäft.",
   "otherActivity": "Anderes Ereignis im Geschäft",

@@ -8681,7 +8681,7 @@ export const helpContent: Record<
                     {
                       type: 'text',
                       value:
-                        'Granska beloppen på nytt innan du bekräftar. Öppna kvittot när du ser att försäljningen är registrerad.',
+                        'Granska beloppen på nytt innan du bekräftar. Öppna kvittot när du fått bekräftelsen.',
                     },
                   ],
                 },
@@ -8786,7 +8786,7 @@ export const helpContent: Record<
           ],
         },
       ],
-      text: 'Kontrollera registrerade försäljningar och skapa underlag för butikens bokföring.\nFörsta försäljningen\nKontrollera först att försäljningen inte redan finns från en kassakoppling. Komisio registrerar en genomförd försäljning. Betalningen tar du emot separat.\nÖppna varan och välj  Markera som såld  eller sök fram den under  Registrera manuellt . Kontrollera faktiskt försäljningspris och betalningssätt. Om ett momsval saknas, följ länken till momshanteringen och återgå till varukorgen. Granska beloppen på nytt innan du bekräftar. Öppna kvittot när du ser att försäljningen är registrerad.\nKontrollera försäljningen\nÖppna Försäljningar och använd sökningen och filtren för att hitta rätt händelse. Öppna en försäljning för att se vilka varor och belopp som registrerats.\nOm en försäljning saknas efter en kassaförsäljning, kontrollera kassakopplingens synkstatus. Registrera inte samma försäljning en gång till för att rätta en oklar synkning.\nSkapa bokföringsunderlaget\nÖppna Bokföring och välj datum för dagsavslutet. Granska beloppen och butikens kontoplan innan du förbereder en export. Följ exportens status i avstämningen. Läs den separata hjälpen för anslutning och skickning till bokföringssystemet.\nEtt dagsavslut är ett sparat underlag. Det innebär inte att beloppen har bokförts hos ditt bokföringssystem. Senare händelser kan kräva en ny version.',
+      text: 'Kontrollera registrerade försäljningar och skapa underlag för butikens bokföring.\nFörsta försäljningen\nKontrollera först att försäljningen inte redan finns från en kassakoppling. Komisio registrerar en genomförd försäljning. Betalningen tar du emot separat.\nÖppna varan och välj  Markera som såld  eller sök fram den under  Registrera manuellt . Kontrollera faktiskt försäljningspris och betalningssätt. Om ett momsval saknas, följ länken till momshanteringen och återgå till varukorgen. Granska beloppen på nytt innan du bekräftar. Öppna kvittot när du fått bekräftelsen.\nKontrollera försäljningen\nÖppna Försäljningar och använd sökningen och filtren för att hitta rätt händelse. Öppna en försäljning för att se vilka varor och belopp som registrerats.\nOm en försäljning saknas efter en kassaförsäljning, kontrollera kassakopplingens synkstatus. Registrera inte samma försäljning en gång till för att rätta en oklar synkning.\nSkapa bokföringsunderlaget\nÖppna Bokföring och välj datum för dagsavslutet. Granska beloppen och butikens kontoplan innan du förbereder en export. Följ exportens status i avstämningen. Läs den separata hjälpen för anslutning och skickning till bokföringssystemet.\nEtt dagsavslut är ett sparat underlag. Det innebär inte att beloppen har bokförts hos ditt bokföringssystem. Senare händelser kan kräva en ny version.',
     },
     en: {
       title: 'Sales and day closes',

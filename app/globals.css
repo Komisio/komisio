@@ -9901,6 +9901,7 @@ button.text-link:hover:not(:disabled) {
 }
 @media (max-width: 600px) {
   .store-start .dashboard-actions .btn {
+    flex: 1 1 100%;
     width: 100%;
     justify-content: flex-start;
   }

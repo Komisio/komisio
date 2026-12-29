@@ -4137,7 +4137,8 @@
     "priceNow": "Sätt pris direkt",
     "sortLater": "Ta emot nu, sortera senare",
     "sameSeller": "Välj en registrerad säljare när du tar emot varorna. Du kan sätta pris direkt eller vänta tills du går igenom inlämningen.",
-    "continueIntake": "Fortsätt med en inlämning"
+    "continueIntake": "Fortsätt med en inlämning",
+    "beforeSale": "Granska momshanteringen för era varor före första försäljningen."
   },
   "auditHint": "De 12 senaste registrerade händelserna i butiken.",
   "otherActivity": "Annan butikshändelse",

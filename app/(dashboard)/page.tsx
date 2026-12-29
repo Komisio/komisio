@@ -39,19 +39,23 @@ export default async function Home() {
     team: d.stepTeam,
   }
   const intakeEnabled = process.env.KOMISIO_INTAKE_ENABLED === 'true'
-  const overview = intakeEnabled
-    ? await readOverview(ctx.client, active.id)
-    : null
+  const writable = intakeEnabled && active.role !== 'readonly'
+  const [overview, pendingRegistrations, storePolicy, openBags] =
+    await Promise.all([
+      intakeEnabled ? readOverview(ctx.client, active.id) : null,
+      writable ? readPendingRegistrationCount(ctx.client, active.id) : null,
+      intakeEnabled
+        ? readStorePolicy(ctx.client, active.id).catch(() => null)
+        : null,
+      writable
+        ? readBagQueue(ctx.client, active.id, { state: 'open' }).catch(
+            () => null,
+          )
+        : undefined,
+    ])
   const o = d.overview
-  const pendingRegistrations =
-    intakeEnabled && active.role !== 'readonly'
-      ? await readPendingRegistrationCount(ctx.client, active.id)
-      : null
   const format = economyFormat(ctx.locale)
   const money = format.money
-  const storePolicy = intakeEnabled
-    ? await readStorePolicy(ctx.client, active.id).catch(() => null)
-    : null
   const vatSelected = !!(
     storePolicy?.policy.vatModeConsignmentPrivate ||
     storePolicy?.policy.vatModeStoreOwned ||
@@ -75,18 +79,11 @@ export default async function Home() {
           { key: 'team' as const, done: (count ?? 0) > 1, path: '/members' },
         ]
   ).map((step) => ({ ...step, label: labels[step.key] }))
-  const writable = intakeEnabled && active.role !== 'readonly'
   const manage = ['owner', 'admin'].includes(active.role)
   const emptyStep = (key: string) =>
     steps.some((step) => step.key === key && 'empty' in step && step.empty)
   const firstItems = writable && emptyStep('item') && emptyStep('sale')
   const newStore = firstItems && emptyStep('seller')
-  const openBags =
-    writable && !newStore
-      ? await readBagQueue(ctx.client, active.id, { state: 'open' }).catch(
-          () => null,
-        )
-      : undefined
   const resume =
     openBags?.items.length === 1 && !openBags.hasOlder
       ? openBags.items[0]
@@ -94,7 +91,7 @@ export default async function Home() {
   const progress = resume
     ? await readBagWorkSummary(ctx.client, active.id, resume.id)
     : null
-  const showBags = openBags === null || !!openBags?.items.length
+  const showBags = !newStore && (openBags === null || !!openBags?.items.length)
   const quickPath =
     storePolicy?.policy.intakeProfile === 'full'
       ? '/intake#bag-receiving'
@@ -178,10 +175,12 @@ export default async function Home() {
         <h1>{d.home}</h1>
         {writable && !newStore && (
           <div className="dashboard-actions">
-            <Link href="/intake/quick" className="btn primary">
-              <Plus size={18} aria-hidden="true" />
-              {ui.registerItems}
-            </Link>
+            {quickPath === '/intake/quick' && (
+              <Link href="/intake/quick" className="btn primary">
+                <Plus size={18} aria-hidden="true" />
+                {ui.registerItems}
+              </Link>
+            )}
             <Link href="/intake#bag-receiving" className="btn">
               <PackageOpen size={18} aria-hidden="true" />
               {ui.receiveDropoff}
@@ -245,23 +244,26 @@ export default async function Home() {
           )}
         </section>
       )}
-      {firstItems && !newStore && !showBags && (
-        <p className="intake-method-hint">{ui.sameSeller}</p>
-      )}
+      {firstItems &&
+        !newStore &&
+        !showBags &&
+        quickPath === '/intake/quick' && (
+          <p className="intake-method-hint">{ui.sameSeller}</p>
+        )}
       {writable &&
         emptyStep('sale') &&
         steps.some((s) => s.key === 'item' && s.done) &&
         !vatSelected &&
         storePolicy && (
           <div className="intake-notice">
+            {ui.beforeSale}{' '}
             {manage ? (
               <Link className="text-link" href="/settings#policy-section-vat">
                 {d.sales.configureVat}
               </Link>
             ) : (
               d.sales.askManager
-            )}{' '}
-            · {d.storePolicy.vat}
+            )}
           </div>
         )}
       {overview && (

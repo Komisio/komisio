@@ -4137,7 +4137,8 @@
     "priceNow": "Assegna il prezzo ora",
     "sortLater": "Ricevi ora, ordina dopo",
     "sameSeller": "Scegli un venditore registrato. Fissa i prezzi subito o al momento di esaminare la consegna.",
-    "continueIntake": "Riprendi una consegna"
+    "continueIntake": "Riprendi una consegna",
+    "beforeSale": "Controlla l’IVA degli articoli prima della prima vendita."
   },
   "auditHint": "I 12 eventi registrati più recenti del negozio.",
   "otherActivity": "Altro evento del negozio",

@@ -29,7 +29,7 @@ Kontrollera först att försäljningen inte redan finns från en kassakoppling. 
 
 1. Öppna varan och välj **Markera som såld** eller sök fram den under **Registrera manuellt**.
 2. Kontrollera faktiskt försäljningspris och betalningssätt. Om ett momsval saknas, följ länken till momshanteringen och återgå till varukorgen.
-3. Granska beloppen på nytt innan du bekräftar. Öppna kvittot när du ser att försäljningen är registrerad.
+3. Granska beloppen på nytt innan du bekräftar. Öppna kvittot när du fått bekräftelsen.
 
 ## Kontrollera försäljningen
 Öppna Försäljningar och använd sökningen och filtren för att hitta rätt händelse. Öppna en försäljning för att se vilka varor och belopp som registrerats.

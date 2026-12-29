@@ -4143,7 +4143,8 @@
     "priceNow": "Fijar el precio ahora",
     "sortLater": "Recibir ahora y clasificar después",
     "sameSeller": "Elige un vendedor registrado. Fija los precios ahora o cuando revises la entrega.",
-    "continueIntake": "Continuar una entrega"
+    "continueIntake": "Continuar una entrega",
+    "beforeSale": "Revisa el IVA de los artículos antes de la primera venta."
   },
   "auditHint": "Los 12 eventos registrados más recientes de la tienda.",
   "otherActivity": "Otro evento de la tienda",

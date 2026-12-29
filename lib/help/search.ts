@@ -82,6 +82,10 @@ const terms: Record<string, Record<string, string[]>> = {
 /** Selected locale only. No query leaves the browser. Preserve phrase matches and allow words in a different order. */
 export function searchHelp(articles: HelpCatalog, query: string) {
   const needle = normalize(query)
+  const titles = Object.keys(articles).filter(
+    (topic) => normalize(articles[topic].title) === needle,
+  )
+  if (needle && titles.length) return titles
   const words = needle.split(' ')
   const score = (topic: string) => {
     if (!needle) return 1
@@ -90,7 +94,6 @@ export function searchHelp(articles: HelpCatalog, query: string) {
       terms[a.sourceLocale]?.[topic]?.some((term) => normalize(term) === needle)
     )
       return 6
-    if (normalize(a.title) === needle) return 5
     if (normalize(a.title).includes(needle)) return 4
     if (normalize(a.summary).includes(needle)) return 3
     const text = normalize([a.title, a.summary, a.text].join(' '))

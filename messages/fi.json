@@ -4143,7 +4143,8 @@
     "priceNow": "Hinnoittele heti",
     "sortLater": "Ota vastaan nyt, lajittele myöhemmin",
     "sameSeller": "Valitse rekisteröity myyjä. Hinnoittele tuotteet heti tai käy ne läpi myöhemmin.",
-    "continueIntake": "Jatka vastaanottoa"
+    "continueIntake": "Jatka vastaanottoa",
+    "beforeSale": "Tarkista tuotteiden ALV-käsittely ennen ensimmäistä myyntiä."
   },
   "auditHint": "Myymälän 12 viimeisintä kirjattua tapahtumaa.",
   "otherActivity": "Muu myymälän tapahtuma",

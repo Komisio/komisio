@@ -46,8 +46,8 @@ select throws_like($$select reserve_reception_assistance(current_setting('test.t
 select is((select count(*) from reception_assistance_attempts where tenant_id=current_setting('test.tenant')::uuid),3::bigint,'a refused call leaves no attempt');
 -- Purchased credits: recorded once by the billing actor, then usable.
 set local "request.jwt.claims"='{"sub":"f0000000-0000-4000-8000-000000000973","role":"authenticated"}';
-select is((record_ai_credit_purchase('evt_1',current_setting('test.tenant')::uuid,10000,'{}')->>'matched')::boolean,true,'a purchase is recorded');
-select is((record_ai_credit_purchase('evt_1',current_setting('test.tenant')::uuid,10000,'{}')->>'replayed')::boolean,true,'the same event is a replay');
+select is((record_ai_credit_purchase('evt_1',current_setting('test.tenant')::uuid,10000,jsonb_build_object('paymentStatus','paid','stripeCheckoutRef',repeat('1',64)))->>'matched')::boolean,true,'a purchase is recorded');
+select is((record_ai_credit_purchase('evt_1',current_setting('test.tenant')::uuid,10000,jsonb_build_object('paymentStatus','paid','stripeCheckoutRef',repeat('1',64)))->>'replayed')::boolean,true,'the same event is a replay');
 set local "request.jwt.claims"='{"sub":"f0000000-0000-4000-8000-000000000972","role":"authenticated"}';
 select throws_ok($$select record_ai_credit_purchase('evt_2',current_setting('test.tenant')::uuid,10000,'{}')$$,'42501',null,'an owner cannot record a purchase');
 select is((ai_credits(current_setting('test.tenant')::uuid)->>'purchasedLeftOre')::int,10000,'one hundred credits bought');

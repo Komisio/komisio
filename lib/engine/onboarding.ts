@@ -21,7 +21,7 @@ export const onboardingStepKeys = [
 export type OnboardingStepKey = (typeof onboardingStepKeys)[number]
 export type OnboardingFacts = {
   profileName: boolean
-  policyVersions: number | null
+  vatSelected: boolean
   agreementVersions: number | null
   sellers: number | null
   items: number | null
@@ -34,6 +34,7 @@ export type OnboardingFacts = {
 }
 export type OnboardingStep = {
   key: OnboardingStepKey
+  empty?: boolean
   done: boolean
   path: string
 }
@@ -42,11 +43,11 @@ const paths: Record<OnboardingStepKey, string> = {
   account: '/account',
   store: '/settings?tab=store',
   profile: '/account',
-  policy: '/settings',
+  policy: '/settings#policy-section-vat',
   agreement: '/intake/agreements',
   seller: '/intake/sellers',
-  item: '/intake',
-  sale: '/intake/sales',
+  item: '/intake/quick',
+  sale: '/intake/sales#sales-manual',
   dayClose: '/intake/accounting',
   integrations: '/intake/integrations',
   team: '/members',
@@ -59,7 +60,7 @@ export function onboardingSteps(f: OnboardingFacts): OnboardingStep[] {
     account: true,
     store: true,
     profile: f.profileName,
-    policy: positive(f.policyVersions),
+    policy: f.vatSelected,
     agreement: positive(f.agreementVersions),
     seller: positive(f.sellers),
     item: positive(f.items),
@@ -74,7 +75,12 @@ export function onboardingSteps(f: OnboardingFacts): OnboardingStep[] {
   return onboardingStepKeys.map((key) => ({
     key,
     done: done[key],
-    path: paths[key],
+    path:
+      key === 'seller' && f.sellers === 0 ? '/intake/sellers/new' : paths[key],
+    empty:
+      (key === 'seller' && f.sellers === 0) ||
+      (key === 'item' && f.items === 0) ||
+      (key === 'sale' && f.sales === 0),
   }))
 }
 
@@ -90,11 +96,10 @@ async function count(client: SupabaseClient, table: string, tenantId: string) {
 export async function readOnboarding(
   client: SupabaseClient,
   tenantInput: string,
-  context: { profileName: boolean; members: number },
+  context: { profileName: boolean; members: number; vatSelected: boolean },
 ) {
   const tenantId = z.uuid().parse(tenantInput)
   const [
-    policyVersions,
     agreementVersions,
     sellers,
     items,
@@ -104,7 +109,6 @@ export async function readOnboarding(
     shopifyConnections,
     fortnox,
   ] = await Promise.all([
-    count(client, 'store_policy_versions', tenantId),
     count(client, 'seller_agreement_versions', tenantId),
     count(client, 'sellers', tenantId),
     count(client, 'items', tenantId),
@@ -117,7 +121,7 @@ export async function readOnboarding(
   return onboardingSteps({
     profileName: context.profileName,
     members: context.members,
-    policyVersions,
+    vatSelected: context.vatSelected,
     agreementVersions,
     sellers,
     items,

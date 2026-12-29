@@ -3,6 +3,8 @@ import { platformPageMetadata } from '@/lib/platform/page-metadata'
 import { notFound } from 'next/navigation'
 import Link from '@/components/platform/working-link'
 import { requirePlatform } from '@/lib/platform/context'
+import { readVatReviews } from '@/lib/engine/vat-reviews'
+import { HostVatReviews } from '@/components/platform/host-vat-reviews'
 import { HostScanUsage } from '@/components/platform/host-scan-usage'
 import { readScanUsage } from '@/lib/engine/scan-usage'
 import { dictionary, intlLocale } from '@/lib/i18n'
@@ -24,7 +26,7 @@ export default async function Host() {
   const ctx = await requirePlatform(false)
   if (!(await isPlatformHost(ctx.client))) notFound()
   const d = dictionary(ctx.locale)
-  const [rows, activity, ai, plan, central, scan] = await Promise.all([
+  const [rows, activity, ai, plan, central, scan, vat] = await Promise.all([
     readHostOverview(ctx.client),
     readHostActivity(ctx.client),
     readAiPlatformSettings(ctx.client),
@@ -33,6 +35,7 @@ export default async function Host() {
       : Promise.resolve(null),
     readCentralAppIntake(ctx.client),
     ctx.support ? null : readScanUsage(ctx.client),
+    ctx.support ? null : readVatReviews(ctx.client),
   ])
   return (
     <div className="host-console">
@@ -41,6 +44,13 @@ export default async function Host() {
         <h1>{d.plans.hostTitle}</h1>
         <p>{d.plans.hostIntro}</p>
       </div>
+      {!ctx.support && (
+        <HostVatReviews
+          reviews={vat}
+          d={d.vat}
+          locale={intlLocale(ctx.locale)}
+        />
+      )}
       <HostPlans
         rows={rows}
         billingEnabled={plan?.billing === true}

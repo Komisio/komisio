@@ -86,6 +86,7 @@ test('create a type in settings, replay a lost reply and use it in reception', a
       fullPage: true,
     })
     await page.goto(`/intake/bags/${bag}/inspect`)
+    await page.locator('.quick-more').click()
     await expect(create).toHaveCount(0)
     await page
       .locator('#quick-item-type')
@@ -304,6 +305,7 @@ test('type creation serializes concurrent replays and refuses stale-store and st
       await staffPage
         .getByRole('button', { name: /Synthetic P2 seller/ })
         .click()
+      await staffPage.locator('.quick-more').click()
       await expect(
         staffPage.getByRole('button', {
           name: d.quickIntake.createType,

@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from 'node:crypto'
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
 import { z } from 'zod'
 import {
   creditPrices,
@@ -6,11 +6,16 @@ import {
   type CreditCurrency,
 } from '../../lib/platform/credit-prices'
 import { boundedJson } from '../../lib/http/bounded-json'
+import {
+  hostedCurrency,
+  hostedPrices,
+  type HostedCurrency,
+} from '../../lib/platform/hosted-prices'
 import { storeCountries } from '../../lib/platform/countries'
 
 // Stripe over plain fetch: hosted Checkout for the subscription, the
 // customer portal for everything after, and signed webhooks for the
-// outcomes. Prices and tax live in Stripe; Komisio holds three settings.
+// outcomes. Prices and tax live in Stripe.
 export type StripeEnvironment = Record<string, string | undefined>
 const API = 'https://api.stripe.com/v1'
 
@@ -63,14 +68,58 @@ const priceSchema = z.object({
   tax_behavior: z.unknown().optional(),
 })
 
+function subscriptionPriceId(env: StripeEnvironment, currency: HostedCurrency) {
+  return currency === 'SEK'
+    ? env.STRIPE_PRICE_ID
+    : env['STRIPE_PRICE_ID_' + currency]
+}
+
+export function hostedCheckoutConfigured(
+  env: StripeEnvironment,
+  country?: string | null,
+) {
+  const currency = hostedCurrency(country)
+  return (
+    !!currency &&
+    (env.KOMISIO_ENVIRONMENT !== 'production' || stripeMode(env) === 'live') &&
+    stripeConfigured(env) &&
+    stripeAutomaticTax(env) &&
+    stripeWebhookConfigured(env) &&
+    stripePortalConfigured(env) &&
+    /^price_[A-Za-z0-9]{8,}$/.test(subscriptionPriceId(env, currency) ?? '')
+  )
+}
+
 async function checkTaxSubscription(
   env: StripeEnvironment,
   customerId: string | null | undefined,
   http: typeof fetch,
+  currency?: HostedCurrency,
 ) {
-  const price = priceSchema.parse(
-    await stripeGet(env, `/prices/${env.STRIPE_PRICE_ID}`, http),
+  const priceId = currency
+    ? subscriptionPriceId(env, currency)
+    : env.STRIPE_PRICE_ID
+  const raw = await stripeGet(env, '/prices/' + priceId, http)
+  const price = priceSchema.parse(raw)
+  if (
+    currency &&
+    !z
+      .object({
+        id: z.literal(priceId!),
+        currency: z.literal(currency.toLowerCase()),
+        unit_amount: z.literal(hostedPrices[currency]),
+        billing_scheme: z.literal('per_unit'),
+        transform_quantity: z.null().optional(),
+        recurring: z.object({
+          interval: z.literal('month'),
+          interval_count: z.literal(1),
+          usage_type: z.literal('licensed'),
+          trial_period_days: z.null().optional(),
+        }),
+      })
+      .safeParse(raw).success
   )
+    throw new Error('STRIPE_NOT_CONFIGURED')
   if (price.tax_behavior !== 'exclusive')
     throw new Error('STRIPE_TAX_MISCONFIGURED')
   if (!price.active || price.type !== 'recurring')
@@ -89,17 +138,26 @@ async function checkTaxSubscription(
     .parse(await stripeGet(env, `/customers/${customerId}`, http))
   if (customer.shipping?.address)
     throw new Error('STRIPE_CUSTOMER_ADDRESS_CONFLICT')
+  // An expired local grace period is not proof of provider cancellation.
+  // An existing subscriber must resolve payment in the portal.
+  if (currency) {
+    const subscriptions = z
+      .object({ data: z.array(z.unknown()) })
+      .parse(
+        await stripeGet(
+          env,
+          '/subscriptions?customer=' + customerId + '&limit=1',
+          http,
+        ),
+      )
+    if (subscriptions.data.length) throw new Error('SUBSCRIPTION_EXISTS')
+  }
 }
 
 /** Configured, and a live key only where the deployment is production. */
 export function stripeConfigured(env: StripeEnvironment) {
-  const key = env.STRIPE_SECRET_KEY ?? ''
-  const allowed =
-    env.KOMISIO_ENVIRONMENT === 'production'
-      ? /^sk_(test|live)_[A-Za-z0-9]{8,}$/
-      : /^sk_test_[A-Za-z0-9]{8,}$/
   return (
-    allowed.test(key) &&
+    stripeMode(env) !== null &&
     /^price_[A-Za-z0-9]{8,}$/.test(env.STRIPE_PRICE_ID ?? '')
   )
 }
@@ -116,6 +174,10 @@ export function stripeCreditsConfigured(
   currency: CreditCurrency = 'SEK',
 ) {
   return (
+    env.KOMISIO_STRIPE_CREDIT_PURCHASES === 'true' &&
+    stripeWebhookConfigured(env) &&
+    (env.KOMISIO_ENVIRONMENT !== 'production' ||
+      (stripeMode(env) === 'live' && stripeAutomaticTax(env))) &&
     stripeConfigured(env) &&
     /^price_[A-Za-z0-9]{8,}$/.test(creditsPriceId(env, currency) ?? '')
   )
@@ -124,12 +186,12 @@ export function stripeWebhookConfigured(env: StripeEnvironment) {
   return /^whsec_[A-Za-z0-9]{8,}$/.test(env.STRIPE_WEBHOOK_SECRET ?? '')
 }
 export function stripeMode(env: StripeEnvironment): 'test' | 'live' | null {
-  const key = env.STRIPE_SECRET_KEY ?? ''
-  return key.startsWith('sk_live_')
-    ? 'live'
-    : key.startsWith('sk_test_')
-      ? 'test'
-      : null
+  const match = /^(?:sk|rk)_(live|test)_[A-Za-z0-9]{8,}$/.exec(
+    env.STRIPE_SECRET_KEY ?? '',
+  )
+  if (!match) return null
+  if (match[1] === 'test') return 'test'
+  return env.KOMISIO_ENVIRONMENT === 'production' ? 'live' : null
 }
 
 /** Stripe's form encoding for nested fields: a[b][0][c]=v. */
@@ -190,18 +252,53 @@ export async function createCheckoutSession(
     idempotencyKey: string
     locale?: string
     customerId?: string | null
+    hosted?: {
+      country: string
+      nonce: string
+      expires: number
+      trialEnd: number | null
+    }
   },
   http: typeof fetch = globalThis.fetch,
 ) {
   if (!stripeConfigured(env)) throw new Error('STRIPE_NOT_CONFIGURED')
   const automaticTax = stripeAutomaticTax(env)
-  if (automaticTax) await checkTaxSubscription(env, input.customerId, http)
+  const hosted = input.hosted
+  const currency = hostedCurrency(hosted?.country)
+  if (hosted && (!currency || !hostedCheckoutConfigured(env, hosted.country)))
+    throw new Error('STRIPE_NOT_CONFIGURED')
+  if (automaticTax)
+    await checkTaxSubscription(
+      env,
+      input.customerId,
+      http,
+      currency ?? undefined,
+    )
+  if (hosted) await checkPortalPolicy(env, http)
+  const metadata = {
+    tenant_id: input.tenantId,
+    ...(hosted ? { checkout_nonce: hosted.nonce } : {}),
+  }
   const data = await stripePost(
     env,
     '/checkout/sessions',
     {
       mode: 'subscription',
-      line_items: [{ price: env.STRIPE_PRICE_ID, quantity: 1 }],
+      line_items: [
+        {
+          price: currency
+            ? subscriptionPriceId(env, currency)
+            : env.STRIPE_PRICE_ID,
+          quantity: 1,
+        },
+      ],
+      ...(hosted && currency
+        ? {
+            currency: currency.toLowerCase(),
+            expires_at: hosted.expires,
+            payment_method_collection: 'always',
+          }
+        : {}),
       client_reference_id: input.tenantId,
       ...(automaticTax && input.customerId
         ? {
@@ -214,8 +311,11 @@ export async function createCheckoutSession(
       locale: stripeLocale(input.locale),
       billing_address_collection: 'required',
       tax_id_collection: { enabled: true },
-      subscription_data: { metadata: { tenant_id: input.tenantId } },
-      metadata: { tenant_id: input.tenantId },
+      subscription_data: {
+        metadata,
+        ...(hosted?.trialEnd ? { trial_end: hosted.trialEnd } : {}),
+      },
+      metadata,
       ...(automaticTax ? { automatic_tax: { enabled: true } } : {}),
     },
     input.idempotencyKey,
@@ -292,38 +392,148 @@ export async function createCreditsCheckoutSession(
   )
   return session.parse(data)
 }
-/** Pure: a completed credits purchase in an event, or null. */
+const creditPaymentEvents = new Set([
+  'checkout.session.completed',
+  'checkout.session.async_payment_succeeded',
+  'checkout.session.async_payment_failed',
+])
+
+// Keep unpaid, failed and malformed one-time purchases out of the plan engine.
+export function isCreditCheckout(event: StripeEvent) {
+  const o = event.data.object
+  return (
+    creditPaymentEvents.has(event.type) &&
+    (o.mode === 'payment' || o.metadata?.kind === 'ai_credits')
+  )
+}
+
+/** Both immediate and delayed settlement must name the same complete, paid pack.
+ * Use its pre-tax subtotal. Taxes never change the credit grant. */
 export function creditsPurchase(event: StripeEvent) {
   const o = event.data.object
+  const meta = o.metadata
   if (
-    event.type !== 'checkout.session.completed' ||
+    !isCreditCheckout(event) ||
+    event.type === 'checkout.session.async_payment_failed' ||
     o.mode !== 'payment' ||
-    o.metadata?.kind !== 'ai_credits'
+    meta?.kind !== 'ai_credits' ||
+    o.status !== 'complete' ||
+    o.payment_status !== 'paid' ||
+    !o.id ||
+    !/^cs_(test|live)_[A-Za-z0-9]{1,200}$/.test(o.id) ||
+    (typeof event.livemode === 'boolean' &&
+      event.livemode !== o.id.startsWith('cs_live_')) ||
+    !z.uuid().safeParse(meta.tenant_id).success ||
+    o.client_reference_id !== meta.tenant_id ||
+    meta.amount_ore !== String(creditPackOre) ||
+    !Object.hasOwn(creditPrices, meta.payment_currency)
   )
     return null
-  const tenantId = o.metadata.tenant_id ?? o.client_reference_id ?? ''
-  const amountOre = Number(o.metadata.amount_ore ?? '')
+  const expected = creditPrices[meta.payment_currency as CreditCurrency]
   if (
-    !/^[0-9a-f-]{36}$/.test(tenantId) ||
-    !Number.isInteger(amountOre) ||
-    amountOre <= 0
+    o.currency !== expected.currency.toLowerCase() ||
+    meta.payment_amount_minor !== String(expected.amountMinor) ||
+    o.amount_subtotal !== expected.amountMinor
   )
     return null
-  return { eventId: event.id, tenantId, amountOre }
+  return {
+    eventId: event.id,
+    tenantId: meta.tenant_id,
+    amountOre: creditPackOre,
+    checkoutRef: fingerprint(o.id),
+  }
 }
+
+export function stripePortalConfigured(env: StripeEnvironment) {
+  return /^bpc_[A-Za-z0-9]{8,}$/.test(env.STRIPE_PORTAL_CONFIGURATION_ID ?? '')
+}
+
+// Reject drift before redirecting an owner. A default portal may expose
+// unrelated products or allow changes that end a free trial immediately.
+const portalPolicy = z.object({
+  metadata: z.object({
+    service: z.literal('komisio'),
+    role: z.literal('store_portal_v1'),
+  }),
+  login_page: z.object({ enabled: z.literal(false) }),
+  active: z.literal(true),
+  is_default: z.literal(false),
+  livemode: z.boolean(),
+  id: z.string(),
+  features: z.object({
+    invoice_history: z.object({ enabled: z.literal(true) }),
+    payment_method_update: z.object({ enabled: z.literal(true) }),
+    customer_update: z.object({
+      enabled: z.literal(true),
+      allowed_updates: z
+        .array(z.enum(['address', 'tax_id']))
+        .length(2)
+        .refine((fields) => new Set(fields).size === 2),
+    }),
+    subscription_cancel: z.object({
+      enabled: z.literal(true),
+      mode: z.literal('at_period_end'),
+      proration_behavior: z.literal('none'),
+    }),
+    subscription_update: z.object({ enabled: z.literal(false) }),
+    subscription_pause: z.object({ enabled: z.literal(false) }).optional(),
+  }),
+})
+
+async function checkPortalPolicy(env: StripeEnvironment, http: typeof fetch) {
+  const configuration = env.STRIPE_PORTAL_CONFIGURATION_ID
+  if (!stripePortalConfigured(env)) throw new Error('STRIPE_NOT_CONFIGURED')
+  const result = portalPolicy.safeParse(
+    await stripeGet(
+      env,
+      '/billing_portal/configurations/' + configuration,
+      http,
+    ),
+  )
+  if (
+    !result.success ||
+    result.data.id !== configuration ||
+    result.data.livemode !== (stripeMode(env) === 'live')
+  )
+    throw new Error('STRIPE_NOT_CONFIGURED')
+}
+
 export async function createPortalSession(
   env: StripeEnvironment,
-  input: { customerId: string; returnUrl: string; idempotencyKey: string },
+  input: {
+    customerId: string
+    hosted: boolean
+    returnUrl: string
+    idempotencyKey: string
+  },
   http: typeof fetch = globalThis.fetch,
 ) {
   if (!stripeConfigured(env)) throw new Error('STRIPE_NOT_CONFIGURED')
+  const configuration = env.STRIPE_PORTAL_CONFIGURATION_ID
+  if (input.hosted || configuration) await checkPortalPolicy(env, http)
   const data = await stripePost(
     env,
     '/billing_portal/sessions',
-    { customer: input.customerId, return_url: input.returnUrl },
-    input.idempotencyKey,
+    {
+      customer: input.customerId,
+      return_url: input.returnUrl,
+      configuration: configuration || undefined,
+    },
+    configuration
+      ? input.idempotencyKey + ':' + configuration
+      : input.idempotencyKey,
     http,
   )
+  if (
+    configuration &&
+    !z
+      .object({
+        configuration: z.literal(configuration),
+        customer: z.literal(input.customerId),
+      })
+      .safeParse(data).success
+  )
+    throw new Error('STRIPE_REQUEST_FAILED')
   return session.parse(data)
 }
 
@@ -371,6 +581,8 @@ const customerOrId = z
   .nullable()
   .optional()
 export const stripeEvent = z.object({
+  created: z.number().int().positive().optional(),
+  livemode: z.boolean().optional(),
   id: z.string().min(1).max(100),
   type: z.string().min(1).max(100),
   data: z.object({
@@ -384,6 +596,21 @@ export const stripeEvent = z.object({
         status: z.string().nullable().optional(),
         cancel_at_period_end: z.boolean().nullable().optional(),
         current_period_end: z.number().nullable().optional(),
+        payment_status: z.string().nullable().optional(),
+        parent: z
+          .object({
+            subscription_details: z
+              .object({ subscription: idOrObject })
+              .nullish(),
+          })
+          .nullish(),
+        items: z
+          .object({
+            data: z.array(
+              z.object({ current_period_end: z.number().optional() }),
+            ),
+          })
+          .optional(),
         mode: z.string().nullable().optional(),
         metadata: z.record(z.string(), z.string()).nullable().optional(),
       })
@@ -391,6 +618,59 @@ export const stripeEvent = z.object({
   }),
 })
 export type StripeEvent = z.infer<typeof stripeEvent>
+
+// Fingerprint opaque Stripe object IDs only. Never hash or persist the
+// customer-supplied VAT value, address or verified business name.
+function fingerprint(id: string) {
+  return createHash('sha256').update(id).digest('hex')
+}
+
+export function stripeCustomerRef(event: StripeEvent) {
+  const customer = event.data.object.customer
+  const id = typeof customer === 'string' ? customer : customer?.id
+  return id && /^cus_[A-Za-z0-9_]{1,96}$/.test(id) ? fingerprint(id) : null
+}
+
+const verification = z.object({
+  status: z.enum(['pending', 'verified', 'unverified', 'unavailable']),
+})
+
+export function stripeVatCheck(event: StripeEvent) {
+  const o = event.data.object
+  const change = event.type.slice('customer.tax_id.'.length)
+  if (
+    !event.type.startsWith('customer.tax_id.') ||
+    !['created', 'updated', 'deleted'].includes(change) ||
+    o.type !== 'eu_vat'
+  )
+    return null
+  const customerRef = stripeCustomerRef(event)
+  if (
+    o.object !== 'tax_id' ||
+    !o.id ||
+    !/^txi_[A-Za-z0-9_]{1,96}$/.test(o.id) ||
+    !customerRef ||
+    !event.created ||
+    typeof event.livemode !== 'boolean' ||
+    !/^evt_[A-Za-z0-9_]{1,96}$/.test(event.id)
+  )
+    throw new Error('INVALID_TAX_ID_EVENT')
+  const result = verification.safeParse(o.verification)
+  return {
+    p_event_id: event.id,
+    p_change: change,
+    p_created: event.created,
+    p_live: event.livemode,
+    p_customer_ref: customerRef,
+    p_tax_ref: fingerprint(o.id),
+    p_status:
+      change === 'deleted'
+        ? 'deleted'
+        : result.success
+          ? result.data.status
+          : 'unavailable',
+  }
+}
 
 const minorUnits = z
   .number()
@@ -486,10 +766,16 @@ const taxFields = z
 
 /** Only provider facts, never a rate calculation or an inference from country/VAT ID. */
 export function taxSummary(event: StripeEvent) {
-  if (!['checkout.session.completed', 'invoice.paid'].includes(event.type))
+  if (
+    ![
+      'checkout.session.completed',
+      'checkout.session.async_payment_succeeded',
+      'invoice.paid',
+    ].includes(event.type)
+  )
     return {}
   const o = taxFields.parse(event.data.object)
-  const checkout = event.type === 'checkout.session.completed'
+  const checkout = event.type.startsWith('checkout.session.')
   const amounts = checkout
     ? o.total_details?.breakdown?.taxes
     : o.total_tax_amounts
@@ -532,6 +818,7 @@ export type BillingOutcome =
 /** Pure: which plan outcome an event means, and the ids that name the store. */
 export function mapStripeEvent(event: StripeEvent) {
   const o = event.data.object
+  const periodEnd = o.current_period_end ?? o.items?.data[0]?.current_period_end
   const tenantId = o.metadata?.tenant_id ?? o.client_reference_id ?? null
   const base = {
     eventId: event.id,
@@ -543,10 +830,10 @@ export function mapStripeEvent(event: StripeEvent) {
         : (o.customer ?? null),
     subscriptionId: event.type.startsWith('customer.subscription.')
       ? (o.id ?? null)
-      : (o.subscription ?? null),
-    periodEnd: o.current_period_end
-      ? new Date(o.current_period_end * 1000).toISOString()
-      : null,
+      : (o.subscription ??
+        o.parent?.subscription_details?.subscription ??
+        null),
+    periodEnd: periodEnd ? new Date(periodEnd * 1000).toISOString() : null,
   }
   let outcome: BillingOutcome = 'none'
   switch (event.type) {

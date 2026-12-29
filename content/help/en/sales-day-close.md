@@ -5,6 +5,10 @@ routes:
   - path: /intake/sales
   - path: /intake/sales/[id]
 taskLinks:
+  - href: /intake/sales#sales-manual
+    label: Record a completed sale
+  - href: /help/store-policy
+    label: Commission and VAT
   - href: /intake/sales
     label: Open sales
   - href: /intake/accounting
@@ -12,11 +16,19 @@ taskLinks:
   - href: /help/fortnox-first-export
     label: First export help
 externalLinks: []
-lastReviewed: 2026-10-20
+lastReviewed: 2026-12-29
 machineTranslated: false
 ---
 
 Check recorded sales and prepare the store’s accounting evidence.
+
+## First sale
+
+Check for a connected checkout record first. Record only a completed sale. Take payment separately.
+
+1. Mark the item as sold on the item page or find it under manual entry.
+2. Check the actual price and payment method. If VAT settings are missing, follow the link and return to your cart.
+3. Review the prices again before confirming. Open the receipt after confirmation.
 
 ## Check the sale
 Open Sales and use search and filters to find the event. Open a sale to see its recorded items and amounts.

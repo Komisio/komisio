@@ -260,7 +260,8 @@
     },
     "tabLabel": "Sopimus",
     "tabApproved": "hyväksytty",
-    "tabMissing": "ei hyväksytty"
+    "tabMissing": "ei hyväksytty",
+    "saveWithoutAgreement": "Voit tallentaa myyjän nyt. Tarkista sopimusvaatimukset ennen vastaanottoa."
   },
   "quickIntake": {
     "similar": {
@@ -425,7 +426,9 @@
     "noAssortment": "Ei valikoimaryhmää",
     "noCategory": "Ei kategoriaa",
     "internalNote": "Sisäinen huomautus",
-    "internalNoteHint": "Vain henkilökunnalle. Ei näytetä myyjälle eikä sisälly etiketteihin, myyntiyhteenvetoihin tai kassajärjestelmän tietoihin."
+    "internalNoteHint": "Vain henkilökunnalle. Ei näytetä myyjälle eikä sisälly etiketteihin, myyntiyhteenvetoihin tai kassajärjestelmän tietoihin.",
+    "moreDetails": "Lisätiedot",
+    "hasDetails": "Täytetty"
   },
   "intake": {
     "quickLink": "Rekisteröi tuotteet nyt",
@@ -518,7 +521,10 @@
     "payoutBankReviewRequired": "Omistajan tai ylläpitäjän on ensin tarkistettava myyjän tilitiedot Maksut-osiossa.",
     "saleVatRequired": "Myyntiä ei kirjattu, koska myymälän ALV-käsittelyä ei ole valittu. Omistajan tai ylläpitäjän on valittava se myymälän asetuksissa ja julkaistava käytäntö ennen uutta yritystä.",
     "payoutHistoryReview": "Aiemmat tilitystiedot on täsmäytettävä. Älä lähetä samaa maksua uudelleen.",
-    "guaranteeAccountingPending": "Takuutuotteiden kirjanpito on kesken. Saldo on tallennettu, mutta kirjanpitoaineistoa ei voi vielä luoda."
+    "guaranteeAccountingPending": "Takuutuotteiden kirjanpito on kesken. Saldo on tallennettu, mutta kirjanpitoaineistoa ei voi vielä luoda.",
+    "received": "Luovutus vastaanotettu",
+    "receiptMeaning": "Vastaanotto vahvistaa tavaroiden siirtymisen kaupan haltuun. Jokainen tuote hyväksytään myyntiin erikseen.",
+    "receiveNext": "Ota vastaan seuraava erä"
   },
   "brand": "Komisio",
   "tagline": "Enemmän tilaa tavaroille elää uudelleen.",
@@ -594,10 +600,10 @@
   "setupIntro": "Rakenna perusta yhdessä tiimisi kanssa.",
   "stepAccount": "Tilisi on valmis",
   "stepTenant": "Kauppasi on luotu",
-  "stepPolicy": "Määritä kaupan käytäntö kirjanpitäjäsi kanssa",
+  "stepPolicy": "Valitse ensimmäinen ALV-asetus kaupan ehdoissa",
   "stepAgreement": "Julkaise tuojasopimus",
   "stepSeller": "Rekisteröi ensimmäinen tuojasi",
-  "stepItem": "Ota vastaan ja hyväksy ensimmäinen tuotteesi",
+  "stepItem": "Kirjaa ensimmäinen tuote",
   "stepSale": "Kirjaa ensimmäinen myyntisi",
   "stepDayClose": "Luo ensimmäinen päivän päätöksesi",
   "stepIntegrations": "Yhdistä PayPal POS tai Fortnox",
@@ -1424,7 +1430,7 @@
     "notificationsIntro": "Kun toiminto on päällä, hyväksytty tuote, myyty tuote, hyväksytty tai maksettu tilitys ja annettu tiliote lähettävät kukin tuojalle vastaavan sähköpostin viestilokin kautta, kerran per tapahtuma. Tuojat ilman sähköpostiosoitetta ohitetaan. Jokainen viesti näkyy tuojan sivulla.",
     "automaticSellerNotifications": "Lähetä ilmoitukset tuojille automaattisesti",
     "vat": "Alv-käsittely",
-    "vatIntro": "Sovellettava alv-käsittely on kaupan päätös, joka tehdään yhdessä kirjanpitäjän kanssa. Komisio laskee valitun tilan tarkasti myyntiriveittäin ja kirjaa tilan, perusteen ja summan; se ei arvioi, onko valinta oikea kaupallesi. Myyntiä ei voi kirjata ennen kuin molemmat tilat on valittu.",
+    "vatIntro": "Tarkista tuotteidesi asetukset kirjanpitäjäsi kanssa. Komisio tarkistaa ALV-käsittelyn tuotekohtaisesti myynnin kirjauksessa.",
     "vatModeConsignmentPrivate": "Komissiotavarat yksityisiltä tuojilta",
     "vatModeStoreOwned": "Kaupan omat tavarat",
     "vatRatePercent": "Alv-kanta (%)",
@@ -1473,7 +1479,8 @@
     "communicationLanguageHint": "Käytetään myyjien sähköposteissa ja henkilöstökutsujen oletuskielenä, kun myymäläprofiilissa ei ole kieltä. Myyjän oma kielivalinta on ensisijainen, sen jälkeen myymäläprofiilin kieli. Oman valikkosi kieli ei vaikuta sähköposteihin.",
     "vatModeConsignmentBusiness": "ALV-rekisteröityjen yritysten ALV",
     "consignment_business": "Alv koko myyntihinnasta",
-    "dayCollectionHelp": "Valinnainen päivinä määritetyille jaksoille. Koskee uusia myyntitilituotteita, jotka palautetaan myyjälle. Tyhjä kenttä tarkoittaa, ettei kiinteää noutoaikaa ole. Noutoaika alkaa myyntijakson päättyessä; omistus ei siirry automaattisesti."
+    "dayCollectionHelp": "Valinnainen päivinä määritetyille jaksoille. Koskee uusia myyntitilituotteita, jotka palautetaan myyjälle. Tyhjä kenttä tarkoittaa, ettei kiinteää noutoaikaa ole. Noutoaika alkaa myyntijakson päättyessä; omistus ei siirry automaattisesti.",
+    "baseTerms": "Kaupan oletusehdot"
   },
   "sellerTerms": {
     "title": "Tuojan ehdot",
@@ -1735,7 +1742,10 @@
     },
     "paymentHint": "Kirjaa, miten maksu on jo vastaanotettu. Komisio ei peri maksua.",
     "guaranteeAccountingPending": "Myyjän summa on kiinteä. Kirjanpito ja ALV odottavat tarkistusta.",
-    "guaranteeCreditThisSale": "Tämän myynnin yhteydessä hyvitetty"
+    "guaranteeCreditThisSale": "Tämän myynnin yhteydessä hyvitetty",
+    "vatBeforeSale": "Valitse ALV-käsittely ennen myyntiä",
+    "reviewCart": "Avautuu uuteen välilehteen. Tarkista hinnat uudelleen palattuasi.",
+    "askManager": "Pyydä omistajaa tai ylläpitäjää tarkistamaan asetukset."
   },
   "ledger": {
     "title": "Saldo ja tilikirja",
@@ -1838,7 +1848,8 @@
     "candidateLimit": "Enintään 100 kerrallaan.",
     "selectCandidates": "Valitse ensimmäiset 100",
     "clearCandidates": "Poista valinnat",
-    "bankReviewHint": "Tilitietoja sisältävät maksut on tarkistettava Avoimet-osiossa ennen maksamista."
+    "bankReviewHint": "Tilitietoja sisältävät maksut on tarkistettava Avoimet-osiossa ennen maksamista.",
+    "balanceHint": "Saldoa voi olla ilman vireillä olevaa maksua. Maksun alaraja on {threshold}. Katso käytettävissä olevat ja varatut summat myyjittäin."
   },
   "returns": {
     "reason": "Palautuksen syy",
@@ -2930,7 +2941,31 @@
     },
     "subscriptionHint": "Myymälän omistaja aloittaa tilauksen Stripen kautta myymälän asetuksissa. Stripe päivittää tilan. Manuaalinen aktivointi on hallinnollinen poikkeus eikä aloita tilausta.",
     "activationUnconfirmed": "Vastausta ei voitu vahvistaa. Muutos on voinut toteutua. Lataa sivu uudelleen ja tarkista tila ennen muita toimia.",
-    "reloadStatus": "Lataa uudelleen ja tarkista tila"
+    "reloadStatus": "Lataa uudelleen ja tarkista tila",
+    "hosted": {
+      "title": "Myymälän tilaus",
+      "trial": "Maksuton jakso päättyy {date}. Maksat vain, jos teet tilauksen.",
+      "offer": "{price} kuukaudessa myymälää kohti ilman arvonlisäveroa. Stripe näyttää summan ja maksupäivän ennen vahvistusta.",
+      "country": "Valitse maa myymälän profiilissa nähdäksesi hinnan ja tehdäksesi tilauksen.",
+      "free": "Maksuttomalla tasolla ei voi kirjata uusia luovutuksia tai tuotteita. Voit myydä nykyistä varastoa, käsitellä palautuksia, maksaa myyjille ja viedä tietoja.",
+      "booked": "Tilaus on tehty. Ensimmäinen maksu on suunniteltu päivälle {date}.",
+      "grace": "Päivitä maksutapa viimeistään {date}, jotta voit jatkaa tuotteiden vastaanottoa.",
+      "paused": "Uusien luovutusten ja tuotteiden kirjaus on keskeytetty.",
+      "subscribe": "Katso hinta ja ehdot Stripessä",
+      "received": "Kiitos. Tilaus näkyy, kun Stripe on vahvistanut sen.",
+      "subject": "Myymälän {store} maksuton jakso päättyy {date}",
+      "pending": "Tilaus tai maksuyritys on jo olemassa. Päivitä sivu ja tarkista tila.",
+      "reminder": "Myymälän {store} ensimmäinen maksu on suunniteltu päivälle {date}",
+      "rate": "{price} kuukaudessa myymälää kohti ilman arvonlisäveroa.",
+      "days": "Maksutonta jaksoa jäljellä {days} päivää",
+      "oneDay": "Maksutonta jaksoa jäljellä 1 päivä",
+      "today": "Maksuton jakso päättyy tänään",
+      "choose": "Valitse tilaus",
+      "terms": "Katso hinta ja ehdot",
+      "setCountry": "Näytä hinta valitsemalla maa",
+      "ends": "Päättyy {date}",
+      "optionalRate": "Voit jatkaa hintaan {price}/kk ilman arvonlisäveroa."
+    }
   },
   "reconciliation": {
     "heading": "Täsmäytys",
@@ -4031,7 +4066,7 @@
   },
   "helpCenter": {
     "title": "Ohje",
-    "intro": "Ohjeita vastaanottoon, merkintään ja integraatioihin.",
+    "intro": "Aloita kaupan käyttö, jatka vastaanottoa tai hae apua myyntiin ja maksuihin.",
     "open": "Tämän sivun ohje",
     "close": "Sulje ohje",
     "fullArticle": "Avaa koko ohjesivu uuteen välilehteen",
@@ -4126,7 +4161,14 @@
     "daysPending": "{count} päivää tarkistettavana kirjanpidossa",
     "thisMonth": "Tässä kuussa",
     "viewDays": "Näytä päivät",
-    "introductionHelp": "Aloitus ja ohjeet"
+    "introductionHelp": "Aloitus ja ohjeet",
+    "begin": "Miten haluat ottaa tuotteet vastaan?",
+    "who": "Valitse ensin tavaroiden tuoja. Komisiossa häntä kutsutaan myyjäksi. Voit lisätä uuden myyjän seuraavassa vaiheessa.",
+    "priceNow": "Hinnoittele heti",
+    "sortLater": "Ota vastaan nyt, lajittele myöhemmin",
+    "sameSeller": "Valitse rekisteröity myyjä. Hinnoittele tuotteet heti tai käy ne läpi myöhemmin.",
+    "continueIntake": "Jatka vastaanottoa",
+    "beforeSale": "Tarkista tuotteiden ALV-käsittely ennen ensimmäistä myyntiä."
   },
   "auditHint": "Myymälän 12 viimeisintä kirjattua tapahtumaa.",
   "otherActivity": "Muu myymälän tapahtuma",
@@ -5712,5 +5754,17 @@
       "pending": "Varaus pitää vahvistaa. Älä tee näille tuotteille uutta varausta.",
       "sellerAmount": "Myyjän summa"
     }
+  },
+  "vat": {
+    "prompt": "Onko yritykselläsi EU-alv-tunniste? Valitse Stripessä yritysosto ja anna tunniste maatunnuksineen ennen maksua. Jos kenttää ei näy, tunniste voi olla jo tallennettu. Tarkista tiedot ennen kuin jatkat.",
+    "title": "EU-alv-tunnisteiden tarkistus",
+    "alert": "Stripe hylkäsi alv-tunnisteita",
+    "action": "Tarkista tunniste, yrityksen nimi ja osoite Stripessä kauppiaan kanssa. Pyydä tarvittaessa korjaus ja tarkista asiaan liittyvät laskut erikseen.",
+    "retry": "Stripe ei voinut suorittaa tarkistusta. Tarkista tilanne Stripessä.",
+    "pending": "Odotetaan Stripeä",
+    "unverified": "Hylätty",
+    "unavailable": "Tarkistus ei ole käytettävissä",
+    "open": "Avaa Stripessä",
+    "loadError": "Alv-tarkistuksia ei voitu ladata. Tarkista tila Stripessä."
   }
 }

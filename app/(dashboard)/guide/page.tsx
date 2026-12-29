@@ -1,4 +1,5 @@
 import { requirePlatform } from '@/lib/platform/context'
+import { readStorePolicy } from '@/lib/engine/store-policy'
 import { readStoreGuide } from '@/lib/engine/store-guide'
 import { guideOptionHelp } from '@/lib/guide-option-help'
 import { guideCopy } from '@/lib/guide-copy'
@@ -13,8 +14,25 @@ export default async function GuidePage() {
   const ctx = await requirePlatform()
   const tenant = ctx.active!
   const initial = await readStoreGuide(ctx.client, tenant.id)
+  const d = dictionary(ctx.locale)
+  const terms =
+    process.env.KOMISIO_INTAKE_ENABLED === 'true' &&
+    ['owner', 'admin'].includes(tenant.role)
+      ? await readStorePolicy(ctx.client, tenant.id).catch(() => null)
+      : null
   return (
     <StoreGuide
+      routes={
+        terms
+          ? {
+              agreement: d.stepAgreement,
+              direct: d.dashboard.priceNow,
+              later: d.dashboard.sortLater,
+              purchases: d.purchases.newPurchase,
+              full: terms.policy.intakeProfile === 'full',
+            }
+          : undefined
+      }
       key={`${tenant.id}:${ctx.locale}`}
       tenantId={tenant.id}
       tenantName={tenant.name}

@@ -537,7 +537,7 @@ export function PayoutDecision({
         </Button>
       )}
       {!done && (
-        <div className="row">
+        <div className="row wrap">
           {action.locked && !action.needsReload ? (
             <Button type="submit" disabled={action.busy}>
               {action.busy ? intake.busy : intake.retry}

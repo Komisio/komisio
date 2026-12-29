@@ -33,6 +33,7 @@ for (const mode of ['quick', 'bag'] as const) {
         await page.getByRole('button', { name: /Synthetic P2 seller/ }).click()
       const description = page.locator('#quick-description')
       const price = page.locator('#quick-price')
+      await page.locator('.quick-more').click()
       const note = page.getByLabel(d.quickIntake.internalNote, { exact: true })
       await description.fill('Synthetic note layout item')
       await description.press('Tab')
@@ -119,6 +120,7 @@ test('store visibility controls quick and bag intake, keeps required questions a
     await f.commit()
     await page.goto('/intake/quick')
     await page.getByRole('button', { name: /Synthetic P2 seller/ }).click()
+    await page.locator('.quick-more').click()
     for (const selector of [
       '#quick-description',
       '#quick-internal-note',
@@ -222,6 +224,7 @@ test('store visibility controls quick and bag intake, keeps required questions a
       page.getByRole('status', { name: d.registration.title, exact: true }),
     ).toHaveText(`${d.registration.title}: ${d.registration.saved}`)
     await page.goto(`/intake/bags/${bag}/inspect`)
+    await page.locator('.quick-more').click()
     await page.locator('#quick-item-type').selectOption(slug)
     await expect(page.locator('#quick-brand')).toBeVisible()
     await expect(page.locator('#quick-size')).toHaveCount(0)

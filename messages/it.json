@@ -260,7 +260,8 @@
     },
     "tabLabel": "Accordo",
     "tabApproved": "approvato",
-    "tabMissing": "non approvato"
+    "tabMissing": "non approvato",
+    "saveWithoutAgreement": "Puoi salvare il venditore ora. Controlla i requisiti contrattuali prima della consegna."
   },
   "quickIntake": {
     "similar": {
@@ -425,7 +426,9 @@
     "noAssortment": "Nessun gruppo di assortimento",
     "noCategory": "Nessuna categoria",
     "internalNote": "Nota interna",
-    "internalNoteHint": "Solo per il personale. Non viene mostrata al venditore né inclusa nelle etichette, nei riepiloghi di vendita o nei dati del POS."
+    "internalNoteHint": "Solo per il personale. Non viene mostrata al venditore né inclusa nelle etichette, nei riepiloghi di vendita o nei dati del POS.",
+    "moreDetails": "Altri dettagli",
+    "hasDetails": "Dati inseriti"
   },
   "intake": {
     "quickLink": "Registra gli articoli ora",
@@ -518,7 +521,10 @@
     "payoutBankReviewRequired": "Un proprietario o amministratore deve prima verificare i dati bancari del venditore in Pagamenti.",
     "saleVatRequired": "La vendita non è stata registrata perché non è stato scelto il trattamento IVA del negozio. Un proprietario o amministratore deve sceglierlo nelle impostazioni del negozio e pubblicare la politica prima di riprovare.",
     "payoutHistoryReview": "I documenti dei pagamenti precedenti richiedono una riconciliazione. Non inviare di nuovo lo stesso pagamento.",
-    "guaranteeAccountingPending": "La contabilità degli articoli garantiti è in sospeso. Il saldo è salvato, ma non è ancora possibile creare documenti contabili."
+    "guaranteeAccountingPending": "La contabilità degli articoli garantiti è in sospeso. Il saldo è salvato, ma non è ancora possibile creare documenti contabili.",
+    "received": "Consegna ricevuta",
+    "receiptMeaning": "La ricevuta conferma la presa in custodia. Ogni articolo viene accettato per la vendita separatamente.",
+    "receiveNext": "Ricevi un’altra consegna"
   },
   "brand": "Komisio",
   "tagline": "Più spazio perché le cose vivano di nuovo.",
@@ -594,10 +600,10 @@
   "setupIntro": "Costruisci le basi insieme al tuo team.",
   "stepAccount": "Il tuo account è pronto",
   "stepTenant": "Il tuo negozio è creato",
-  "stepPolicy": "Definisci la politica del negozio con il tuo commercialista",
+  "stepPolicy": "Scegli una prima impostazione IVA per il negozio",
   "stepAgreement": "Pubblica l'accordo con i conferenti",
   "stepSeller": "Registra il tuo primo conferente",
-  "stepItem": "Ricevi e accetta il tuo primo articolo",
+  "stepItem": "Registra il primo articolo",
   "stepSale": "Registra la tua prima vendita",
   "stepDayClose": "Genera la tua prima chiusura giornaliera",
   "stepIntegrations": "Collega PayPal POS o Fortnox",
@@ -1424,7 +1430,7 @@
     "notificationsIntro": "Se attivo, un articolo accettato, un articolo venduto, un pagamento approvato o pagato e un rendiconto emesso inviano ciascuno al conferente l'e-mail corrispondente tramite il registro delle comunicazioni, una volta per fatto. I conferenti senza indirizzo e-mail vengono saltati. Ogni messaggio resta visibile nella pagina del conferente.",
     "automaticSellerNotifications": "Invia automaticamente le notifiche ai conferenti",
     "vat": "Trattamento IVA",
-    "vatIntro": "Quale trattamento IVA si applica è una decisione del negozio, presa insieme al suo commercialista. Komisio calcola esattamente la modalità selezionata per ogni riga di vendita e registra modalità, base e importo; non giudica se la scelta sia corretta per il tuo negozio. Nessuna vendita può essere registrata finché entrambe le modalità non sono scelte.",
+    "vatIntro": "Verifica le impostazioni degli articoli con il tuo commercialista. Komisio controlla l’IVA per ogni articolo alla registrazione della vendita.",
     "vatModeConsignmentPrivate": "Merce in conto vendita da conferenti privati",
     "vatModeStoreOwned": "Merce di proprietà del negozio",
     "vatRatePercent": "Aliquota IVA (%)",
@@ -1473,7 +1479,8 @@
     "communicationLanguageHint": "Usata per le email ai venditori e come lingua predefinita degli inviti al personale quando il profilo del negozio non ha una lingua. Ha priorità la lingua del venditore, poi quella del profilo del negozio. La lingua del tuo menu non influisce sulle email.",
     "vatModeConsignmentBusiness": "IVA per aziende registrate",
     "consignment_business": "IVA sull'intero prezzo di vendita",
-    "dayCollectionHelp": "Facoltativo per i periodi in giorni. Si applica ai nuovi articoli in conto vendita da restituire al venditore. Lasciare vuoto se non è prevista una scadenza fissa per il ritiro. Il termine decorre dalla fine del periodo di vendita; la proprietà non cambia automaticamente."
+    "dayCollectionHelp": "Facoltativo per i periodi in giorni. Si applica ai nuovi articoli in conto vendita da restituire al venditore. Lasciare vuoto se non è prevista una scadenza fissa per il ritiro. Il termine decorre dalla fine del periodo di vendita; la proprietà non cambia automaticamente.",
+    "baseTerms": "Condizioni base del negozio"
   },
   "sellerTerms": {
     "title": "Condizioni del conferente",
@@ -1735,7 +1742,10 @@
     },
     "paymentHint": "Registra come è stato ricevuto il pagamento. Komisio non riscuote pagamenti.",
     "guaranteeAccountingPending": "L’importo del venditore è fisso. Contabilità e IVA sono in attesa di verifica.",
-    "guaranteeCreditThisSale": "Accreditato al saldo con questa vendita"
+    "guaranteeCreditThisSale": "Accreditato al saldo con questa vendita",
+    "vatBeforeSale": "Imposta l’IVA prima della vendita",
+    "reviewCart": "Si apre in una nuova scheda. Ricontrolla i prezzi al ritorno.",
+    "askManager": "Chiedi al titolare o all’amministratore di controllare le impostazioni."
   },
   "ledger": {
     "title": "Saldo e registro",
@@ -1838,7 +1848,8 @@
     "candidateLimit": "Massimo 100 per gruppo.",
     "selectCandidates": "Seleziona i primi 100",
     "clearCandidates": "Deseleziona tutti",
-    "bankReviewHint": "I pagamenti con dati bancari devono essere verificati in Aperto prima di pagare."
+    "bankReviewHint": "I pagamenti con dati bancari devono essere verificati in Aperto prima di pagare.",
+    "balanceHint": "Può esserci un saldo senza pagamenti in corso. Il pagamento minimo è {threshold}. Consulta gli importi disponibili e riservati per venditore."
   },
   "returns": {
     "reason": "Motivo del reso",
@@ -2930,7 +2941,31 @@
     },
     "subscriptionHint": "Il proprietario avvia un abbonamento tramite Stripe nelle impostazioni del negozio. Stripe aggiorna lo stato. L’attivazione manuale è un’eccezione amministrativa e non avvia un abbonamento.",
     "activationUnconfirmed": "Impossibile confermare la risposta. La modifica potrebbe essere stata applicata. Ricarica e verifica lo stato prima di procedere.",
-    "reloadStatus": "Ricarica e verifica lo stato"
+    "reloadStatus": "Ricarica e verifica lo stato",
+    "hosted": {
+      "title": "Abbonamento del negozio",
+      "trial": "Il periodo gratuito termina il {date}. Paghi solo se sottoscrivi un abbonamento.",
+      "offer": "{price} al mese per negozio, IVA esclusa. Stripe mostra importo e data del pagamento prima della conferma.",
+      "country": "Indica il paese nel profilo del negozio per vedere il prezzo e abbonarti.",
+      "free": "Il piano gratuito sospende le nuove consegne e i nuovi articoli. Puoi vendere le giacenze, gestire resi, pagare i venditori ed esportare i dati.",
+      "booked": "Abbonamento confermato. Il primo pagamento è previsto per il {date}.",
+      "grace": "Aggiorna il metodo di pagamento entro il {date} per continuare a ricevere articoli.",
+      "paused": "Nuove consegne e nuovi articoli sono sospesi.",
+      "subscribe": "Vedi prezzo e condizioni su Stripe",
+      "received": "Grazie. L’abbonamento sarà visibile dopo la conferma di Stripe.",
+      "subject": "Il periodo gratuito di {store} termina il {date}",
+      "pending": "Esiste già un abbonamento o un tentativo di pagamento. Ricarica e verifica lo stato.",
+      "reminder": "Il primo pagamento di {store} è previsto per il {date}",
+      "rate": "{price} al mese per negozio, IVA esclusa.",
+      "days": "Restano {days} giorni di prova gratuita",
+      "oneDay": "Resta 1 giorno di prova gratuita",
+      "today": "La prova gratuita termina oggi",
+      "choose": "Scegli un abbonamento",
+      "terms": "Vedi prezzo e condizioni",
+      "setCountry": "Seleziona il paese per vedere il prezzo",
+      "ends": "Termina il {date}",
+      "optionalRate": "Puoi continuare per {price} al mese, IVA esclusa."
+    }
   },
   "reconciliation": {
     "heading": "Riconciliazione",
@@ -4025,7 +4060,7 @@
   },
   "helpCenter": {
     "title": "Aiuto",
-    "intro": "Guida a ricezione, etichette e integrazioni.",
+    "intro": "Avvia il negozio, riprendi una consegna o trova aiuto per vendite e pagamenti.",
     "open": "Aiuto per questa pagina",
     "close": "Chiudi aiuto",
     "fullArticle": "Apri la guida completa in una nuova scheda",
@@ -4120,7 +4155,14 @@
     "daysPending": "{count} giorni da verificare in contabilità",
     "thisMonth": "Questo mese",
     "viewDays": "Vedi giorni",
-    "introductionHelp": "Introduzione e aiuto"
+    "introductionHelp": "Introduzione e aiuto",
+    "begin": "Come vuoi ricevere gli articoli?",
+    "who": "Scegli prima chi consegna gli articoli. In Komisio si chiama venditore. Puoi aggiungere un venditore nel prossimo passaggio.",
+    "priceNow": "Assegna il prezzo ora",
+    "sortLater": "Ricevi ora, ordina dopo",
+    "sameSeller": "Scegli un venditore registrato. Fissa i prezzi subito o al momento di esaminare la consegna.",
+    "continueIntake": "Riprendi una consegna",
+    "beforeSale": "Controlla l’IVA degli articoli prima della prima vendita."
   },
   "auditHint": "I 12 eventi registrati più recenti del negozio.",
   "otherActivity": "Altro evento del negozio",
@@ -5706,5 +5748,17 @@
       "pending": "La prenotazione deve essere confermata. Non creare un’altra prenotazione per questi articoli.",
       "sellerAmount": "Importo del venditore"
     }
+  },
+  "vat": {
+    "prompt": "La tua azienda ha una partita IVA UE? Seleziona l’acquisto come azienda in Stripe e inserisci il numero con il prefisso del paese prima di pagare. Se il campo non compare, potrebbe esserci già un numero salvato. Controlla i dati prima di continuare.",
+    "title": "Verifica delle partite IVA UE",
+    "alert": "Stripe ha respinto numeri di partita IVA",
+    "action": "Verifica numero, ragione sociale e indirizzo in Stripe con il titolare del negozio. Chiedi eventuali correzioni e controlla separatamente le fatture interessate.",
+    "retry": "Stripe non ha potuto completare la verifica. Controlla in Stripe.",
+    "pending": "In attesa di Stripe",
+    "unverified": "Respinta",
+    "unavailable": "Verifica non disponibile",
+    "open": "Apri in Stripe",
+    "loadError": "Impossibile caricare le verifiche IVA. Controlla lo stato in Stripe."
   }
 }

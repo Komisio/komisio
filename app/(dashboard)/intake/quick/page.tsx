@@ -1,3 +1,7 @@
+import { readPlanStatus } from '@/lib/engine/plans'
+import { z } from 'zod'
+import { StoreTerms } from '@/components/intake/store-terms'
+import { readStorePolicy } from '@/lib/engine/store-policy'
 import { similarEnabled } from '@/lib/engine/similar-items'
 import { readStoreCurrency } from '@/lib/engine/money'
 import { platformPageMetadata } from '@/lib/platform/page-metadata'
@@ -16,18 +20,49 @@ import type { AgreementSummary } from '@/components/intake/seller-agreement-fiel
 import { QuickReception } from '@/components/intake/quick-reception'
 
 /** Quick reception: seller, photo, facts, price, label; one screen per item. */
-export default async function QuickIntake() {
+export default async function QuickIntake({
+  searchParams,
+}: {
+  searchParams: Promise<{ seller?: string }>
+}) {
   if (process.env.KOMISIO_INTAKE_ENABLED !== 'true') notFound()
   const ctx = await requirePlatform()
   const a = ctx.active
   if (!a || !['owner', 'admin', 'staff'].includes(a.role)) notFound()
+  if ((await readPlanStatus(ctx.client, a.id))?.intakeBlocked) {
+    const t = dictionary(ctx.locale)
+    return (
+      <section className="card intake-form">
+        <h1>{t.quickIntake.title}</h1>
+        <p>{t.plans.hosted.free}</p>
+        <Link className="text-link" href="/intake/items">
+          {t.nav.goods}
+        </Link>
+        {a.role === 'owner' && (
+          <Link className="text-link" href="/settings?tab=store#subscription">
+            {t.plans.hosted.title}
+          </Link>
+        )}
+      </section>
+    )
+  }
+  const sellerId = (await searchParams).seller
+  if (sellerId !== undefined && !z.uuid().safeParse(sellerId).success)
+    notFound()
+  const selected = sellerId
+    ? await ctx.client
+        .from('sellers')
+        .select('id,name,email,phone')
+        .eq('tenant_id', a.id)
+        .eq('id', sellerId)
+        .maybeSingle()
+    : null
+  if (selected?.error) throw new Error('Unable to read seller')
+  if (sellerId && !selected?.data) notFound()
   const all = dictionary(ctx.locale)
   const d = all.quickIntake
-  const policy = await ctx.client.rpc('current_store_policy', {
-    p_tenant: a.id,
-  })
-  const profile =
-    (policy.data?.policy?.intakeProfile as string | undefined) ?? 'quick'
+  const { policy } = await readStorePolicy(ctx.client, a.id)
+  const profile = policy.intakeProfile ?? 'quick'
   const [sellers, printers, assistance, vocabulary, agreement, currency] =
     await Promise.all([
       readSellersOverview(ctx.client, a.id, '', 12),
@@ -68,10 +103,27 @@ export default async function QuickIntake() {
         </p>
       ) : (
         <QuickReception
+          termsSummary={
+            <StoreTerms
+              policy={policy}
+              all={all}
+              manage={['owner', 'admin'].includes(a.role)}
+            />
+          }
           similar={similarEnabled(a.id)}
           currency={currency}
           scanFocusLabel={all.scanFocus}
-          key={a.id}
+          key={a.id + ':' + (sellerId ?? '')}
+          initialSeller={
+            selected?.data
+              ? {
+                  id: selected.data.id,
+                  name: selected.data.name,
+                  contact: selected.data.email || selected.data.phone,
+                }
+              : undefined
+          }
+          emptyDirectory={sellers?.total === 0}
           tenantId={a.id}
           sellersTotal={sellers?.total ?? 0}
           sellers={(sellers?.sellers ?? []).map((s) => ({

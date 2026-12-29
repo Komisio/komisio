@@ -61,6 +61,7 @@ export default async function Sellers({
   const pages = paged ? Math.max(1, Math.ceil(paged.total / pageSize)) : 1
   if (paged && requestedPage > pages) redirect(pageHref(pages))
   const overview = paged
+  const emptyDirectory = overview?.total === 0 && !q && type === 'all'
   const format = economyFormat(ctx.locale)
   const money = (ore: number) => format.money(ore, currency)
   const columns: DirectoryColumn[] = sellerSortKeys.map((key) => ({
@@ -103,70 +104,83 @@ export default async function Sellers({
         )}
       </div>
       <section className="card seller-directory" aria-label={d.title}>
-        <WorkingForm
-          action="/intake/sellers"
-          className="seller-directory-search directory-filters"
-        >
-          <div className="field directory-search-field">
-            <label htmlFor="sellers-q">{d.search}</label>
-            <input
-              id="sellers-q"
-              name="q"
-              type="search"
-              placeholder={d.searchHint}
-              defaultValue={q}
-              maxLength={120}
-            />
-          </div>
-          <div className="field">
-            <label htmlFor="sellers-type">
-              {all.sellerDetails.business.type}
-            </label>
-            <select id="sellers-type" name="type" defaultValue={type}>
-              <option value="all">{all.sellerDetails.business.all}</option>
-              <option value="private">
-                {all.sellerDetails.business.private}
-              </option>
-              <option value="business">
-                {all.sellerDetails.business.business}
-              </option>
-            </select>
-          </div>
-          <DirectoryOrder
-            columns={columns}
-            value={order.value}
-            id="sellers-order"
-            label={all.directory.sortBy}
-            ascending={all.items.directory.sortAsc}
-            descending={all.items.directory.sortDesc}
-          />
-          <button className="btn btn-secondary">{d.searchButton}</button>
-          {q && (
-            <Link className="text-link" href={pageHref(1, order.value, '')}>
-              {d.clear}
-            </Link>
-          )}
-        </WorkingForm>
-        {overview && (
-          <p className="seller-directory-count">
-            <small>
-              {paged && paged.total > 0
-                ? d.showingRange
-                    .replace('{from}', String(paged.offset + 1))
-                    .replace(
-                      '{to}',
-                      String(paged.offset + paged.sellers.length),
-                    )
-                    .replace('{total}', String(paged.total))
-                : overview.total <= overview.limit
-                  ? d.showingAll.replace('{total}', String(overview.total))
-                  : d.showingSome
-                      .replace('{limit}', String(overview.limit))
-                      .replace('{total}', String(overview.total))}
-            </small>
-          </p>
+        {emptyDirectory ? (
+          <>
+            <p>{all.dashboard.who}</p>
+            {['owner', 'admin'].includes(active.role) && (
+              <Link className="text-link" href="/intake/import">
+                {all.importer.title}
+              </Link>
+            )}
+          </>
+        ) : (
+          <>
+            <WorkingForm
+              action="/intake/sellers"
+              className="seller-directory-search directory-filters"
+            >
+              <div className="field directory-search-field">
+                <label htmlFor="sellers-q">{d.search}</label>
+                <input
+                  id="sellers-q"
+                  name="q"
+                  type="search"
+                  placeholder={d.searchHint}
+                  defaultValue={q}
+                  maxLength={120}
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="sellers-type">
+                  {all.sellerDetails.business.type}
+                </label>
+                <select id="sellers-type" name="type" defaultValue={type}>
+                  <option value="all">{all.sellerDetails.business.all}</option>
+                  <option value="private">
+                    {all.sellerDetails.business.private}
+                  </option>
+                  <option value="business">
+                    {all.sellerDetails.business.business}
+                  </option>
+                </select>
+              </div>
+              <DirectoryOrder
+                columns={columns}
+                value={order.value}
+                id="sellers-order"
+                label={all.directory.sortBy}
+                ascending={all.items.directory.sortAsc}
+                descending={all.items.directory.sortDesc}
+              />
+              <button className="btn btn-secondary">{d.searchButton}</button>
+              {q && (
+                <Link className="text-link" href={pageHref(1, order.value, '')}>
+                  {d.clear}
+                </Link>
+              )}
+            </WorkingForm>
+            {overview && (
+              <p className="seller-directory-count">
+                <small>
+                  {paged && paged.total > 0
+                    ? d.showingRange
+                        .replace('{from}', String(paged.offset + 1))
+                        .replace(
+                          '{to}',
+                          String(paged.offset + paged.sellers.length),
+                        )
+                        .replace('{total}', String(paged.total))
+                    : overview.total <= overview.limit
+                      ? d.showingAll.replace('{total}', String(overview.total))
+                      : d.showingSome
+                          .replace('{limit}', String(overview.limit))
+                          .replace('{total}', String(overview.total))}
+                </small>
+              </p>
+            )}
+            {overview && overview.sellers.length === 0 && <p>{d.empty}</p>}
+          </>
         )}
-        {overview && overview.sellers.length === 0 && <p>{d.empty}</p>}
         {overview && overview.sellers.length > 0 && (
           <CompactDirectory
             label={d.title}

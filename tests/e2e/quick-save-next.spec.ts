@@ -67,6 +67,7 @@ for (const mode of ['quick', 'bag']) {
         )
           commands.push(request.postDataJSON())
       })
+      await page.locator('.quick-more').click()
       const description = page.locator('#quick-description')
       const price = page.locator('#quick-price')
       const note = page.locator('#quick-internal-note')

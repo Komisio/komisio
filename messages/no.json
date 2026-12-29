@@ -260,7 +260,8 @@
     },
     "tabLabel": "Avtale",
     "tabApproved": "godkjent",
-    "tabMissing": "ikke godkjent"
+    "tabMissing": "ikke godkjent",
+    "saveWithoutAgreement": "Du kan lagre selgeren nå. Sjekk butikkens avtalekrav før mottak."
   },
   "quickIntake": {
     "similar": {
@@ -425,7 +426,9 @@
     "noAssortment": "Uten sortimentsgruppe",
     "noCategory": "Ingen kategori",
     "internalNote": "Internt notat",
-    "internalNoteHint": "Kun for ansatte. Vises ikke til selgeren og tas ikke med på etiketter, salgsoversikter eller i kassadata."
+    "internalNoteHint": "Kun for ansatte. Vises ikke til selgeren og tas ikke med på etiketter, salgsoversikter eller i kassadata.",
+    "moreDetails": "Flere opplysninger",
+    "hasDetails": "Fylt ut"
   },
   "intake": {
     "quickLink": "Registrer varer nå",
@@ -518,7 +521,10 @@
     "payoutBankReviewRequired": "En eier eller administrator må først kontrollere selgerens kontoopplysninger under Utbetalinger.",
     "saleVatRequired": "Salget ble ikke registrert fordi butikkens momsbehandling ikke er valgt. En eier eller administrator må velge den i Butikkinnstillinger og publisere policyen før du prøver igjen.",
     "payoutHistoryReview": "Eldre utbetalingsbilag må avstemmes. Ikke send samme betaling på nytt.",
-    "guaranteeAccountingPending": "Regnskap for garantivarer er ikke klart. Saldoen er lagret, men regnskapsbilag kan ikke opprettes ennå."
+    "guaranteeAccountingPending": "Regnskap for garantivarer er ikke klart. Saldoen er lagret, men regnskapsbilag kan ikke opprettes ennå.",
+    "received": "Innlevering mottatt",
+    "receiptMeaning": "Mottaket bekrefter at butikken tok imot varene. Hver vare godkjennes for salg separat.",
+    "receiveNext": "Ta imot neste innlevering"
   },
   "brand": "Komisio",
   "tagline": "Mer plass til ting som kan leve videre.",
@@ -594,10 +600,10 @@
   "setupIntro": "Bygg grunnlaget sammen med teamet ditt.",
   "stepAccount": "Kontoen din er klar",
   "stepTenant": "Butikken din er opprettet",
-  "stepPolicy": "Sett butikkpolicyen sammen med regnskapsføreren din",
+  "stepPolicy": "Velg første mva-innstilling i butikkvilkårene",
   "stepAgreement": "Publiser innlevereravtalen",
   "stepSeller": "Registrer din første innleverer",
-  "stepItem": "Ta imot og godkjenn din første vare",
+  "stepItem": "Registrer din første vare",
   "stepSale": "Registrer ditt første salg",
   "stepDayClose": "Generer ditt første dagsoppgjør",
   "stepIntegrations": "Koble til PayPal POS eller Fortnox",
@@ -1424,7 +1430,7 @@
     "notificationsIntro": "Når det er slått på, sender en mottatt vare, en solgt vare, en godkjent eller betalt utbetaling og en utstedt avregning hver sin e-post til innlevereren via kommunikasjonsloggen, én gang per faktum. Innleverere uten e-postadresse hoppes over. Hver melding forblir synlig på innlevererens side.",
     "automaticSellerNotifications": "Send innlevererevarsler automatisk",
     "vat": "Mva-behandling",
-    "vatIntro": "Hvilken mva-behandling som gjelder er butikkens avgjørelse, tatt sammen med regnskapsføreren. Komisio beregner valgt modus nøyaktig per salgslinje og registrerer modus, grunnlag og beløp; det vurderer ikke om valget er riktig for butikken din. Ingen salg kan registreres før begge modusene er valgt.",
+    "vatIntro": "Gå gjennom valgene for varene med regnskapsføreren. Komisio kontrollerer mva. per vare ved registrering av salg.",
     "vatModeConsignmentPrivate": "Kommisjonsvarer fra private innleverere",
     "vatModeStoreOwned": "Butikkeide varer",
     "vatRatePercent": "Mva-sats (%)",
@@ -1473,7 +1479,8 @@
     "communicationLanguageHint": "Brukes for e-post til selgere og som standard for personalinvitasjoner når butikkprofilen mangler språk. Selgerens eget språk har prioritet, deretter butikkprofilens språk. Språket i din egen meny påvirker ikke e-postene.",
     "vatModeConsignmentBusiness": "MVA for MVA-registrerte bedrifter",
     "consignment_business": "Mva på hele salgsprisen",
-    "dayCollectionHelp": "Valgfritt for perioder i dager. Gjelder nye kommisjonsvarer som skal returneres til selgeren. Et tomt felt betyr ingen fast hentefrist. Fristen regnes fra salgsperiodens slutt; eierskapet endres ikke automatisk."
+    "dayCollectionHelp": "Valgfritt for perioder i dager. Gjelder nye kommisjonsvarer som skal returneres til selgeren. Et tomt felt betyr ingen fast hentefrist. Fristen regnes fra salgsperiodens slutt; eierskapet endres ikke automatisk.",
+    "baseTerms": "Butikkens standardvilkår"
   },
   "sellerTerms": {
     "title": "Innleverervilkår",
@@ -1735,7 +1742,10 @@
     },
     "paymentHint": "Registrer hvordan betalingen allerede ble mottatt. Komisio tar ikke imot betaling.",
     "guaranteeAccountingPending": "Selgerbeløpet er fast. Regnskap og mva venter på avstemming.",
-    "guaranteeCreditThisSale": "Lagt til saldoen ved dette salget"
+    "guaranteeCreditThisSale": "Lagt til saldoen ved dette salget",
+    "vatBeforeSale": "Velg mva-behandling før salg",
+    "reviewCart": "Åpnes i ny fane. Sjekk prisene igjen når du kommer tilbake.",
+    "askManager": "Be en eier eller administrator se over innstillingene."
   },
   "ledger": {
     "title": "Saldo og reskontro",
@@ -1838,7 +1848,8 @@
     "candidateLimit": "Maksimalt 100 per omgang.",
     "selectCandidates": "Velg de første 100",
     "clearCandidates": "Fjern alle valg",
-    "bankReviewHint": "Utbetalinger med kontoopplysninger må kontrolleres under Pågående før betaling."
+    "bankReviewHint": "Utbetalinger med kontoopplysninger må kontrolleres under Pågående før betaling.",
+    "balanceHint": "Saldo kan finnes uten pågående utbetaling. Minste utbetaling er {threshold}. Se tilgjengelig og reservert beløp per selger."
   },
   "returns": {
     "reason": "Returårsak",
@@ -2930,7 +2941,31 @@
     },
     "subscriptionHint": "Butikkeieren starter abonnementet via Stripe i butikkinnstillingene. Stripe oppdaterer statusen. Manuell aktivering er et administrativt unntak og starter ikke et abonnement.",
     "activationUnconfirmed": "Svaret kunne ikke bekreftes. Endringen kan ha blitt gjennomført. Last inn på nytt og kontroller status før du gjør noe mer.",
-    "reloadStatus": "Last inn på nytt og kontroller status"
+    "reloadStatus": "Last inn på nytt og kontroller status",
+    "hosted": {
+      "title": "Butikkens abonnement",
+      "trial": "Gratisperioden slutter {date}. Du betaler bare hvis du tegner abonnement.",
+      "offer": "{price} per måned per butikk ekskl. mva. Stripe viser beløp og betalingsdato før du godkjenner.",
+      "country": "Velg land i butikkprofilen for å se prisen og tegne abonnement.",
+      "free": "På gratisnivået settes nye innleveringer og varer på pause. Du kan selge eksisterende varer, håndtere returer, betale ut og eksportere data.",
+      "booked": "Abonnementet er opprettet. Første betaling er planlagt til {date}.",
+      "grace": "Oppdater betalingsmåten innen {date} for å fortsette å ta imot varer.",
+      "paused": "Nye innleveringer og varer er satt på pause.",
+      "subscribe": "Se pris og vilkår hos Stripe",
+      "received": "Takk. Abonnementet vises når Stripe har bekreftet det.",
+      "subject": "Gratisperioden for {store} slutter {date}",
+      "pending": "Et abonnement eller betalingsforsøk finnes allerede. Oppdater og sjekk status.",
+      "reminder": "Første betaling for {store} er planlagt til {date}",
+      "rate": "{price} per måned per butikk ekskl. mva.",
+      "days": "{days} dager igjen av gratisperioden",
+      "oneDay": "1 dag igjen av gratisperioden",
+      "today": "Gratisperioden slutter i dag",
+      "choose": "Velg abonnement",
+      "terms": "Se pris og vilkår",
+      "setCountry": "Velg land for å se prisen",
+      "ends": "Slutter {date}",
+      "optionalRate": "Du kan fortsette for {price}/måned ekskl. mva."
+    }
   },
   "reconciliation": {
     "heading": "Avstemming",
@@ -4025,7 +4060,7 @@
   },
   "helpCenter": {
     "title": "Hjelp",
-    "intro": "Veiledning for mottak, merking og integrasjoner.",
+    "intro": "Kom i gang med butikken, fortsett en innlevering eller få hjelp med salg og utbetaling.",
     "open": "Hjelp på siden",
     "close": "Lukk hjelpen",
     "fullArticle": "Åpne hele hjelpesiden i ny fane",
@@ -4120,7 +4155,14 @@
     "daysPending": "{count} dager å følge opp i regnskapet",
     "thisMonth": "Denne måneden",
     "viewDays": "Vis dagene",
-    "introductionHelp": "Introduksjon og hjelp"
+    "introductionHelp": "Introduksjon og hjelp",
+    "begin": "Hvordan vil du ta imot varene?",
+    "who": "Start med personen som leverer varene. I Komisio kalles personen selger. Du kan legge til en ny selger på neste side.",
+    "priceNow": "Sett pris med en gang",
+    "sortLater": "Ta imot nå, sorter senere",
+    "sameSeller": "Velg en registrert selger ved mottak. Sett pris nå eller når du går gjennom innleveringen.",
+    "continueIntake": "Fortsett med en innlevering",
+    "beforeSale": "Sjekk mva-behandlingen for varene før første salg."
   },
   "auditHint": "De 12 siste registrerte hendelsene i butikken.",
   "otherActivity": "Annen butikkhendelse",
@@ -5706,5 +5748,17 @@
       "pending": "Bestillingen må bekreftes. Ikke opprett en ny bestilling for disse varene.",
       "sellerAmount": "Selgerens beløp"
     }
+  },
+  "vat": {
+    "prompt": "Har bedriften et EU-mva-nummer? Velg bedriftskjøp i Stripe og oppgi nummeret med landskode før betaling. Hvis feltet mangler, kan et nummer allerede være lagret. Sjekk opplysningene før du fortsetter.",
+    "title": "Kontroll av EU-mva-numre",
+    "alert": "Stripe har avvist mva-numre",
+    "action": "Sjekk nummer, firmanavn og adresse i Stripe med butikkeieren. Be om retting ved behov og gå gjennom berørte fakturaer separat.",
+    "retry": "Stripe kunne ikke fullføre kontrollen. Følg opp i Stripe.",
+    "pending": "Venter på Stripe",
+    "unverified": "Avvist",
+    "unavailable": "Kontroll utilgjengelig",
+    "open": "Åpne i Stripe",
+    "loadError": "Kunne ikke hente mva-kontrollene. Sjekk status i Stripe."
   }
 }

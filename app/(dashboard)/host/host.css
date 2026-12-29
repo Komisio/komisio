@@ -274,3 +274,19 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.vat-reviews {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.vat-reviews li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 20px;
+  padding-block: 12px;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}

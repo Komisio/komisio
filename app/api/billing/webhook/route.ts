@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import {
   stripeEvent,
+  stripeMode,
   stripeWebhookConfigured,
   verifyStripeSignature,
 } from '@/extensions/stripe/api'
@@ -9,7 +10,7 @@ import { applyStripeEvent, billingActorClient } from '@/lib/engine/billing'
 /**
  * Stripe webhook. The signature is checked against the raw body before
  * anything is parsed; the outcome is recorded by the billing actor, once per
- * event id. Unknown event types are acknowledged and recorded as no change.
+ * event id and, for credit packs, once per paid Checkout session.
  */
 export async function POST(request: Request) {
   const reply = (body: object, status = 200) =>
@@ -34,6 +35,9 @@ export async function POST(request: Request) {
   let event
   try {
     event = stripeEvent.parse(JSON.parse(payload))
+    const mode = stripeMode(process.env)
+    if (!mode || event.livemode !== (mode === 'live'))
+      return reply({ error: 'INVALID_INPUT' }, 400)
   } catch {
     return reply({ error: 'INVALID_INPUT' }, 400)
   }

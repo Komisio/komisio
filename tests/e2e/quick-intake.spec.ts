@@ -83,6 +83,7 @@ test('quick reception turns a garment into an accepted item on one screen', asyn
     await expect(
       page.getByLabel(d.quickIntake.price, { exact: true }),
     ).toHaveAttribute('required', '')
+    await page.locator('.quick-more').click()
     await expect(
       page.getByLabel(d.quickIntake.category, { exact: true }),
     ).toBeVisible()

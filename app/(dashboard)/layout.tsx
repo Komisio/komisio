@@ -89,7 +89,7 @@ export default async function DashboardLayout({
               locale: ctx.locale,
               articles:
                 process.env.KOMISIO_INTAKE_ENABLED === 'true'
-                  ? helpCatalog(ctx.locale)
+                  ? helpCatalog(ctx.locale, ctx.active.role)
                   : {},
             }}
           >
@@ -118,6 +118,7 @@ export default async function DashboardLayout({
                 />
               )}
               <PlanBanner
+                locale={ctx.locale}
                 status={plan}
                 isOwner={ctx.active.role === 'owner'}
                 d={d.plans}

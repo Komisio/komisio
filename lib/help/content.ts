@@ -21,8 +21,27 @@ export function helpArticle(
     fallback: !translations[locale],
   }
 }
-export function helpCatalog(locale: string): HelpCatalog {
+export function helpCatalog(locale: string, role?: string): HelpCatalog {
   return Object.fromEntries(
-    helpTopics.map((topic) => [topic, helpArticle(locale, topic)!]),
+    helpTopics.map((topic) => {
+      const article = helpArticle(locale, topic)!
+      if (!role || role === 'owner' || role === 'admin') return [topic, article]
+      const taskLinks = article.taskLinks.filter(({ href }) => {
+        if (
+          href.startsWith('/settings#policy-section-') ||
+          href.startsWith('/intake/import')
+        )
+          return false
+        if (role !== 'readonly') return true
+        return ![
+          '/intake/quick',
+          '/intake/sellers/new',
+          '/intake/sales#sales-manual',
+          '/intake#bag-receiving',
+          '/intake/purchases#purchases-new',
+        ].includes(href)
+      })
+      return [topic, { ...article, taskLinks }]
+    }),
   )
 }

@@ -70,6 +70,7 @@ test('store defaults generate a searchable title and keep notes private, includi
     await expect(page.locator('#quick-description')).not.toHaveAttribute(
       'required',
     )
+    await page.locator('.quick-more').click()
     await page.locator('#quick-brand').fill('Synthetic')
     await page.locator('#quick-size').fill('M')
     await page.locator('#quick-internal-note').fill('PRIVATE sleeve defect')

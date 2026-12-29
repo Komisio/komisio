@@ -56,6 +56,7 @@ test('retrying a lost quick-reception response does not register another item', 
     await page.setViewportSize({ width: 320, height: 720 })
     await page.goto('/intake/quick')
     await page.getByRole('button', { name: /Synthetic P2 seller/ }).click()
+    await page.locator('.quick-more').click()
     const description = page.getByLabel(d.quickIntake.description, {
       exact: true,
     })

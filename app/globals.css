@@ -9849,3 +9849,114 @@ button.text-link:hover:not(:disabled) {
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas: 'photo';
 }
+
+.store-terms {
+  font-size: 0.875rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.store-terms summary {
+  cursor: pointer;
+  padding-block: 6px;
+}
+.sale-readiness {
+  display: grid;
+  gap: 6px;
+}
+.sale-readiness p {
+  margin: 0;
+}
+
+.store-start {
+  padding: clamp(18px, 3vw, 34px);
+  display: grid;
+  gap: 16px;
+  background: var(--mint);
+  border-radius: 16px;
+  min-width: 0;
+}
+.store-start h2 {
+  font-size: clamp(1.35rem, 3vw, 1.9rem);
+  line-height: 1.16;
+  letter-spacing: -0.03em;
+}
+.store-start p {
+  margin: 0;
+  max-width: 60ch;
+}
+.store-start-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  font-size: 0.925rem;
+}
+.store-start-links a,
+.store-start .btn {
+  overflow-wrap: anywhere;
+  white-space: normal;
+  text-align: start;
+}
+.store-start .btn svg {
+  flex: none;
+}
+@media (max-width: 600px) {
+  .store-start .dashboard-actions .btn {
+    flex: 1 1 100%;
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+
+.quick-more {
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  text-align: left;
+  cursor: pointer;
+}
+.quick-workspace[data-facts='false'] .quick-photo-field {
+  display: flex;
+  flex-flow: row wrap;
+  gap: 8px 14px;
+  align-items: center;
+}
+.quick-workspace[data-facts='false'] .quick-photo-field small {
+  flex: 1 1 200px;
+}
+.quick-item-form:has(.quick-more[aria-expanded='false']) {
+  row-gap: 10px;
+}
+.seller-workspace-actions {
+  flex-wrap: wrap;
+}
+
+.continue-intake {
+  padding: 18px 22px;
+  background: var(--mint);
+  border-radius: 12px;
+  display: grid;
+  gap: 10px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.continue-intake h2,
+.continue-intake p {
+  margin: 0;
+}
+.continue-intake .btn {
+  white-space: normal;
+  max-width: 100%;
+}
+.bag-label-page .continue-intake {
+  margin-block: 16px 22px;
+}
+@media print {
+  .continue-intake.no-print {
+    display: none !important;
+  }
+}

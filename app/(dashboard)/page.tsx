@@ -1,3 +1,6 @@
+import { readPlanStatus } from '@/lib/engine/plans'
+import { readBagQueue, bagQueueHref } from '@/lib/engine/bag-queue'
+import { readBagWorkSummary } from '@/lib/engine/bag-work-summary'
 import { platformPageMetadata } from '@/lib/platform/page-metadata'
 import Link from '@/components/platform/working-link'
 import { Check, ArrowRight, BookOpen, Plus, PackageOpen } from 'lucide-react'
@@ -5,6 +8,7 @@ import { requirePlatform } from '@/lib/platform/context'
 import { dictionary } from '@/lib/i18n'
 import { guideCopy } from '@/lib/guide-copy'
 import { can } from '@/lib/platform/permissions'
+import { readStorePolicy } from '@/lib/engine/store-policy'
 import { readOnboarding } from '@/lib/engine/onboarding'
 import { readOverview } from '@/lib/engine/overview'
 import { readPendingRegistrationCount } from '@/lib/engine/seller-registration'
@@ -36,20 +40,36 @@ export default async function Home() {
     team: d.stepTeam,
   }
   const intakeEnabled = process.env.KOMISIO_INTAKE_ENABLED === 'true'
-  const overview = intakeEnabled
-    ? await readOverview(ctx.client, active.id)
-    : null
+  const writable =
+    intakeEnabled &&
+    active.role !== 'readonly' &&
+    !(await readPlanStatus(ctx.client, active.id))?.intakeBlocked
+  const [overview, pendingRegistrations, storePolicy, openBags] =
+    await Promise.all([
+      intakeEnabled ? readOverview(ctx.client, active.id) : null,
+      writable ? readPendingRegistrationCount(ctx.client, active.id) : null,
+      intakeEnabled
+        ? readStorePolicy(ctx.client, active.id).catch(() => null)
+        : null,
+      writable
+        ? readBagQueue(ctx.client, active.id, { state: 'open' }).catch(
+            () => null,
+          )
+        : undefined,
+    ])
   const o = d.overview
-  const pendingRegistrations =
-    intakeEnabled && active.role !== 'readonly'
-      ? await readPendingRegistrationCount(ctx.client, active.id)
-      : null
   const format = economyFormat(ctx.locale)
   const money = format.money
+  const vatSelected = !!(
+    storePolicy?.policy.vatModeConsignmentPrivate ||
+    storePolicy?.policy.vatModeStoreOwned ||
+    storePolicy?.policy.vatModeConsignmentBusiness
+  )
   const steps = (
     intakeEnabled
       ? await readOnboarding(ctx.client, active.id, {
           profileName: !!ctx.profile?.display_name,
+          vatSelected,
           members: count ?? 0,
         })
       : [
@@ -63,6 +83,32 @@ export default async function Home() {
           { key: 'team' as const, done: (count ?? 0) > 1, path: '/members' },
         ]
   ).map((step) => ({ ...step, label: labels[step.key] }))
+  const manage = ['owner', 'admin'].includes(active.role)
+  const emptyStep = (key: string) =>
+    steps.some((step) => step.key === key && 'empty' in step && step.empty)
+  const firstItems = writable && emptyStep('item') && emptyStep('sale')
+  const newStore = firstItems && emptyStep('seller')
+  const resume =
+    openBags?.items.length === 1 && !openBags.hasOlder
+      ? openBags.items[0]
+      : null
+  const progress = resume
+    ? await readBagWorkSummary(ctx.client, active.id, resume.id)
+    : null
+  const showBags = !newStore && (openBags === null || !!openBags?.items.length)
+  const quickPath =
+    storePolicy?.policy.intakeProfile === 'full'
+      ? '/intake#bag-receiving'
+      : '/intake/quick'
+  const stepDestinations: Partial<
+    Record<(typeof steps)[number]['key'], string>
+  > = writable
+    ? { item: quickPath }
+    : {
+        seller: '/intake/sellers',
+        item: '/intake/items',
+        sale: '/intake/sales',
+      }
   const complete = steps.filter((step) => step.done).length
   const pending = steps.filter((step) => !step.done)
   const ui = d.dashboard
@@ -131,12 +177,14 @@ export default async function Home() {
     <div className="dashboard">
       <header className="dashboard-header">
         <h1>{d.home}</h1>
-        {intakeEnabled && active.role !== 'readonly' && (
+        {writable && !newStore && (
           <div className="dashboard-actions">
-            <Link href="/intake/quick" className="btn primary">
-              <Plus size={18} aria-hidden="true" />
-              {ui.registerItems}
-            </Link>
+            {quickPath === '/intake/quick' && (
+              <Link href="/intake/quick" className="btn primary">
+                <Plus size={18} aria-hidden="true" />
+                {ui.registerItems}
+              </Link>
+            )}
             <Link href="/intake#bag-receiving" className="btn">
               <PackageOpen size={18} aria-hidden="true" />
               {ui.receiveDropoff}
@@ -144,48 +192,148 @@ export default async function Home() {
           </div>
         )}
       </header>
+      {newStore && (
+        <section className="store-start" aria-labelledby="start-heading">
+          <h2 id="start-heading">{ui.begin}</h2>
+          <p>{ui.who}</p>
+          <div className="dashboard-actions">
+            {quickPath === '/intake/quick' && (
+              <Link className="btn primary" href={quickPath}>
+                <Plus size={18} aria-hidden="true" />
+                {ui.priceNow}
+              </Link>
+            )}
+            <Link className="btn" href="/intake#new-seller">
+              <PackageOpen size={18} aria-hidden="true" />
+              {ui.sortLater}
+            </Link>
+          </div>
+          <div className="store-start-links">
+            {manage && (
+              <Link className="text-link" href="/intake/import">
+                {d.importer.title}
+              </Link>
+            )}
+            <Link className="text-link" href="/intake/purchases#purchases-new">
+              {d.purchases.newPurchase}
+            </Link>
+          </div>
+        </section>
+      )}
+      {showBags && (
+        <section className="continue-intake">
+          <h2>{openBags ? ui.continueIntake : d.intake.queue}</h2>
+          {resume ? (
+            <>
+              <p>
+                K-{resume.reference} · {resume.sellers.name}
+                {progress && (
+                  <>
+                    {' '}
+                    · {d.bagIntake.allRegistered} ({progress.accepted})
+                  </>
+                )}
+              </p>
+              <Link
+                className="text-link"
+                href={'/intake/bags/' + resume.id + '/inspect'}
+              >
+                {d.intake.queueReview} →
+              </Link>
+            </>
+          ) : (
+            <Link className="text-link" href={bagQueueHref({ state: 'open' })}>
+              {openBags ? d.intake.queue : ui.unavailable} →
+            </Link>
+          )}
+        </section>
+      )}
+      {firstItems &&
+        !newStore &&
+        !showBags &&
+        quickPath === '/intake/quick' && (
+          <p className="intake-method-hint">{ui.sameSeller}</p>
+        )}
+      {writable &&
+        emptyStep('sale') &&
+        steps.some((s) => s.key === 'item' && s.done) &&
+        !vatSelected &&
+        storePolicy && (
+          <div className="intake-notice">
+            {ui.beforeSale}{' '}
+            {manage ? (
+              <Link className="text-link" href="/settings#policy-section-vat">
+                {d.sales.configureVat}
+              </Link>
+            ) : (
+              d.sales.askManager
+            )}
+          </div>
+        )}
       {overview && (
         <>
-          <section aria-label={ui.snapshot}>
-            <dl className="dashboard-metrics">
-              <div className="dashboard-metric">
-                <dt>{ui.salesToday}</dt>
-                <dd>
-                  <span className="dashboard-metric-amount">
-                    {overview.today
-                      ? money(overview.today.grossOre, overview.today.currency)
-                      : ui.unavailable}
-                  </span>
-                  <small>{ui.beforeReturns}</small>
-                </dd>
-              </div>
-              <div className="dashboard-metric">
-                <dt>{o.todaySales}</dt>
-                <dd>
-                  <span className="dashboard-metric-amount">
-                    {overview.today
-                      ? format.number(overview.today.salesCount)
-                      : ui.unavailable}
-                  </span>
-                </dd>
-              </div>
-              <div className="dashboard-metric">
-                <dt>{o.owed}</dt>
-                <dd>
-                  <span className="dashboard-metric-amount">
-                    {overview.owedOre !== null
-                      ? money(
-                          overview.owedOre,
-                          overview.today?.currency ?? 'SEK',
-                        )
-                      : ui.unavailable}
-                  </span>
-                  <small>{ui.currentTotal}</small>
-                </dd>
-              </div>
-            </dl>
-          </section>
-          <DashboardFollowUps items={followUp} ui={ui} />
+          {!(
+            firstItems &&
+            overview.today?.salesCount === 0 &&
+            overview.owedOre === 0
+          ) && (
+            <section aria-label={ui.snapshot}>
+              <dl className="dashboard-metrics">
+                <div className="dashboard-metric">
+                  <dt>{ui.salesToday}</dt>
+                  <dd>
+                    <span className="dashboard-metric-amount">
+                      {overview.today
+                        ? money(
+                            overview.today.grossOre,
+                            overview.today.currency,
+                          )
+                        : ui.unavailable}
+                    </span>
+                    <small>{ui.beforeReturns}</small>
+                  </dd>
+                </div>
+                <div className="dashboard-metric">
+                  <dt>{o.todaySales}</dt>
+                  <dd>
+                    <span className="dashboard-metric-amount">
+                      {overview.today
+                        ? format.number(overview.today.salesCount)
+                        : ui.unavailable}
+                    </span>
+                  </dd>
+                </div>
+                <div className="dashboard-metric">
+                  <dt>
+                    {writable &&
+                    overview.owedOre !== null &&
+                    overview.owedOre > 0 ? (
+                      <Link className="text-link" href="/intake/sellers">
+                        {o.owed}
+                      </Link>
+                    ) : (
+                      o.owed
+                    )}
+                  </dt>
+                  <dd>
+                    <span className="dashboard-metric-amount">
+                      {overview.owedOre !== null
+                        ? money(
+                            overview.owedOre,
+                            overview.today?.currency ?? 'SEK',
+                          )
+                        : ui.unavailable}
+                    </span>
+                    <small>{ui.currentTotal}</small>
+                  </dd>
+                </div>
+              </dl>
+            </section>
+          )}
+          {((!newStore && !showBags) ||
+            followUp.some((q) => q.count !== 0)) && (
+            <DashboardFollowUps items={followUp} ui={ui} />
+          )}
         </>
       )}
       <details className="dashboard-help" open={!intakeEnabled}>
@@ -218,7 +366,7 @@ export default async function Home() {
               {steps.map((step) => (
                 <Link
                   key={step.key}
-                  href={step.path}
+                  href={stepDestinations[step.key] ?? step.path}
                   className={'step ' + (step.done ? '' : 'pending')}
                 >
                   <span className="step-icon">
@@ -229,7 +377,7 @@ export default async function Home() {
                     )}
                   </span>
                   <span className="step-content">{step.label}</span>
-                  <small>{step.done ? d.complete : d.nextStep}</small>
+                  {step.done && <small>{d.complete}</small>}
                 </Link>
               ))}
             </div>

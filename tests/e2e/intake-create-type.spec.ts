@@ -39,6 +39,7 @@ for (const mode of ['quick', 'bag', 'stepwise'] as const) {
       if (mode === 'quick')
         await page.getByRole('button', { name: /Synthetic P2 seller/ }).click()
       const stepwise = mode === 'stepwise'
+      if (!stepwise) await page.locator('.quick-more').click()
       const description = page.locator(
         stepwise ? '#garment-description' : '#quick-description',
       )

@@ -12,7 +12,7 @@ configure their own provider accounts and publish the applicable service terms.
   öre per million input and output tokens. The host edits them under
   Plattform; `set_ai_platform_settings` writes them.
 - `ai_credit_events` (append-only): `included` once a month per store,
-  `purchased` once per Stripe event, `reserved` before a model call (the
+  `purchased` once per paid Stripe Checkout session, `reserved` before a model call (the
   estimate, negative) and `settled` after it (the correction to the actual
   token cost). `funded_by` says whether a call drew on included credits,
   purchased credits or ran on the store's own key.
@@ -30,13 +30,21 @@ configure their own provider accounts and publish the applicable service terms.
   hands the box to the run, which opens it in the application. A store with
   its own key runs on it and no credits move.
 - `record_ai_credit_purchase` is called by the billing actor from the Stripe
-  webhook (`checkout.session.completed`, mode `payment`, metadata
-  `kind=ai_credits`), once per event id.
+  webhook on paid completion or delayed success. The session must be
+  complete, match both store references and carry the expected currency,
+  subtotal and pack metadata. A unique session fingerprint prevents a
+  second grant across event IDs. Unpaid and failed sessions do nothing.
+- Set `KOMISIO_STRIPE_CREDIT_PURCHASES=true` only after verifying the
+  [signed endpoint](ONBOARDING-AND-PLANS.md#dedicated-portal-and-activation-order).
+  The default blocks new purchases while keeping settlement, existing
+  balances and subscription billing independent.
 - `public_pricing()` is the only anonymous read; it returns general pricing
   aggregates and an empty compatibility list, never store examples.
 
 ## Verification
 
+- pgTAP `credit_checkout_once` covers duplicate and cross-store delivery,
+  invalid receipt details and independent payments.
 - pgTAP `0112_ai_credits` (32 assertions): included grant, reservation and
   settlement to the token cost, exhaustion with no attempt written, purchases
   once per event and only by the billing actor, purchased credits under the
@@ -85,8 +93,11 @@ do not edit granted credit events.
 
 ## Stripe Tax
 
-The integration uses one configured subscription Price, not per-market
-subscription prices. Credit-pack amounts in the table exclude VAT.
+Hosted subscriptions use a monthly Price for each supported currency.
+The published country selects SEK for Sweden, NOK for Norway, DKK for
+Denmark, EUR elsewhere in the EU and USD for other countries. The legacy
+subscription flow uses the default Price. Monthly and credit-pack prices
+exclude VAT.
 Credit packs retain the amounts in the table above and add exactly 100 credits
 regardless of the tax Stripe collects.
 
@@ -94,7 +105,9 @@ regardless of the tax Stripe collects.
 Any other value leaves automatic tax off; deploying code alone does not turn it
 on. Stripe determines tax from billing information, product classification and
 the operator's registrations, never from the store profile or app language.
-The profile selects the credit currency only. Customers see tax before payment.
+Customers see tax before payment. Buyers in other EU countries see a reminder
+to enter their optional VAT number in Stripe. Platform hosts review failed
+checks under [EU VAT verification](STRIPE-TAX.md#eu-vat-verification).
 
 A configured price must explicitly be tax-exclusive when the flag is on. A reused
 subscription customer's saved shipping address blocks Checkout until the operator

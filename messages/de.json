@@ -260,7 +260,8 @@
     },
     "tabLabel": "Vereinbarung",
     "tabApproved": "genehmigt",
-    "tabMissing": "nicht genehmigt"
+    "tabMissing": "nicht genehmigt",
+    "saveWithoutAgreement": "Du kannst den Verkäufer jetzt speichern. Prüfe vor der Annahme die Vertragsvorgaben des Ladens."
   },
   "quickIntake": {
     "similar": {
@@ -425,7 +426,9 @@
     "noAssortment": "Ohne Sortimentsgruppe",
     "noCategory": "Keine Kategorie",
     "internalNote": "Interne Notiz",
-    "internalNoteHint": "Nur für Mitarbeitende. Wird Verkäufern nicht angezeigt und nicht auf Etiketten, Verkaufsübersichten oder in Kassendaten ausgegeben."
+    "internalNoteHint": "Nur für Mitarbeitende. Wird Verkäufern nicht angezeigt und nicht auf Etiketten, Verkaufsübersichten oder in Kassendaten ausgegeben.",
+    "moreDetails": "Weitere Angaben",
+    "hasDetails": "Ausgefüllt"
   },
   "intake": {
     "quickLink": "Artikel direkt erfassen",
@@ -518,7 +521,10 @@
     "payoutBankReviewRequired": "Ein Inhaber oder Administrator muss zuerst die Bankdaten des Verkäufers unter Auszahlungen prüfen.",
     "saleVatRequired": "Der Verkauf wurde nicht erfasst, da die Umsatzsteuerbehandlung des Geschäfts noch nicht ausgewählt wurde. Ein Inhaber oder Administrator muss sie in den Geschäftseinstellungen auswählen und die Richtlinie veröffentlichen, bevor du es erneut versuchst.",
     "payoutHistoryReview": "Ältere Auszahlungsbelege müssen abgestimmt werden. Senden Sie dieselbe Zahlung nicht erneut.",
-    "guaranteeAccountingPending": "Die Buchhaltung für Garantieartikel ist noch offen. Das Guthaben ist gespeichert, Buchungsbelege können jedoch noch nicht erstellt werden."
+    "guaranteeAccountingPending": "Die Buchhaltung für Garantieartikel ist noch offen. Das Guthaben ist gespeichert, Buchungsbelege können jedoch noch nicht erstellt werden.",
+    "received": "Abgabe erhalten",
+    "receiptMeaning": "Die Annahme bestätigt die Übergabe an den Laden. Jeder Artikel wird einzeln zum Verkauf freigegeben.",
+    "receiveNext": "Nächste Abgabe annehmen"
   },
   "brand": "Komisio",
   "tagline": "Mehr Raum für Dinge, die weiterleben.",
@@ -594,10 +600,10 @@
   "setupIntro": "Bauen Sie die Grundlage gemeinsam mit Ihrem Team auf.",
   "stepAccount": "Ihr Konto ist bereit",
   "stepTenant": "Ihr Store ist erstellt",
-  "stepPolicy": "Legen Sie die Store-Richtlinien mit Ihrem Steuerberater fest",
+  "stepPolicy": "Erste Umsatzsteuereinstellung in der Ladenrichtlinie wählen",
   "stepAgreement": "Veröffentlichen Sie die Einlieferervereinbarung",
   "stepSeller": "Registrieren Sie Ihren ersten Einlieferer",
-  "stepItem": "Nehmen Sie Ihren ersten Artikel an",
+  "stepItem": "Ersten Artikel erfassen",
   "stepSale": "Erfassen Sie Ihren ersten Verkauf",
   "stepDayClose": "Erstellen Sie Ihren ersten Tagesabschluss",
   "stepIntegrations": "Verbinden Sie PayPal POS oder Fortnox",
@@ -1424,7 +1430,7 @@
     "notificationsIntro": "Wenn eingeschaltet, senden ein angenommener Artikel, ein verkaufter Artikel, eine genehmigte oder bezahlte Auszahlung und eine ausgestellte Abrechnung dem Einlieferer jeweils die passende E-Mail über das Kommunikationsprotokoll, einmal pro Fakt. Einlieferer ohne E-Mail-Adresse werden übersprungen. Jede Nachricht bleibt auf der Einliefererseite sichtbar.",
     "automaticSellerNotifications": "Einlieferer-Benachrichtigungen automatisch senden",
     "vat": "MwSt.-Behandlung",
-    "vatIntro": "Welche MwSt.-Behandlung gilt, entscheidet der Store gemeinsam mit seinem Steuerberater. Komisio berechnet den gewählten Modus exakt pro Verkaufszeile und erfasst Modus, Basis und Betrag; es beurteilt nicht, ob die Wahl für Ihren Store richtig ist. Es kann kein Verkauf erfasst werden, bis beide Modi gewählt sind.",
+    "vatIntro": "Kläre die Einstellungen für deine Waren mit deiner Steuerberatung. Komisio prüft sie pro Artikel beim Erfassen des Verkaufs.",
     "vatModeConsignmentPrivate": "Kommissionsware von privaten Einlieferern",
     "vatModeStoreOwned": "Store-eigene Ware",
     "vatRatePercent": "MwSt.-Satz (%)",
@@ -1473,7 +1479,8 @@
     "communicationLanguageHint": "Wird für E-Mails an Verkäufer und als Vorgabe für Mitarbeitereinladungen verwendet, wenn im Ladenprofil keine Sprache festgelegt ist. Die Sprache des Verkäufers hat Vorrang, danach die Sprache des Ladenprofils. Ihre eigene Menüsprache beeinflusst die E-Mails nicht.",
     "vatModeConsignmentBusiness": "Umsatzsteuer für registrierte Unternehmen",
     "consignment_business": "MwSt. auf den gesamten Verkaufspreis",
-    "dayCollectionHelp": "Optional bei Zeiträumen in Tagen. Gilt für neue Kommissionsware, die an den Verkäufer zurückgegeben werden soll. Leer lassen, wenn keine feste Abholfrist gilt. Die Frist beginnt mit dem Ende des Verkaufszeitraums; das Eigentum wechselt nicht automatisch."
+    "dayCollectionHelp": "Optional bei Zeiträumen in Tagen. Gilt für neue Kommissionsware, die an den Verkäufer zurückgegeben werden soll. Leer lassen, wenn keine feste Abholfrist gilt. Die Frist beginnt mit dem Ende des Verkaufszeitraums; das Eigentum wechselt nicht automatisch.",
+    "baseTerms": "Standardbedingungen des Ladens"
   },
   "sellerTerms": {
     "title": "Einlieferer-Bedingungen",
@@ -1735,7 +1742,10 @@
     },
     "paymentHint": "Erfassen Sie, wie die Zahlung bereits eingegangen ist. Komisio zieht keine Zahlung ein.",
     "guaranteeAccountingPending": "Der Verkäuferbetrag steht fest. Buchhaltung und Umsatzsteuer warten auf Prüfung.",
-    "guaranteeCreditThisSale": "Bei diesem Verkauf gutgeschrieben"
+    "guaranteeCreditThisSale": "Bei diesem Verkauf gutgeschrieben",
+    "vatBeforeSale": "Umsatzsteuer vor dem Verkauf festlegen",
+    "reviewCart": "Öffnet in einem neuen Tab. Prüfe danach die Preise erneut.",
+    "askManager": "Bitte einen Inhaber oder Administrator, die Einstellungen zu prüfen."
   },
   "ledger": {
     "title": "Guthaben und Konto",
@@ -1838,7 +1848,8 @@
     "candidateLimit": "Höchstens 100 pro Durchgang.",
     "selectCandidates": "Erste 100 auswählen",
     "clearCandidates": "Auswahl aufheben",
-    "bankReviewHint": "Auszahlungen mit Bankdaten müssen vor der Zahlung unter Offen geprüft werden."
+    "bankReviewHint": "Auszahlungen mit Bankdaten müssen vor der Zahlung unter Offen geprüft werden.",
+    "balanceHint": "Ein Guthaben kann ohne offene Auszahlung bestehen. Mindestbetrag für Auszahlungen ist {threshold}. Verfügbare und reservierte Beträge stehen beim Verkäufer."
   },
   "returns": {
     "reason": "Rückgabegrund",
@@ -2930,7 +2941,31 @@
     },
     "subscriptionHint": "Der Geschäftsinhaber startet das Abonnement über Stripe in den Geschäftseinstellungen. Stripe aktualisiert den Status. Die manuelle Aktivierung ist eine administrative Ausnahme und startet kein Abonnement.",
     "activationUnconfirmed": "Die Antwort konnte nicht bestätigt werden. Die Änderung wurde möglicherweise übernommen. Laden Sie die Seite neu und prüfen Sie den Status, bevor Sie fortfahren.",
-    "reloadStatus": "Neu laden und Status prüfen"
+    "reloadStatus": "Neu laden und Status prüfen",
+    "hosted": {
+      "title": "Abonnement des Geschäfts",
+      "trial": "Die kostenlose Testphase endet am {date}. Sie zahlen nur, wenn Sie ein Abo abschließen.",
+      "offer": "{price} pro Monat und Geschäft zzgl. MwSt. Stripe zeigt Betrag und Zahlungsdatum vor der Bestätigung an.",
+      "country": "Wählen Sie im Geschäftsprofil das Land aus, um den Preis zu sehen und ein Abo abzuschließen.",
+      "free": "Im kostenlosen Tarif sind neue Annahmen und Artikel gesperrt. Sie können vorhandene Ware verkaufen, Retouren bearbeiten, Auszahlungen vornehmen und Daten exportieren.",
+      "booked": "Das Abo wurde abgeschlossen. Die erste Zahlung ist für den {date} geplant.",
+      "grace": "Aktualisieren Sie Ihre Zahlungsmethode bis zum {date}, um weiterhin Ware annehmen zu können.",
+      "paused": "Neue Annahmen und Artikel sind gesperrt.",
+      "subscribe": "Preis und Bedingungen bei Stripe prüfen",
+      "received": "Vielen Dank. Das Abo erscheint nach der Bestätigung durch Stripe.",
+      "subject": "Die Testphase für {store} endet am {date}",
+      "pending": "Ein Abo oder Zahlungsvorgang ist bereits vorhanden. Laden Sie die Seite neu und prüfen Sie den Status.",
+      "reminder": "Die erste Zahlung für {store} ist für den {date} geplant",
+      "rate": "{price} pro Monat und Geschäft zzgl. MwSt.",
+      "days": "Noch {days} Tage kostenlos testen",
+      "oneDay": "Noch 1 Tag kostenlos testen",
+      "today": "Die kostenlose Testphase endet heute",
+      "choose": "Abo wählen",
+      "terms": "Preis und Bedingungen ansehen",
+      "setCountry": "Land wählen und Preis anzeigen",
+      "ends": "Endet am {date}",
+      "optionalRate": "Sie können für {price} pro Monat zzgl. MwSt. weitermachen."
+    }
   },
   "reconciliation": {
     "heading": "Abstimmung",
@@ -4031,7 +4066,7 @@
   },
   "helpCenter": {
     "title": "Hilfe",
-    "intro": "Hilfe zu Warenannahme, Etiketten und Integrationen.",
+    "intro": "Starte deinen Laden, setze eine Annahme fort oder finde Hilfe zu Verkäufen und Auszahlungen.",
     "open": "Hilfe zu dieser Seite",
     "close": "Hilfe schließen",
     "fullArticle": "Vollständige Hilfeseite in neuem Tab öffnen",
@@ -4126,7 +4161,14 @@
     "daysPending": "{count} Tage in der Buchhaltung prüfen",
     "thisMonth": "Diesen Monat",
     "viewDays": "Tage anzeigen",
-    "introductionHelp": "Einführung und Hilfe"
+    "introductionHelp": "Einführung und Hilfe",
+    "begin": "Wie möchtest du die Waren annehmen?",
+    "who": "Wähle zuerst die Person, die die Waren bringt. In Komisio heißt sie Verkäufer. Du kannst im nächsten Schritt einen Verkäufer anlegen.",
+    "priceNow": "Sofort auszeichnen",
+    "sortLater": "Jetzt annehmen, später sortieren",
+    "sameSeller": "Wähle bei der Annahme einen registrierten Verkäufer. Lege die Preise sofort oder erst bei der Durchsicht fest.",
+    "continueIntake": "Annahme fortsetzen",
+    "beforeSale": "Prüfe die Umsatzsteuer für deine Artikel vor dem ersten Verkauf."
   },
   "auditHint": "Die 12 zuletzt erfassten Ereignisse im Geschäft.",
   "otherActivity": "Anderes Ereignis im Geschäft",
@@ -5712,5 +5754,17 @@
       "pending": "Die Buchung muss bestätigt werden. Erstelle keine weitere Buchung für diese Artikel.",
       "sellerAmount": "Verkäuferbetrag"
     }
+  },
+  "vat": {
+    "prompt": "Hat Ihr Unternehmen eine EU-USt-IdNr.? Wählen Sie in Stripe den Kauf als Unternehmen und geben Sie die Nummer mit Länderkennzeichen vor der Zahlung ein. Fehlt das Feld, ist möglicherweise bereits eine Nummer gespeichert. Prüfen Sie die Angaben, bevor Sie fortfahren.",
+    "title": "Prüfung der EU-USt-IdNr.",
+    "alert": "Stripe hat USt-IdNr. abgelehnt",
+    "action": "Prüfen Sie Nummer, Firmenname und Adresse in Stripe gemeinsam mit dem Ladeninhaber. Bitten Sie bei Bedarf um Korrektur und prüfen Sie betroffene Rechnungen separat.",
+    "retry": "Stripe konnte die Prüfung nicht abschließen. Prüfen Sie den Vorgang in Stripe.",
+    "pending": "Warten auf Stripe",
+    "unverified": "Abgelehnt",
+    "unavailable": "Prüfung nicht verfügbar",
+    "open": "In Stripe öffnen",
+    "loadError": "USt-Prüfungen konnten nicht geladen werden. Prüfen Sie den Status in Stripe."
   }
 }

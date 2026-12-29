@@ -173,8 +173,51 @@ describe('browser-only help search', () => {
   )
   it('uses only supplied locale articles and handles empty queries and no matches', () => {
     const d = helpCatalog('en')
-    expect(searchHelp(d, '   ')).toHaveLength(14)
+    expect(searchHelp(d, '   ')).toHaveLength(16)
     expect(searchHelp(d, 'nonexistent-article-phrase')).toEqual([])
     expect(searchHelp(d, d.labels.title)).toContain('labels')
   })
+})
+
+it('puts new store tasks before setup integrations and ranks everyday terms first', () => {
+  const sv = helpCatalog('sv')
+  expect(searchHelp(sv, '').slice(0, 3)).toEqual([
+    'getting-started',
+    'receiving',
+    'sellers-agreements',
+  ])
+  for (const [query, slug] of Object.entries({
+    'kom igång': 'getting-started',
+    'komma igång': 'getting-started',
+    'första varan': 'receiving',
+    'registrera vara': 'receiving',
+    'REGISTRERA   VAROR': 'receiving',
+    inlämnare: 'sellers-agreements',
+    'lägga till säljare': 'sellers-agreements',
+    moms: 'store-policy',
+    provision: 'store-policy',
+    butikspolicy: 'store-policy',
+    'första försäljningen': 'sales-day-close',
+    'sälja en vara': 'sales-day-close',
+    dagsavslut: 'sales-day-close',
+    utbetalning: 'payouts-settlements',
+  }))
+    expect(searchHelp(sv, query)[0], query).toBe(slug)
+  expect(searchHelp(helpCatalog('en'), 'first sale')[0]).toBe('sales-day-close')
+  expect(searchHelp(helpCatalog('en'), 'första varan')).toEqual([])
+})
+
+it('offers only accessible setup actions for the current member', () => {
+  for (const role of ['readonly', 'staff', 'owner', 'admin']) {
+    const articles = helpCatalog('sv', role)
+    const paths = articles['getting-started'].taskLinks.map((link) => link.href)
+    const manage = ['owner', 'admin'].includes(role)
+    expect(paths.includes('/intake/import')).toBe(manage)
+    expect(paths.includes('/intake/quick')).toBe(role !== 'readonly')
+    expect(
+      articles['store-policy'].taskLinks.some((l) =>
+        l.href.startsWith('/settings#'),
+      ),
+    ).toBe(manage)
+  }
 })

@@ -1,3 +1,4 @@
+import { readStorePolicy } from '@/lib/engine/store-policy'
 import { BackLink } from '@/components/platform/back-link'
 import { statementTitle } from '@/lib/engine/self-billing'
 import { SellerBusinessSummary } from '@/components/intake/seller-business-summary'
@@ -325,6 +326,10 @@ export default async function Seller({
   if (profileHistory.error)
     throw new Error('Unable to read seller profile history')
   const write = tenant.role !== 'readonly'
+  const quick =
+    write &&
+    (await readStorePolicy(ctx.client, tenant.id)).policy.intakeProfile !==
+      'full'
   const money = (ore: number) => economyFormat(ctx.locale).money(ore, currency)
   const when = (iso: string) =>
     new Date(iso).toLocaleDateString(intlLocale(ctx.locale), {
@@ -349,8 +354,16 @@ export default async function Seller({
       </div>
       {write && (
         <div className="seller-workspace-actions">
+          {quick && (
+            <Link
+              className="btn btn-primary"
+              href={'/intake/quick?seller=' + id.data}
+            >
+              {all.dashboard.priceNow}
+            </Link>
+          )}
           <Link
-            className="btn btn-primary"
+            className={quick ? 'btn btn-secondary' : 'btn btn-primary'}
             href={'/intake?seller=' + id.data + '#new-seller'}
           >
             {all.intake.receive}

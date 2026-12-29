@@ -42,6 +42,7 @@ for (const mode of ['quick', 'bag'] as const) {
       )
       if (mode === 'quick')
         await page.getByRole('button', { name: /Synthetic P2 seller/ }).click()
+      await page.locator('.quick-more').click()
       const type = page.getByRole('combobox', {
         name: d.quickIntake.itemType,
         exact: true,

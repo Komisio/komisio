@@ -108,6 +108,7 @@ test('a new store starts with translated clothing types and five base attributes
     )
     await page.goto('/intake/quick')
     await page.getByRole('button', { name: /Synthetic P2 seller/ }).click()
+    await page.locator('.quick-more').click()
     await page.locator('#quick-item-type').selectOption({ label: 'Jacket' })
     for (const field of ['Size', 'Colour', 'Brand', 'Material', 'Condition'])
       await expect(page.getByLabel(field, { exact: true })).toBeVisible()
@@ -235,6 +236,7 @@ test('settings creates an attribute safely and reception renders only the select
       .click()
     await expect(editor).toHaveCount(0)
     await page.goto(`/intake/bags/${bag}/inspect`)
+    await page.locator('.quick-more').click()
     await expect(
       page.getByRole('button', { name: d.quickIntake.createType, exact: true }),
     ).toHaveCount(0)

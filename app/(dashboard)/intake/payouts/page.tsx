@@ -267,6 +267,17 @@ export default async function Payouts({
                     ))}
                   </section>
                 )}
+                {open.count === 0 && (
+                  <p className="intake-notice">
+                    {d.balanceHint.replace(
+                      '{threshold}',
+                      formatSignedOre(settlement.thresholdOre) + ' ' + currency,
+                    )}{' '}
+                    <Link href="/intake/sellers" className="text-link">
+                      {all.nav.sellers}
+                    </Link>
+                  </p>
+                )}
                 {list('open', open.rows, open.count, openPage, openPages)}
               </>
             ),
@@ -323,7 +334,9 @@ export default async function Payouts({
                       <p>
                         {d.settleHint.replace(
                           '{threshold}',
-                          `${(settlement.thresholdOre / 100).toFixed(2)} ${currency}`,
+                          formatSignedOre(settlement.thresholdOre) +
+                            ' ' +
+                            currency,
                         )}
                       </p>
                       <SettlementForm

@@ -1,3 +1,4 @@
+import { portalFixture } from '../helpers/stripe-portal'
 import { createHmac } from 'node:crypto'
 import { describe, expect, it, vi } from 'vitest'
 import type { SupabaseClient } from '@supabase/supabase-js'
@@ -6,6 +7,8 @@ import {
   formEncode,
   mapStripeEvent,
   stripeConfigured,
+  stripeMode,
+  hostedCheckoutConfigured,
   stripeEvent,
   verifyStripeSignature,
   stripeAutomaticTax,
@@ -19,6 +22,7 @@ import {
 } from '../../lib/engine/billing'
 
 const env = {
+  STRIPE_PORTAL_CONFIGURATION_ID: portalFixture.id,
   STRIPE_SECRET_KEY: 'sk_test_synthetic00000000',
   STRIPE_PRICE_ID: 'price_synthetic0000',
   STRIPE_WEBHOOK_SECRET: 'whsec_synthetic0000',
@@ -26,6 +30,47 @@ const env = {
 const tenant = '10000000-0000-4000-8000-000000000001'
 
 describe('stripe adapter', () => {
+  it.each(['sk', 'rk'])(
+    'enforces the same Stripe mode for %s keys',
+    (prefix) => {
+      const test = {
+        ...env,
+        STRIPE_SECRET_KEY: prefix + '_test_synthetic00000000',
+        KOMISIO_STRIPE_AUTOMATIC_TAX: 'true',
+      }
+      const live = {
+        ...test,
+        STRIPE_SECRET_KEY: prefix + '_live_synthetic00000000',
+      }
+      expect(stripeMode(test)).toBe('test')
+      expect(hostedCheckoutConfigured(test, 'SE')).toBe(true)
+      expect(stripeMode(live)).toBeNull()
+      expect(
+        stripeConfigured({ ...live, KOMISIO_ENVIRONMENT: 'staging' }),
+      ).toBe(false)
+      const production = { ...live, KOMISIO_ENVIRONMENT: 'production' }
+      expect(stripeMode(production)).toBe('live')
+      expect(hostedCheckoutConfigured(production, 'SE')).toBe(true)
+      expect(
+        hostedCheckoutConfigured(
+          { ...test, KOMISIO_ENVIRONMENT: 'production' },
+          'SE',
+        ),
+      ).toBe(false)
+    },
+  )
+  it.each(['pk_live_synthetic00000000', 'rk_test_x', 'rk_live_', 'invalid'])(
+    'rejects invalid server credential %s',
+    (key) => {
+      const bad = {
+        ...env,
+        STRIPE_SECRET_KEY: key,
+        KOMISIO_ENVIRONMENT: 'production',
+      }
+      expect(stripeMode(bad)).toBeNull()
+      expect(stripeConfigured(bad)).toBe(false)
+    },
+  )
   it('recognises configuration and encodes nested forms', () => {
     expect(stripeConfigured(env)).toBe(true)
     expect(stripeConfigured({ STRIPE_SECRET_KEY: 'sk_test_x' })).toBe(false)
@@ -159,7 +204,13 @@ describe('stripe adapter', () => {
         { status: 200 },
       ),
     )
-    const rpc = vi.fn(async () => ({ data: 'owner', error: null }))
+    const rpc = vi.fn(async (fn: string) => ({
+      data:
+        fn === 'tenant_role'
+          ? 'owner'
+          : { billing: true, state: 'trial', writable: true },
+      error: null,
+    }))
     const client = { rpc } as unknown as SupabaseClient
     const result = await startCheckout(
       client,
@@ -249,7 +300,13 @@ describe('Stripe Tax subscription boundary', () => {
       const http = vi
         .fn<typeof fetch>()
         .mockResolvedValue(Response.json(checkoutResult))
-      const rpc = vi.fn(async () => ({ data: 'owner', error: null }))
+      const rpc = vi.fn(async (fn: string) => ({
+        data:
+          fn === 'tenant_role'
+            ? 'owner'
+            : { billing: true, state: 'trial', writable: true },
+        error: null,
+      }))
       await startCheckout(
         { rpc } as unknown as SupabaseClient,
         tenant,
@@ -262,7 +319,10 @@ describe('Stripe Tax subscription boundary', () => {
       expect(stripeAutomaticTax({ KOMISIO_STRIPE_AUTOMATIC_TAX: flag })).toBe(
         false,
       )
-      expect(rpc.mock.calls).toHaveLength(1)
+      expect(rpc.mock.calls.map((c) => c[0])).toEqual([
+        'tenant_role',
+        'plan_status',
+      ])
       expect(http).toHaveBeenCalledTimes(1)
       expect(http.mock.calls[0][1]?.body).toBe(
         formEncode({
@@ -314,7 +374,12 @@ describe('Stripe Tax subscription boundary', () => {
     'uses the owner-scoped stored customer %s only when tax is enabled',
     async (customerId) => {
       const rpc = vi.fn(async (fn: string) => ({
-        data: fn === 'tenant_role' ? 'owner' : { customerId },
+        data:
+          fn === 'tenant_role'
+            ? 'owner'
+            : fn === 'plan_status'
+              ? { billing: true, state: 'trial', writable: true }
+              : { customerId },
         error: null,
       }))
       const http = vi
@@ -353,6 +418,7 @@ describe('Stripe Tax subscription boundary', () => {
       )
       expect(rpc.mock.calls.map((c) => c[0])).toEqual([
         'tenant_role',
+        'plan_status',
         'billing_customer',
       ])
       expect(http).toHaveBeenCalledTimes(customerId ? 3 : 2)
@@ -559,5 +625,175 @@ describe('provider-only tax summary', () => {
       ),
     ).toMatchObject({ reverseCharge: true })
     expect(taxSummary(event({}, 'customer.subscription.updated'))).toEqual({})
+  })
+})
+
+describe('hosted subscriptions', () => {
+  const hosted = {
+    country: 'DK',
+    nonce: tenant,
+    expires: 1800000000,
+    trialEnd: 1810000000,
+    customerId: null,
+  }
+  const price = {
+    ...exclusivePlan,
+    id: 'price_danish00000',
+    unit_amount: 19800,
+    currency: 'dkk',
+    billing_scheme: 'per_unit',
+    recurring: { interval: 'month', interval_count: 1, usage_type: 'licensed' },
+  }
+  const config = { ...taxEnv, STRIPE_PRICE_ID_DKK: price.id }
+  const owner = (country: string | null, enabled = true) =>
+    ({
+      rpc: vi.fn(async (fn: string) => ({
+        data:
+          fn === 'tenant_role'
+            ? 'owner'
+            : fn === 'plan_status'
+              ? {
+                  billing: enabled,
+                  state: 'trial',
+                  writable: true,
+                  hosted: true,
+                  country,
+                }
+              : hosted,
+        error: null,
+      })),
+    }) as unknown as SupabaseClient
+  it('uses the owner reservation and published market, irrespective of UI language', async () => {
+    const http = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json(price))
+      .mockResolvedValueOnce(Response.json(portalFixture))
+      .mockResolvedValueOnce(Response.json(checkoutResult))
+    await startCheckout(
+      owner('DK'),
+      tenant,
+      checkoutInput.email,
+      'https://app.test',
+      config,
+      http,
+      'sv',
+    )
+    expect(http.mock.calls[0][0]).toBe(
+      'https://api.stripe.com/v1/prices/' + price.id,
+    )
+    expect(http.mock.calls[1][0]).toBe(
+      'https://api.stripe.com/v1/billing_portal/configurations/' +
+        portalFixture.id,
+    )
+    const init = http.mock.calls[2][1]!
+    const body = new URLSearchParams(String(init.body))
+    expect(body.get('currency')).toBe('dkk')
+    expect(body.get('line_items[0][price]')).toBe(price.id)
+    expect(body.get('subscription_data[trial_end]')).toBe(
+      String(hosted.trialEnd),
+    )
+    expect(body.get('subscription_data[metadata][checkout_nonce]')).toBe(
+      hosted.nonce,
+    )
+    expect(body.get('expires_at')).toBe(String(hosted.expires))
+    expect(body.get('payment_method_collection')).toBe('always')
+    expect(body.get('automatic_tax[enabled]')).toBe('true')
+    expect(new Headers(init.headers).get('idempotency-key')).toBe(
+      'checkout:' + tenant + ':' + hosted.nonce,
+    )
+  })
+  it('blocks new hosted subscriptions if the selected portal was changed to the default', async () => {
+    const http = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json(price))
+      .mockResolvedValueOnce(
+        Response.json({ ...portalFixture, is_default: true }),
+      )
+    await expect(
+      createCheckoutSession(config, { ...checkoutInput, hosted }, http),
+    ).rejects.toThrow('STRIPE_NOT_CONFIGURED')
+    expect(http).toHaveBeenCalledTimes(2)
+  })
+  it.each([
+    { currency: 'sek' },
+    { unit_amount: 19900 },
+    { active: false },
+    { recurring: { ...price.recurring, interval: 'year' } },
+    { recurring: { ...price.recurring, interval_count: 2 } },
+    { tax_behavior: 'inclusive' },
+    { billing_scheme: 'tiered' },
+  ])('never creates Checkout with an incorrect price %j', async (change) => {
+    const http = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json({ ...price, ...change }))
+    await expect(
+      createCheckoutSession(config, { ...checkoutInput, hosted }, http),
+    ).rejects.toThrow()
+    expect(http).toHaveBeenCalledTimes(1)
+  })
+  it('blocks absent country, disabled billing, missing market prices and disabled tax before transport', async () => {
+    const http = vi.fn<typeof fetch>()
+    for (const [client, settings] of [
+      [owner(null), config],
+      [owner('DK', false), config],
+      [owner('DK'), taxEnv],
+      [owner('DK'), { ...config, KOMISIO_STRIPE_AUTOMATIC_TAX: '' }],
+    ] as const) {
+      await expect(
+        startCheckout(
+          client,
+          tenant,
+          checkoutInput.email,
+          'https://app.test',
+          settings,
+          http,
+        ),
+      ).rejects.toThrow()
+    }
+    expect(http).not.toHaveBeenCalled()
+  })
+  it('does not open a second subscription after grace expires while Stripe still has one', async () => {
+    const http = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json(price))
+      .mockResolvedValueOnce(Response.json({ id: 'cus_known', shipping: null }))
+      .mockResolvedValueOnce(Response.json({ data: [{ status: 'past_due' }] }))
+    await expect(
+      createCheckoutSession(
+        config,
+        { ...checkoutInput, hosted, customerId: 'cus_known' },
+        http,
+      ),
+    ).rejects.toThrow('SUBSCRIPTION_EXISTS')
+    expect(http.mock.calls.every(([, init]) => init?.method !== 'POST')).toBe(
+      true,
+    )
+  })
+  it('never sends production owners through a test checkout', async () => {
+    const http = vi.fn<typeof fetch>()
+    await expect(
+      createCheckoutSession(
+        { ...config, KOMISIO_ENVIRONMENT: 'production' },
+        { ...checkoutInput, hosted },
+        http,
+      ),
+    ).rejects.toThrow('STRIPE_NOT_CONFIGURED')
+    expect(http).not.toHaveBeenCalled()
+  })
+  it('reads the new invoice parent and period-end shape', () => {
+    const event = (type: string, object: unknown) =>
+      mapStripeEvent(
+        stripeEvent.parse({ id: 'evt_test', type, data: { object } }),
+      )
+    expect(
+      event('invoice.paid', {
+        parent: { subscription_details: { subscription: 'sub_1' } },
+      }).subscriptionId,
+    ).toBe('sub_1')
+    expect(
+      event('customer.subscription.updated', {
+        items: { data: [{ current_period_end: 1800000000 }] },
+      }).periodEnd,
+    ).toBe(new Date(1800000000000).toISOString())
   })
 })

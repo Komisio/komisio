@@ -68,10 +68,18 @@ test('receipt labels expose printing and frozen agreement status in every langua
             index === 0 ? 'svg.lucide-check' : 'svg.lucide-triangle-alert',
           ),
         ).toHaveAttribute('aria-hidden', 'true')
-        await expect(tab).toHaveCSS(
-          'background-color',
-          index === 0 ? 'rgb(234, 241, 231)' : 'rgb(255, 240, 237)',
-        )
+        // Self-hosted and branded stores can customise status colours.
+        const token = index === 0 ? '--mint' : '--status-danger-background'
+        const expected = await page.evaluate((name) => {
+          const swatch = document.createElement('span')
+          swatch.style.backgroundColor = 'var(' + name + ')'
+          document.body.appendChild(swatch)
+          const color = getComputedStyle(swatch).backgroundColor
+          swatch.remove()
+          return color
+        }, token)
+        expect(expected).not.toBe('rgba(0, 0, 0, 0)')
+        await expect(tab).toHaveCSS('background-color', expected)
         for (const text of [
           d.intake.label,
           d.intake.labelPreview,

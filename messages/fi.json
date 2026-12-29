@@ -2941,7 +2941,31 @@
     },
     "subscriptionHint": "Myymälän omistaja aloittaa tilauksen Stripen kautta myymälän asetuksissa. Stripe päivittää tilan. Manuaalinen aktivointi on hallinnollinen poikkeus eikä aloita tilausta.",
     "activationUnconfirmed": "Vastausta ei voitu vahvistaa. Muutos on voinut toteutua. Lataa sivu uudelleen ja tarkista tila ennen muita toimia.",
-    "reloadStatus": "Lataa uudelleen ja tarkista tila"
+    "reloadStatus": "Lataa uudelleen ja tarkista tila",
+    "hosted": {
+      "title": "Myymälän tilaus",
+      "trial": "Maksuton jakso päättyy {date}. Maksat vain, jos teet tilauksen.",
+      "offer": "{price} kuukaudessa myymälää kohti ilman arvonlisäveroa. Stripe näyttää summan ja maksupäivän ennen vahvistusta.",
+      "country": "Valitse maa myymälän profiilissa nähdäksesi hinnan ja tehdäksesi tilauksen.",
+      "free": "Maksuttomalla tasolla ei voi kirjata uusia luovutuksia tai tuotteita. Voit myydä nykyistä varastoa, käsitellä palautuksia, maksaa myyjille ja viedä tietoja.",
+      "booked": "Tilaus on tehty. Ensimmäinen maksu on suunniteltu päivälle {date}.",
+      "grace": "Päivitä maksutapa viimeistään {date}, jotta voit jatkaa tuotteiden vastaanottoa.",
+      "paused": "Uusien luovutusten ja tuotteiden kirjaus on keskeytetty.",
+      "subscribe": "Katso hinta ja ehdot Stripessä",
+      "received": "Kiitos. Tilaus näkyy, kun Stripe on vahvistanut sen.",
+      "subject": "Myymälän {store} maksuton jakso päättyy {date}",
+      "pending": "Tilaus tai maksuyritys on jo olemassa. Päivitä sivu ja tarkista tila.",
+      "reminder": "Myymälän {store} ensimmäinen maksu on suunniteltu päivälle {date}",
+      "rate": "{price} kuukaudessa myymälää kohti ilman arvonlisäveroa.",
+      "days": "Maksutonta jaksoa jäljellä {days} päivää",
+      "oneDay": "Maksutonta jaksoa jäljellä 1 päivä",
+      "today": "Maksuton jakso päättyy tänään",
+      "choose": "Valitse tilaus",
+      "terms": "Katso hinta ja ehdot",
+      "setCountry": "Näytä hinta valitsemalla maa",
+      "ends": "Päättyy {date}",
+      "optionalRate": "Voit jatkaa hintaan {price}/kk ilman arvonlisäveroa."
+    }
   },
   "reconciliation": {
     "heading": "Täsmäytys",
@@ -5730,5 +5754,17 @@
       "pending": "Varaus pitää vahvistaa. Älä tee näille tuotteille uutta varausta.",
       "sellerAmount": "Myyjän summa"
     }
+  },
+  "vat": {
+    "prompt": "Onko yritykselläsi EU-alv-tunniste? Valitse Stripessä yritysosto ja anna tunniste maatunnuksineen ennen maksua. Jos kenttää ei näy, tunniste voi olla jo tallennettu. Tarkista tiedot ennen kuin jatkat.",
+    "title": "EU-alv-tunnisteiden tarkistus",
+    "alert": "Stripe hylkäsi alv-tunnisteita",
+    "action": "Tarkista tunniste, yrityksen nimi ja osoite Stripessä kauppiaan kanssa. Pyydä tarvittaessa korjaus ja tarkista asiaan liittyvät laskut erikseen.",
+    "retry": "Stripe ei voinut suorittaa tarkistusta. Tarkista tilanne Stripessä.",
+    "pending": "Odotetaan Stripeä",
+    "unverified": "Hylätty",
+    "unavailable": "Tarkistus ei ole käytettävissä",
+    "open": "Avaa Stripessä",
+    "loadError": "Alv-tarkistuksia ei voitu ladata. Tarkista tila Stripessä."
   }
 }

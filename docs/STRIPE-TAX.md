@@ -9,8 +9,8 @@ commission, margin VAT or POS tax mapping.
 
 Stripe determines amounts from customer billing information, product tax codes
 and configured registrations. Komisio never selects a tax rate. Store country
-still selects credit-pack currency only; the app language selects Checkout
-language only. An optional VAT ID does not itself prove reverse charge.
+selects prices and controls the VAT prompt. App language selects Checkout
+language. An optional VAT ID does not itself prove reverse charge.
 
 ## Operator checklist
 
@@ -92,12 +92,56 @@ retains `status` and these allowlisted fields:
 
 Missing or invalid optional facts are null; zero remains zero. Unknown reverse
 charge is null, not an inference from country, ID presence or amount.
-Other event types keep their existing status-only details. No address or VAT ID
-value is stored. Stripe remains the invoice and tax-record source.
-The signed webhook, billing actor, existing event IDs and database replay
-handling remain unchanged. No new table or retention rule is introduced.
-Requests pin Stripe API `2024-06-20`; configure the webhook endpoint for the
-same version and review payload contracts before upgrading it.
+Komisio stores no address or VAT ID value in these events. Stripe remains
+the invoice and tax-record source.
+The signed webhook retains the billing actor and event IDs. Credit purchases
+also store a fingerprint of the paid Checkout session for replay protection.
+Delayed successes retain the same bounded tax facts as immediate purchases.
+See the [activation order](ONBOARDING-AND-PLANS.md#dedicated-portal-and-activation-order)
+before enabling purchases.
+Requests pin Stripe API `2024-06-20`. Verify webhook payloads for the endpoint's
+configured version independently. EU VAT snapshot events have also been
+tested with `2026-01-28.clover` in a sandbox.
+
+## EU VAT verification
+
+Owners starting a subscription and buyers of credit packs see a reminder if
+the published store country is in the EU outside Sweden. Stripe collects the
+optional number. Checkout can hide the field if the customer already has a
+saved ID. Review existing details in Stripe before continuing.
+
+After migrating the database and deploying the handler, add the following
+snapshot events to the existing signed billing endpoint in each environment.
+Keep all existing event selections and the signing secret. An older handler
+can acknowledge these events without recording the verification result.
+
+- `customer.tax_id.created`
+- `customer.tax_id.updated`
+- `customer.tax_id.deleted`
+
+The billing actor records EU VAT checks in the immutable billing event log.
+Each receipt contains an event ID, event type, creation time, mode, verification
+status and fingerprints of two opaque Stripe object IDs. The fingerprints
+never use the VAT number. Paid credit purchases retain the customer fingerprint
+because Stripe can create a separate customer for each pack. A receipt can
+precede Checkout. The host review matches it to a subscription customer or
+paid pack on read. Unlinked or ambiguous customers stay out of the list.
+A tax event cannot select a store through metadata or change a plan or balance.
+
+In **Host** (`/host`), outside support mode, check the review list before
+reconciling invoices. Rejected numbers appear first. Open the Stripe event,
+compare the details with the owner and request corrections as needed.
+Review invoices separately. Unavailable checks need follow-up in Stripe.
+Pending checks appear separately. Verified or deleted IDs leave the list on
+the next page load. Removing a number does not resolve any invoice issue.
+There is no automatic invoice adjustment, account restriction or email.
+The list covers events received since activation. Review earlier customers
+and any delivery gap directly in Stripe.
+
+For a sandbox check, use [Stripe's test tax IDs](https://docs.stripe.com/billing/customer/tax-ids#validation)
+on synthetic customers for successful, unsuccessful and pending verification.
+Check signature rejection, replay, delivery before Checkout and deletion.
+Verify that ordinary members and hosts in a support visit cannot see the list.
 
 ## Rollout and recovery
 

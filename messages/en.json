@@ -2941,7 +2941,31 @@
     },
     "subscriptionHint": "The store owner starts the subscription through Stripe in store settings. Stripe updates the status. Manual activation is an administrative exception and does not start a subscription.",
     "activationUnconfirmed": "The response could not be confirmed. The change may have been applied. Reload and check the status before taking further action.",
-    "reloadStatus": "Reload and check status"
+    "reloadStatus": "Reload and check status",
+    "hosted": {
+      "title": "Store subscription",
+      "trial": "Your free trial ends on {date}. You only pay if you subscribe.",
+      "offer": "{price} per month per store, excluding VAT. Stripe shows the amount and payment date before you confirm.",
+      "country": "Set the country in your store profile to see the price and subscribe.",
+      "free": "On the free plan, new drop-offs and items are paused. You can sell existing stock, handle returns, pay sellers and export data.",
+      "booked": "You have subscribed. Your first payment is scheduled for {date}.",
+      "grace": "Update your payment method by {date} to keep taking in items.",
+      "paused": "New drop-offs and items are paused.",
+      "subscribe": "Review price and terms in Stripe",
+      "received": "Thank you. Your subscription will appear once Stripe confirms it.",
+      "subject": "Free trial for {store} ends on {date}",
+      "pending": "A subscription or checkout already exists. Refresh and check its status.",
+      "reminder": "First payment for {store} is scheduled for {date}",
+      "rate": "{price} per store per month, excluding VAT.",
+      "days": "{days} days left in your free trial",
+      "oneDay": "1 day left in your free trial",
+      "today": "Your free trial ends today",
+      "choose": "Choose a subscription",
+      "terms": "View pricing and terms",
+      "setCountry": "Set country to see the price",
+      "ends": "Ends {date}",
+      "optionalRate": "You can continue for {price}/month excluding VAT."
+    }
   },
   "reconciliation": {
     "heading": "Reconciliation",
@@ -5724,5 +5748,17 @@
       "pending": "The booking needs confirmation. Do not create another booking for these items.",
       "sellerAmount": "Seller amount"
     }
+  },
+  "vat": {
+    "prompt": "Does your business have an EU VAT number? Select business purchase in Stripe and enter the number with its country prefix before paying. If the field is hidden, a number may already be saved. Check your details before continuing.",
+    "title": "EU VAT checks",
+    "alert": "Stripe rejected VAT numbers",
+    "action": "Check the number, company name and address in Stripe with the store owner. Request corrections as needed and review affected invoices separately.",
+    "retry": "Stripe could not complete these checks. Follow up in Stripe.",
+    "pending": "Awaiting Stripe",
+    "unverified": "Rejected",
+    "unavailable": "Check unavailable",
+    "open": "Open in Stripe",
+    "loadError": "VAT checks could not be loaded. Check the status in Stripe."
   }
 }

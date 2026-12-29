@@ -57,8 +57,13 @@ import { can } from '@/lib/platform/permissions'
 import { TenantForm } from '@/components/platform/tenant-form'
 import { PlanPanel } from '@/components/platform/plan-panel'
 import { readPlanStatus } from '@/lib/engine/plans'
+import { promptForEuVat } from '@/lib/platform/hosted-prices'
 import { BillingActions } from '@/components/platform/billing-actions'
-import { stripeConfigured } from '@/extensions/stripe/api'
+import {
+  stripeConfigured,
+  hostedCheckoutConfigured,
+  stripePortalConfigured,
+} from '@/extensions/stripe/api'
 import { readChainOverview } from '@/lib/engine/chains'
 import { ChainPanel } from '@/components/platform/chain-panel'
 import { NavigationLink as Link } from '@/components/platform/navigation-warning'
@@ -148,8 +153,17 @@ export default async function Settings({
     intake && tab === 'policy'
       ? await readStorePolicy(ctx.client, active.id)
       : null
+  const plan =
+    tab === 'store' || tab === 'connectors'
+      ? await readPlanStatus(ctx.client, active.id)
+      : null
   const profile =
-    (intake && tab === 'profile') || tab === 'credits'
+    (intake && tab === 'profile') ||
+    tab === 'credits' ||
+    (tab === 'store' &&
+      plan?.billing &&
+      !plan.hosted &&
+      active.role === 'owner')
       ? await readStoreProfile(ctx.client, active.id)
       : null
   const appVisibility =
@@ -190,14 +204,15 @@ export default async function Settings({
       : null
   const previewDpi = (printers.find((p) => p.active)?.dpi ?? 203) as
     203 | 300 | 600
-  const plan =
-    tab === 'store' || tab === 'connectors'
-      ? await readPlanStatus(ctx.client, active.id)
-      : null
   const connectors =
     tab === 'connectors' ? await readConnectors(ctx.client, active.id) : null
   const aiCredits =
     tab === 'credits' ? await readAiCredits(ctx.client, active.id) : null
+  const vatHint = promptForEuVat(
+    plan?.country ?? profile?.profile?.address.country,
+  )
+    ? d.vat.prompt
+    : undefined
   const creditPrice = creditPriceForCountry(profile?.profile?.address.country)
   const chain =
     tab === 'store' ? await readChainOverview(ctx.client, active.id) : null
@@ -320,6 +335,7 @@ export default async function Settings({
             aiCredits.packOre === creditPackOre &&
             stripeCreditsConfigured(process.env, creditPrice.currency)
           }
+          vatHint={vatHint}
           price={creditPrice}
           locale={ctx.locale}
           d={d.credits}
@@ -660,7 +676,13 @@ export default async function Settings({
                 <BillingActions
                   tenantId={active.id}
                   status={plan}
-                  configured={stripeConfigured(process.env)}
+                  vatHint={vatHint}
+                  configured={
+                    plan.hosted && ['trial', 'free'].includes(plan.state)
+                      ? hostedCheckoutConfigured(process.env, plan.country)
+                      : stripeConfigured(process.env) &&
+                        (!plan.hosted || stripePortalConfigured(process.env))
+                  }
                   outcome={
                     query.billing === 'success' || query.billing === 'cancelled'
                       ? query.billing

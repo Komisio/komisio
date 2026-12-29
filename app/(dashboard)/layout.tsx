@@ -118,6 +118,7 @@ export default async function DashboardLayout({
                 />
               )}
               <PlanBanner
+                locale={ctx.locale}
                 status={plan}
                 isOwner={ctx.active.role === 'owner'}
                 d={d.plans}

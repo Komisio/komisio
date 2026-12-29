@@ -2941,7 +2941,31 @@
     },
     "subscriptionHint": "Butikkeieren starter abonnementet via Stripe i butikkinnstillingene. Stripe oppdaterer statusen. Manuell aktivering er et administrativt unntak og starter ikke et abonnement.",
     "activationUnconfirmed": "Svaret kunne ikke bekreftes. Endringen kan ha blitt gjennomført. Last inn på nytt og kontroller status før du gjør noe mer.",
-    "reloadStatus": "Last inn på nytt og kontroller status"
+    "reloadStatus": "Last inn på nytt og kontroller status",
+    "hosted": {
+      "title": "Butikkens abonnement",
+      "trial": "Gratisperioden slutter {date}. Du betaler bare hvis du tegner abonnement.",
+      "offer": "{price} per måned per butikk ekskl. mva. Stripe viser beløp og betalingsdato før du godkjenner.",
+      "country": "Velg land i butikkprofilen for å se prisen og tegne abonnement.",
+      "free": "På gratisnivået settes nye innleveringer og varer på pause. Du kan selge eksisterende varer, håndtere returer, betale ut og eksportere data.",
+      "booked": "Abonnementet er opprettet. Første betaling er planlagt til {date}.",
+      "grace": "Oppdater betalingsmåten innen {date} for å fortsette å ta imot varer.",
+      "paused": "Nye innleveringer og varer er satt på pause.",
+      "subscribe": "Se pris og vilkår hos Stripe",
+      "received": "Takk. Abonnementet vises når Stripe har bekreftet det.",
+      "subject": "Gratisperioden for {store} slutter {date}",
+      "pending": "Et abonnement eller betalingsforsøk finnes allerede. Oppdater og sjekk status.",
+      "reminder": "Første betaling for {store} er planlagt til {date}",
+      "rate": "{price} per måned per butikk ekskl. mva.",
+      "days": "{days} dager igjen av gratisperioden",
+      "oneDay": "1 dag igjen av gratisperioden",
+      "today": "Gratisperioden slutter i dag",
+      "choose": "Velg abonnement",
+      "terms": "Se pris og vilkår",
+      "setCountry": "Velg land for å se prisen",
+      "ends": "Slutter {date}",
+      "optionalRate": "Du kan fortsette for {price}/måned ekskl. mva."
+    }
   },
   "reconciliation": {
     "heading": "Avstemming",
@@ -5724,5 +5748,17 @@
       "pending": "Bestillingen må bekreftes. Ikke opprett en ny bestilling for disse varene.",
       "sellerAmount": "Selgerens beløp"
     }
+  },
+  "vat": {
+    "prompt": "Har bedriften et EU-mva-nummer? Velg bedriftskjøp i Stripe og oppgi nummeret med landskode før betaling. Hvis feltet mangler, kan et nummer allerede være lagret. Sjekk opplysningene før du fortsetter.",
+    "title": "Kontroll av EU-mva-numre",
+    "alert": "Stripe har avvist mva-numre",
+    "action": "Sjekk nummer, firmanavn og adresse i Stripe med butikkeieren. Be om retting ved behov og gå gjennom berørte fakturaer separat.",
+    "retry": "Stripe kunne ikke fullføre kontrollen. Følg opp i Stripe.",
+    "pending": "Venter på Stripe",
+    "unverified": "Avvist",
+    "unavailable": "Kontroll utilgjengelig",
+    "open": "Åpne i Stripe",
+    "loadError": "Kunne ikke hente mva-kontrollene. Sjekk status i Stripe."
   }
 }

@@ -1,3 +1,4 @@
+import { readPlanStatus } from '@/lib/engine/plans'
 import { z } from 'zod'
 import { StoreTerms } from '@/components/intake/store-terms'
 import { readStorePolicy } from '@/lib/engine/store-policy'
@@ -28,6 +29,23 @@ export default async function QuickIntake({
   const ctx = await requirePlatform()
   const a = ctx.active
   if (!a || !['owner', 'admin', 'staff'].includes(a.role)) notFound()
+  if ((await readPlanStatus(ctx.client, a.id))?.intakeBlocked) {
+    const t = dictionary(ctx.locale)
+    return (
+      <section className="card intake-form">
+        <h1>{t.quickIntake.title}</h1>
+        <p>{t.plans.hosted.free}</p>
+        <Link className="text-link" href="/intake/items">
+          {t.nav.goods}
+        </Link>
+        {a.role === 'owner' && (
+          <Link className="text-link" href="/settings?tab=store#subscription">
+            {t.plans.hosted.title}
+          </Link>
+        )}
+      </section>
+    )
+  }
   const sellerId = (await searchParams).seller
   if (sellerId !== undefined && !z.uuid().safeParse(sellerId).success)
     notFound()

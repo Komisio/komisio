@@ -1,5 +1,53 @@
 # Running the platform yourself
 
+## Optional hosted subscriptions
+
+Self-hosting requires no subscription, Stripe keys or plan worker. Installing
+the migrations leaves hosted subscriptions off. The paid service applies only
+when an operator explicitly opts the installation into this catalogue.
+
+Before enabling it, verify these settings in an isolated Stripe test account.
+
+- Use one standard monthly price per store with tax excluded, no quantity
+  transform and no price-level trial. Set `STRIPE_PRICE_ID` for SEK 299 and
+  `STRIPE_PRICE_ID_NOK`, `_DKK`, `_EUR` and `_USD` for NOK 299, DKK 198,
+  EUR 26 and USD 31 respectively. Enable `KOMISIO_STRIPE_AUTOMATIC_TAX`
+  only after configuring Stripe Tax. Keep AI credit prices separate.
+- Prefer a restricted server key for Checkout Sessions and customer portal sessions.
+  Allow reads of prices, customers, subscriptions and portal configurations. Store the webhook signing
+  secret separately. Live keys are rejected outside production.
+- Configure Checkout and the customer portal for payment methods, invoices
+  and cancellation. Follow the [dedicated portal setup and event list](ONBOARDING-AND-PLANS.md#dedicated-portal-and-activation-order)
+  for hosted subscriptions. Set `STRIPE_PORTAL_CONFIGURATION_ID` per environment.
+  Existing self-hosted credit sellers must opt in to new purchases with
+  `KOMISIO_STRIPE_CREDIT_PURCHASES=true` after webhook verification.
+  Use test keys outside production. Production subscription Checkout requires
+  a live key. Route signed Checkout completion, subscription creation, updates
+  and deletion, invoice payment and payment failure to `/api/billing/webhook`.
+  Verify the matching `STRIPE_WEBHOOK_SECRET` and the billing actor before
+  accepting a subscription.
+- Register the deployment automation identity with
+  `komisio_private.register_billing_actor`. Verify mail delivery and the
+  recipient allowlist with synthetic owners. Schedule the authenticated daily
+  `/api/automation/plan-notices` job. Check delivery outcomes in `plan_notices`.
+  An attempted delivery does not establish that the owner received the email.
+
+The privileged operator command
+`komisio_private.enable_hosted_subscriptions(person_host_uuid)` enrolls this
+installation. Use it instead of the legacy manual-plan bootstrap. It starts
+trials for existing stores without plans, preserves explicit manual and closed
+plans and enables new trials. It creates no Stripe subscriptions. Check the
+store roster and effective dates before activation. A trial ends three calendar
+months after registration in Stockholm, no earlier than 1 February 2027.
+
+Only the owner can start Checkout, after publishing the store country. Sweden,
+Norway and Denmark use their local prices, other EU countries use EUR and
+remaining countries use USD. During a trial the provider receives an absolute
+trial end with at least 49 hours of lead time to allow for Checkout. After
+expiry a new subscription starts at confirmation. Without a subscription the
+store can still sell existing stock, process returns, pay sellers and export
+data. New intake and items pause until access is restored.
+
 ## Automatic sale-period notices
 
 Period notices use a separate store-policy switch, `automaticPeriodNotifications`,

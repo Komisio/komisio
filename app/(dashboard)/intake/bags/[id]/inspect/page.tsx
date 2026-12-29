@@ -1,3 +1,4 @@
+import { readPlanStatus } from '@/lib/engine/plans'
 import { itemSort } from '@/lib/engine/item-directory'
 import { platformPageMetadata } from '@/lib/platform/page-metadata'
 import { BagReception } from '@/components/intake/bag-reception'
@@ -37,7 +38,10 @@ export default async function InspectBag({
       sort={itemSort.safeParse(query.itemSort).data ?? 'accepted'}
       direction={query.itemDirection === 'asc' ? 'asc' : 'desc'}
       role={ctx.active!.role}
-      readonly={ctx.active!.role === 'readonly'}
+      readonly={
+        ctx.active!.role === 'readonly' ||
+        (await readPlanStatus(ctx.client, tenantId))?.intakeBlocked === true
+      }
       itemPage={
         typeof query.itemPage === 'string' &&
         /^[1-9]\d{0,6}$/.test(query.itemPage)

@@ -1,6 +1,8 @@
 import { z } from 'zod'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { dictionary, intlLocale, resolveLocale } from '../i18n'
+import { trialLabel, trialDeadline } from '../platform/trial-countdown'
+import { hostedPrice } from '../platform/hosted-prices'
 import { sendSellerEmailWithId } from '../platform/seller-email'
 
 // Trial and grace notices to store owners (ONBOARDING-AND-PLANS.md, slice
@@ -8,6 +10,9 @@ import { sendSellerEmailWithId } from '../platform/seller-email'
 // store and kind; the text is a fixed template in the owner's language; the
 // transport is the allowlisted pilot e-mail.
 export const noticeKinds = [
+  'first_charge',
+  'trial_start',
+  'trial_month',
   'trial_week',
   'trial_tomorrow',
   'trial_ended',
@@ -19,7 +24,10 @@ const dueRow = z.object({
   store_name: z.string(),
   kind: z.enum(noticeKinds),
   deadline: z.string().nullable(),
+  days_left: z.number().int().nonnegative().nullish(),
   locale: z.string(),
+  hosted: z.boolean().optional(),
+  country: z.string().nullable().optional(),
   emails: z.array(z.string()),
 })
 export type DueNotice = z.infer<typeof dueRow>
@@ -34,16 +42,65 @@ export async function readDueNotices(client: SupabaseClient) {
 export function renderNotice(notice: DueNotice, origin: string) {
   const locale = resolveLocale(undefined, notice.locale)
   const t = dictionary(locale).planNotices
-  const date = notice.deadline
-    ? new Date(notice.deadline).toLocaleDateString(intlLocale(locale), {
-        timeZone: 'Europe/Stockholm',
-      })
-    : ''
+  const trial =
+    notice.kind === 'trial_month' ||
+    notice.kind === 'trial_start' ||
+    (notice.hosted &&
+      (notice.kind === 'trial_week' || notice.kind === 'trial_tomorrow'))
+  const date = !notice.deadline
+    ? ''
+    : trial
+      ? trialDeadline(notice.deadline, intlLocale(locale))
+      : new Date(notice.deadline).toLocaleDateString(intlLocale(locale), {
+          timeZone: 'Europe/Stockholm',
+        })
   const fill = (s: string) =>
     s
-      .replace('{store}', notice.store_name)
       .replace('{date}', date)
       .replace('{link}', `${origin}/settings`)
+      .replace('{store}', () => notice.store_name)
+  if (notice.kind === 'first_charge') {
+    const { hosted: h, manageSubscription } = dictionary(locale).plans
+    const price = hostedPrice(notice.country)
+    return {
+      subject: fill(h.reminder),
+      text: [
+        notice.store_name,
+        fill(h.booked),
+        price && h.rate.replace('{price}', price),
+        manageSubscription,
+        origin + '/settings?tab=store#subscription',
+        t.footer,
+      ]
+        .filter(Boolean)
+        .join('\n\n'),
+    }
+  }
+  if (
+    notice.hosted ||
+    notice.kind === 'trial_start' ||
+    notice.kind === 'trial_month'
+  ) {
+    const h = dictionary(locale).plans.hosted
+    const price = hostedPrice(notice.country)
+    const grace = notice.kind === 'grace_week'
+    const ended = notice.kind === 'trial_ended'
+    const subject =
+      trial && notice.kind !== 'trial_start' && notice.days_left != null
+        ? trialLabel(h, notice.days_left) + ' · {store}'
+        : notice.kind === 'trial_start' || notice.kind === 'trial_month'
+          ? h.subject
+          : t[notice.kind].subject
+    const parts = [
+      notice.store_name,
+      grace ? fill(h.grace) : ended ? h.paused : fill(h.trial),
+      !grace && (price ? h.offer.replace('{price}', price) : h.country),
+      h.free,
+      origin + '/settings?tab=store#subscription',
+      t.footer,
+    ]
+    return { subject: fill(subject), text: parts.filter(Boolean).join('\n\n') }
+  }
   const body = t[notice.kind]
   return {
     subject: fill(body.subject),

@@ -2941,7 +2941,31 @@
     },
     "subscriptionHint": "Il proprietario avvia un abbonamento tramite Stripe nelle impostazioni del negozio. Stripe aggiorna lo stato. L’attivazione manuale è un’eccezione amministrativa e non avvia un abbonamento.",
     "activationUnconfirmed": "Impossibile confermare la risposta. La modifica potrebbe essere stata applicata. Ricarica e verifica lo stato prima di procedere.",
-    "reloadStatus": "Ricarica e verifica lo stato"
+    "reloadStatus": "Ricarica e verifica lo stato",
+    "hosted": {
+      "title": "Abbonamento del negozio",
+      "trial": "Il periodo gratuito termina il {date}. Paghi solo se sottoscrivi un abbonamento.",
+      "offer": "{price} al mese per negozio, IVA esclusa. Stripe mostra importo e data del pagamento prima della conferma.",
+      "country": "Indica il paese nel profilo del negozio per vedere il prezzo e abbonarti.",
+      "free": "Il piano gratuito sospende le nuove consegne e i nuovi articoli. Puoi vendere le giacenze, gestire resi, pagare i venditori ed esportare i dati.",
+      "booked": "Abbonamento confermato. Il primo pagamento è previsto per il {date}.",
+      "grace": "Aggiorna il metodo di pagamento entro il {date} per continuare a ricevere articoli.",
+      "paused": "Nuove consegne e nuovi articoli sono sospesi.",
+      "subscribe": "Vedi prezzo e condizioni su Stripe",
+      "received": "Grazie. L’abbonamento sarà visibile dopo la conferma di Stripe.",
+      "subject": "Il periodo gratuito di {store} termina il {date}",
+      "pending": "Esiste già un abbonamento o un tentativo di pagamento. Ricarica e verifica lo stato.",
+      "reminder": "Il primo pagamento di {store} è previsto per il {date}",
+      "rate": "{price} al mese per negozio, IVA esclusa.",
+      "days": "Restano {days} giorni di prova gratuita",
+      "oneDay": "Resta 1 giorno di prova gratuita",
+      "today": "La prova gratuita termina oggi",
+      "choose": "Scegli un abbonamento",
+      "terms": "Vedi prezzo e condizioni",
+      "setCountry": "Seleziona il paese per vedere il prezzo",
+      "ends": "Termina il {date}",
+      "optionalRate": "Puoi continuare per {price} al mese, IVA esclusa."
+    }
   },
   "reconciliation": {
     "heading": "Riconciliazione",
@@ -5724,5 +5748,17 @@
       "pending": "La prenotazione deve essere confermata. Non creare un’altra prenotazione per questi articoli.",
       "sellerAmount": "Importo del venditore"
     }
+  },
+  "vat": {
+    "prompt": "La tua azienda ha una partita IVA UE? Seleziona l’acquisto come azienda in Stripe e inserisci il numero con il prefisso del paese prima di pagare. Se il campo non compare, potrebbe esserci già un numero salvato. Controlla i dati prima di continuare.",
+    "title": "Verifica delle partite IVA UE",
+    "alert": "Stripe ha respinto numeri di partita IVA",
+    "action": "Verifica numero, ragione sociale e indirizzo in Stripe con il titolare del negozio. Chiedi eventuali correzioni e controlla separatamente le fatture interessate.",
+    "retry": "Stripe non ha potuto completare la verifica. Controlla in Stripe.",
+    "pending": "In attesa di Stripe",
+    "unverified": "Respinta",
+    "unavailable": "Verifica non disponibile",
+    "open": "Apri in Stripe",
+    "loadError": "Impossibile caricare le verifiche IVA. Controlla lo stato in Stripe."
   }
 }

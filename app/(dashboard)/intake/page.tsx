@@ -1,3 +1,4 @@
+import { readPlanStatus } from '@/lib/engine/plans'
 import { CompactDirectory } from '@/components/ui/compact-directory'
 import { WorkingForm } from '@/components/platform/working-form'
 import { ScanFocusInput } from '@/components/platform/scan-focus'
@@ -35,7 +36,10 @@ export default async function Intake({
   if (process.env.KOMISIO_INTAKE_ENABLED !== 'true') notFound()
   const ctx = await requirePlatform()
   const active = ctx.active!
-  const policy = await readStorePolicy(ctx.client, active.id)
+  const [policy, plan] = await Promise.all([
+    readStorePolicy(ctx.client, active.id),
+    readPlanStatus(ctx.client, active.id),
+  ])
   const all = dictionary(ctx.locale)
   const d = all.intake
   const a = all.agreements
@@ -140,9 +144,11 @@ export default async function Intake({
             {all.submissions.queue}
           </Link>
         )}
-        <NavigationLink className="text-link" href="/intake/quick">
-          {all.quickIntake.title} <span aria-hidden="true">→</span>
-        </NavigationLink>
+        {!plan?.intakeBlocked && (
+          <NavigationLink className="text-link" href="/intake/quick">
+            {all.quickIntake.title} <span aria-hidden="true">→</span>
+          </NavigationLink>
+        )}
       </nav>
       <WorkspaceTabs
         id="intake"
@@ -157,7 +163,19 @@ export default async function Intake({
             id: 'receive',
             label: all.nav.receiveBag,
             anchors: ['bag-receiving', 'seller-search', 'new-seller'],
-            content: (
+            content: plan?.intakeBlocked ? (
+              <section className="card intake-form" id="bag-receiving">
+                <p>{all.plans.hosted.free}</p>
+                {active.role === 'owner' && (
+                  <Link
+                    className="text-link"
+                    href="/settings?tab=store#subscription"
+                  >
+                    {all.plans.hosted.title}
+                  </Link>
+                )}
+              </section>
+            ) : (
               <div className="intake-grid" id="bag-receiving">
                 <p className="intake-method-hint">
                   {all.dashboard.receiptHint}

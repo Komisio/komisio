@@ -1,3 +1,4 @@
+import { readPlanStatus } from '@/lib/engine/plans'
 import { readBagQueue, bagQueueHref } from '@/lib/engine/bag-queue'
 import { readBagWorkSummary } from '@/lib/engine/bag-work-summary'
 import { platformPageMetadata } from '@/lib/platform/page-metadata'
@@ -39,7 +40,10 @@ export default async function Home() {
     team: d.stepTeam,
   }
   const intakeEnabled = process.env.KOMISIO_INTAKE_ENABLED === 'true'
-  const writable = intakeEnabled && active.role !== 'readonly'
+  const writable =
+    intakeEnabled &&
+    active.role !== 'readonly' &&
+    !(await readPlanStatus(ctx.client, active.id))?.intakeBlocked
   const [overview, pendingRegistrations, storePolicy, openBags] =
     await Promise.all([
       intakeEnabled ? readOverview(ctx.client, active.id) : null,

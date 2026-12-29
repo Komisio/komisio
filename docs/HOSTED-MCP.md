@@ -1,10 +1,14 @@
 # Hosted MCP connector
 
-Stores connect their own MCP-compatible assistant: add a connector, sign in
-and approve its scopes.
-Nothing is installed at the store, and Komisio pays no model tokens: the
-assistant is the store's own (Claude, ChatGPT or another MCP client), and it
-calls Komisio's tools over HTTPS.
+Stores can connect their own MCP-compatible assistant (Claude, ChatGPT or
+another MCP client) to Komisio. The assistant calls Komisio's tools over
+HTTPS.
+
+Komisio is open source. You can [self-host Komisio](SELF-HOSTING.md),
+including the MCP connector, without a Komisio subscription or licence fee.
+You cover your own infrastructure costs. If you use a hosted service, its
+provider may charge a subscription fee. Your AI provider may also charge for
+usage. See [Software licensing and optional billing](PRICING.md).
 
 Delivered in migration `20260916430000` with the endpoints below. It builds on
 the local MCP adapter in [mcp/README.md](../mcp/README.md): the same tool
@@ -17,14 +21,13 @@ yet SQL functions (listed at the end).
    `https://<app>/api/mcp`.
 2. The assistant discovers Komisio's OAuth metadata, registers itself and
    sends the person to `https://<app>/oauth/authorize`.
-3. The person signs in (with MFA where the account has it), picks the store
-   and unticks any scope the assistant should not have, and approves.
+3. The person signs in (with MFA where the account has it), checks the
+   receiving host, picks the store and approves the permissions they want
+   to grant. Permissions to propose changes are off by default.
 4. The assistant receives a code, exchanges it for tokens and starts calling
    tools. The connection is listed under Settings, "AI assistants", and can
    be disconnected there at any time.
 
-The connector is free, like everything else in Komisio ([PRICING.md](PRICING.md)); the
-store's own assistant pays its own model tokens.
 The setting `KOMISIO_CONNECTORS_ENABLED=true` turns the endpoints on; they
 answer 404 otherwise. `NEXT_PUBLIC_APP_URL` is the issuer.
 
@@ -43,14 +46,15 @@ answer 404 otherwise. `NEXT_PUBLIC_APP_URL` is the issuer.
 
 ## How a tool call runs
 
-A hosted access token is an opaque 256-bit secret. The database holds its
-SHA-256 hash with the grant it belongs to: one store, the person who approved,
+A hosted access token is an opaque 256-bit secret. The application presents its
+SHA-256 digest to SQL, and the database holds a hash of that digest with the
+grant it belongs to: one store, the person who approved,
 the client, the scopes, the assurance level of the approving session, and an
 expiry (one hour; refresh tokens thirty days, rotated on every use).
 
 The MCP endpoint looks the token up (`connector_token_info`), builds the same
 `createReceptionMCP` server the local adapter uses, and hands it a client whose
-every `rpc` becomes one call of `public.connector_call(token_hash, function,
+every `rpc` becomes one call of `public.connector_call(token_digest, function,
 arguments)`. That function, in one transaction:
 
 1. finds the grant and refuses an expired token or a revoked grant;
@@ -75,14 +79,28 @@ on the consent page, the scope allowlist in SQL, the store binding, the live
 membership check and the audit rows (`connector.authorized` and
 `connector.revoked` in the access log, every call in `connector_calls`).
 
+## Consent
+
+A client chooses its own display name, so the consent page also shows the host
+that receives the code. The hosts of Claude and ChatGPT are recognized by exact
+match; any other host gets a warning, and a loopback address is described as a
+program on the member's own computer. Recognition only affects the text: any
+registered https address can be approved. Read and preview scopes are ticked
+beforehand; every `:propose` scope is off until the member ticks it.
+
 ## Replay and leaks
 
 - A code is one-time and lives ten minutes. A replayed code, or a reused
   refresh token, means the secret leaked: the token endpoint voids the whole
   grant (`void_connector_secret`) and the assistant has to be approved again.
 - Tokens are never logged, never stored in clear and never shown after the
-  token response. Holding a secret's hash is holding the secret, so voiding
-  a grant by hash needs no session.
+  token response. The digest the application presents is the credential, so
+  voiding a grant by digest needs no session. The database hashes it again
+  before storing or comparing: a value read from `connector_codes` or
+  `connector_tokens` is refused everywhere.
+- The token endpoint passes the PKCE verifier to `exchange_connector_code`,
+  and SQL computes the S256 challenge. The challenge itself, visible in the
+  authorization URL, does not redeem a code.
 - Registration is open (any client may register) but capped at 200 new
   clients an hour and to https redirect URIs (http only on localhost).
 - A grant may make at most the host's number of calls per rolling day

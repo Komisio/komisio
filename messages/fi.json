@@ -3703,6 +3703,10 @@
     "consent": {
       "title": "Hyväksy AI-avustaja",
       "intro": "{client} haluaa yhdistyä Komisioon ja työskennellä sinun nimissäsi valitsemassasi kaupassa.",
+      "destination": "Käyttöoikeus lähetetään osoitteeseen",
+      "unknownDestination": "Komisio ei tunnista osoitetta. Avustaja on itse valinnut yllä olevan nimen. Hyväksy vain, jos aloitit yhdistämisen itse ja luotat osoitteeseen.",
+      "localDestination": "Vastaanottaja on ohjelma omalla tietokoneellasi. Hyväksy vain, jos aloitit yhdistämisen siitä juuri itse.",
+      "proposeOff": "Ehdotusoikeudet ovat pois päältä, kunnes valitset ne.",
       "store": "Kauppa",
       "scopesHeading": "Mitä avustaja saa tehdä",
       "note": "Avustaja ehdottaa, se ei suorita: joku kaupassa hyväksyy jokaisen ehdotuksen ennen kuin se on voimassa. Voit irrottaa sen Asetuksissa.",

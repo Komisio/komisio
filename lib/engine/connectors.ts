@@ -6,8 +6,9 @@ import { z } from 'zod'
 // its own MCP endpoint. An assistant registers as a public client, a member
 // approves it for one store and a set of scopes on the consent page, and the
 // assistant then calls the endpoint with a short-lived bearer token. The
-// token is an opaque secret whose SHA-256 hash the database holds; it is
-// never a Supabase session and never a service key. Every tool call becomes
+// token is an opaque secret; SQL receives its SHA-256 digest and stores a hash
+// of that digest, so a stored value is not a credential. It is never a
+// Supabase session and never a service key. Every tool call becomes
 // one `connector_call` in SQL, which binds the store, checks the scope of the
 // exact function (and operation kind) and runs the engine function as the
 // person who approved the grant. See docs/HOSTED-MCP.md.
@@ -158,6 +159,32 @@ export function requestedScopes(scope: string | undefined): ConnectorScope[] {
   const unique = [...new Set(named)]
   return unique.length > 0 ? unique : [...connectorScopes]
 }
+/** What the consent page ticks beforehand: reading, never proposing. */
+export function preselectedScopes(requested: ConnectorScope[]) {
+  return requested.filter((s) => !s.endsWith(':propose'))
+}
+// Exact hosts of the assistants the setup guide names. A client chooses its own
+// display name, so only the address that receives the code says who it is.
+const recognizedHosts = new Set(['claude.ai', 'claude.com', 'chatgpt.com'])
+const localHosts = new Set(['localhost', '127.0.0.1', '[::1]'])
+export type ConsentDestination = {
+  host: string
+  kind: 'recognized' | 'local' | 'unknown'
+}
+/** Where an approval sends the code. The host is the parsed one (punycode, no user info). */
+export function consentDestination(redirectUri: string): ConsentDestination {
+  const url = new URL(redirectUri)
+  return {
+    host: url.host,
+    kind: localHosts.has(url.hostname)
+      ? 'local'
+      : url.protocol === 'https:' &&
+          url.port === '' &&
+          recognizedHosts.has(url.hostname)
+        ? 'recognized'
+        : 'unknown',
+  }
+}
 export const consentDecision = z.strictObject({
   tenantId: z.uuid(),
   clientId: z.uuid(),
@@ -249,7 +276,7 @@ export async function issueTokens(client: SupabaseClient, input: unknown) {
           p_code_hash: sha256Hex(req.code),
           p_client: req.client_id,
           p_redirect_uri: req.redirect_uri,
-          p_code_challenge: pkceChallenge(req.code_verifier),
+          p_code_verifier: req.code_verifier,
           p_access_hash: sha256Hex(access),
           p_refresh_hash: sha256Hex(refresh),
         })

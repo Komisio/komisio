@@ -3703,6 +3703,10 @@
     "consent": {
       "title": "KI-Assistenten genehmigen",
       "intro": "{client} möchte sich mit Komisio verbinden und in dem von Ihnen gewählten Store in Ihrem Namen arbeiten.",
+      "destination": "Der Zugriff wird gesendet an",
+      "unknownDestination": "Komisio kennt diese Adresse nicht. Den Namen oben hat der Assistent selbst gewählt. Genehmigen Sie nur, wenn Sie die Verbindung selbst gestartet haben und der Adresse vertrauen.",
+      "localDestination": "Der Empfänger ist ein Programm auf Ihrem eigenen Computer. Genehmigen Sie nur, wenn Sie die Verbindung gerade selbst dort gestartet haben.",
+      "proposeOff": "Berechtigungen für Vorschläge sind ausgeschaltet, bis Sie sie ankreuzen.",
       "store": "Store",
       "scopesHeading": "Was der Assistent tun darf",
       "note": "Der Assistent schlägt vor, er führt nicht aus: Jeder Vorschlag wird von jemandem im Store genehmigt, bevor er zählt. Sie können ihn unter Einstellungen trennen.",

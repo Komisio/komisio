@@ -3703,6 +3703,10 @@
     "consent": {
       "title": "Approve an AI assistant",
       "intro": "{client} wants to connect to Komisio and work as you in the store you choose.",
+      "destination": "Access is sent to",
+      "unknownDestination": "Komisio does not recognize this address. The assistant chose the name above itself. Approve only if you started this connection yourself and trust the address.",
+      "localDestination": "The recipient is a program on your own computer. Approve only if you just started the connection from it yourself.",
+      "proposeOff": "Permissions to propose are off until you tick them.",
       "store": "Store",
       "scopesHeading": "What the assistant may do",
       "note": "The assistant proposes, it does not carry out: every proposal is approved by someone in the store before it counts. You can disconnect it under Settings.",

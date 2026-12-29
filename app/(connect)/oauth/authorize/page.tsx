@@ -5,7 +5,9 @@ import { dictionary } from '@/lib/i18n'
 import {
   authorizeRequest,
   connectorsEnabled,
+  consentDestination,
   deniedRedirect,
+  preselectedScopes,
   readClient,
   requestedScopes,
 } from '@/lib/engine/connectors'
@@ -61,6 +63,7 @@ export default async function Authorize({
         <p role="alert">{d.connectors.consent.notMember}</p>
       </section>
     )
+  const requested = requestedScopes(request.data.scope)
   const stores = members.map((t) => ({ id: t.id, name: t.name }))
   return (
     <ConnectorConsent
@@ -73,7 +76,9 @@ export default async function Authorize({
       defaultStore={
         stores.find((s) => s.id === ctx.active?.id)?.id ?? stores[0].id
       }
-      requested={requestedScopes(request.data.scope)}
+      requested={requested}
+      preselected={preselectedScopes(requested)}
+      destination={consentDestination(request.data.redirect_uri)}
       deniedUrl={deniedRedirect(request.data.redirect_uri, request.data.state)}
       d={d.connectors}
     />

@@ -5,10 +5,12 @@ import {
   connectorClient,
   connectorScopes,
   connectorsEnabled,
+  consentDestination,
   deniedRedirect,
   issueTokens,
   oauthMetadata,
   pkceChallenge,
+  preselectedScopes,
   protectedResourceMetadata,
   registerClient,
   requestedScopes,
@@ -110,6 +112,53 @@ describe('hosted MCP connector', () => {
       'https://claude.ai/cb?x=1&error=access_denied&state=s',
     )
   })
+  it('names the parsed host that receives the access and recognizes exact hosts only', () => {
+    const kind = (uri: string) => consentDestination(uri).kind
+    expect(
+      consentDestination('https://claude.ai/api/mcp/auth_callback'),
+    ).toEqual({ host: 'claude.ai', kind: 'recognized' })
+    expect(kind('https://claude.com/api/mcp/auth_callback')).toBe('recognized')
+    expect(kind('https://chatgpt.com/connector_platform_oauth_redirect')).toBe(
+      'recognized',
+    )
+    expect(consentDestination('http://localhost:33418/callback')).toEqual({
+      host: 'localhost:33418',
+      kind: 'local',
+    })
+    expect(kind('http://127.0.0.1/callback')).toBe('local')
+    expect(consentDestination('https://claude.ai@evil.example/cb')).toEqual({
+      host: 'evil.example',
+      kind: 'unknown',
+    })
+    for (const uri of [
+      'https://claude.ai.evil.example/cb',
+      'https://evil.example/claude.ai',
+      'https://sub.claude.ai/cb',
+      'https://claude.ai:8443/cb',
+      'https://localhost.evil.example/cb',
+    ])
+      expect(kind(uri)).toBe('unknown')
+    // A look-alike letter shows as punycode, not as the name it imitates.
+    expect(consentDestination('https://cl\u0430ude.ai/cb')).toEqual({
+      host: 'xn--clude-5ve.ai',
+      kind: 'unknown',
+    })
+  })
+  it('ticks reading beforehand and leaves every proposal to the member', () => {
+    expect(preselectedScopes(['items:read', 'items:propose'])).toEqual([
+      'items:read',
+    ])
+    expect(preselectedScopes(['payouts:propose'])).toEqual([])
+    expect(preselectedScopes([...connectorScopes])).toEqual([
+      'reception:read',
+      'reception:preview',
+      'items:read',
+      'economy:read',
+      'sales:read',
+      'accounting:read',
+      'store:read',
+    ])
+  })
   it('registers a public client and maps the stored shape to RFC 7591', async () => {
     const rpc = vi.fn(async (fn: string, args: Record<string, unknown>) => {
       expect(fn).toBe('register_connector_client')
@@ -131,7 +180,7 @@ describe('hosted MCP connector', () => {
     expect(out.token_endpoint_auth_method).toBe('none')
     expect(out.client_id).toMatch(/^[0-9a-f-]{36}$/)
   })
-  it('hands SQL only hashes and voids a replayed code', async () => {
+  it('hands SQL digests and the PKCE verifier, and voids a replayed code', async () => {
     const calls: [string, Record<string, unknown>][] = []
     const rpc = vi.fn(async (fn: string, args: Record<string, unknown>) => {
       calls.push([fn, args])
@@ -167,9 +216,9 @@ describe('hosted MCP connector', () => {
     expect(tokens.expires_in).toBeGreaterThan(3500)
     const first = calls[0][1]
     expect(first.p_code_hash).toBe(sha256Hex('the-code'))
-    expect(first.p_code_challenge).toBe(
-      'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM',
-    )
+    // SQL computes the challenge: the application never vouches for it.
+    expect(first.p_code_verifier).toBe(request.code_verifier)
+    expect(first).not.toHaveProperty('p_code_challenge')
     expect(first.p_access_hash).toBe(sha256Hex(tokens.access_token))
     expect(first.p_refresh_hash).toBe(sha256Hex(tokens.refresh_token))
     expect(JSON.stringify(calls)).not.toContain(tokens.access_token)

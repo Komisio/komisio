@@ -7666,6 +7666,15 @@ button.text-link:hover:not(:disabled) {
 .connector-consent > p {
   margin: 12px 0;
 }
+.connector-consent-destination {
+  display: grid;
+  gap: 4px;
+  margin: 16px 0;
+}
+.connector-consent-destination strong {
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
 .connector-consent-scopes {
   min-width: 0;
   margin: 16px 0;

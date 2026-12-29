@@ -29,7 +29,9 @@ test('connected assistants keep all permissions accessible and metadata visible 
     createHash('sha256').update(value).digest('hex')
   const code = randomUUID(),
     access = randomUUID()
-  const challenge = 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM'
+  // The published RFC 7636 example pair.
+  const verifier = 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk',
+    challenge = 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM'
   try {
     await f.db.query('select save_profile($1,$2)', [ownerName, 'sv'])
     await f.db.query('select register_connector_client($1,$2,$3)', [
@@ -51,7 +53,7 @@ test('connected assistants keep all permissions accessible and metadata visible 
       hash(code),
       client,
       'https://assistant.example.test/callback',
-      challenge,
+      verifier,
       hash(access),
       hash(randomUUID()),
     ])
@@ -160,6 +162,103 @@ test('connected assistants keep all permissions accessible and metadata visible 
     await expect(page.getByText(t.none, { exact: true })).toBeVisible()
     await page.reload()
     await expect(page.getByText(t.none, { exact: true })).toBeVisible()
+  } finally {
+    await f.close()
+  }
+})
+
+test('the consent page shows who receives access and leaves proposals unticked', async ({
+  page,
+}, testInfo) => {
+  const email = `connector-consent-${randomUUID()}@example.test`
+  await register(page, email, `K!${randomUUID()}`)
+  const f = await p2Fixture(email)
+  // Both clients call themselves Claude; only the address tells them apart.
+  const clients = {
+    recognized: [randomUUID(), 'https://claude.ai/api/mcp/auth_callback'],
+    unknown: [randomUUID(), 'https://assistant.example.test/callback'],
+    local: [randomUUID(), 'http://localhost:33418/callback'],
+  } as const
+  const open = (kind: keyof typeof clients) =>
+    page.goto(
+      `/oauth/authorize?${new URLSearchParams({
+        response_type: 'code',
+        client_id: clients[kind][0],
+        redirect_uri: clients[kind][1],
+        code_challenge: 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM',
+        code_challenge_method: 'S256',
+        state: 'synthetic-state',
+      })}`,
+    )
+  try {
+    for (const [id, uri] of Object.values(clients))
+      await f.db.query('select register_connector_client($1,$2,$3)', [
+        id,
+        'Claude',
+        [uri],
+      ])
+    await f.commit()
+    const d = dictionary('sv').connectors
+    await open('recognized')
+    await expect(page.getByText('claude.ai', { exact: true })).toBeVisible()
+    await expect(page.getByText(d.consent.unknownDestination)).toHaveCount(0)
+    await expect(page.getByText(d.consent.localDestination)).toHaveCount(0)
+    await open('local')
+    await expect(
+      page.getByText('localhost:33418', { exact: true }),
+    ).toBeVisible()
+    await expect(page.getByText(d.consent.localDestination)).toBeVisible()
+
+    await page.setViewportSize({ width: 375, height: 812 })
+    for (const locale of [...locales].reverse()) {
+      const t = dictionary(locale).connectors
+      await page
+        .context()
+        .addCookies([
+          { name: 'komisio-locale', value: locale, url: page.url() },
+        ])
+      await open('unknown')
+      await expect(page.getByText(t.consent.unknownDestination)).toBeVisible()
+      await expect(page.getByText(t.consent.proposeOff)).toBeVisible()
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= window.innerWidth,
+        ),
+      ).toBe(true)
+    }
+    await expect(
+      page.getByText('assistant.example.test', { exact: true }),
+    ).toBeVisible()
+    for (const scope of connectorScopes)
+      await expect(
+        page.getByRole('checkbox', { name: d.scopes[scope], exact: true }),
+      ).toBeChecked({ checked: !scope.endsWith(':propose') })
+    await page.screenshot({
+      path: testInfo.outputPath('consent-unknown-mobile.png'),
+      fullPage: true,
+    })
+    // Only what is ticked is granted, and the code goes to the shown address.
+    await page
+      .getByRole('checkbox', { name: d.scopes['items:propose'], exact: true })
+      .check()
+    await page.route('https://assistant.example.test/**', (route) =>
+      route.fulfill({ status: 200, body: 'synthetic assistant' }),
+    )
+    await page
+      .getByRole('button', { name: d.consent.allow, exact: true })
+      .click()
+    await page.waitForURL(
+      /^https:\/\/assistant\.example\.test\/callback\?code=/,
+    )
+    const grant = await f.db.query(
+      'select scopes from connector_grants where client_id=$1',
+      [clients.unknown[0]],
+    )
+    expect([...grant.rows[0].scopes].sort()).toEqual(
+      connectorScopes
+        .filter((s) => !s.endsWith(':propose') || s === 'items:propose')
+        .sort(),
+    )
   } finally {
     await f.close()
   }

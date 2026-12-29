@@ -3703,6 +3703,10 @@
     "consent": {
       "title": "Aprobar un asistente de IA",
       "intro": "{client} quiere conectarse a Komisio y trabajar como tú en la tienda que elijas.",
+      "destination": "El acceso se envía a",
+      "unknownDestination": "Komisio no reconoce esta dirección. El asistente ha elegido él mismo el nombre de arriba. Aprueba solo si iniciaste tú la conexión y confías en la dirección.",
+      "localDestination": "El destinatario es un programa en tu propio ordenador. Aprueba solo si acabas de iniciar tú la conexión desde él.",
+      "proposeOff": "Los permisos para proponer están desactivados hasta que los marques.",
       "store": "Tienda",
       "scopesHeading": "Qué puede hacer el asistente",
       "note": "El asistente propone, no ejecuta: cada propuesta la aprueba alguien de la tienda antes de que cuente. Puedes desconectarlo en Ajustes.",

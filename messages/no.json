@@ -3703,6 +3703,10 @@
     "consent": {
       "title": "Godkjenn en AI-assistent",
       "intro": "{client} vil koble til Komisio og arbeide som deg i butikken du velger.",
+      "destination": "Tilgangen sendes til",
+      "unknownDestination": "Komisio kjenner ikke igjen adressen. Navnet over har assistenten valgt selv. Godkjenn bare hvis du selv startet koblingen og stoler på adressen.",
+      "localDestination": "Mottakeren er et program på din egen datamaskin. Godkjenn bare hvis du selv nettopp startet koblingen derfra.",
+      "proposeOff": "Tillatelser til å foreslå er av til du krysser av for dem.",
       "store": "Butikk",
       "scopesHeading": "Hva assistenten får gjøre",
       "note": "Assistenten foreslår, den utfører ikke: hvert forslag godkjennes av noen i butikken før det teller. Du kan koble den fra under Innstillinger.",

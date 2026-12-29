@@ -43,14 +43,15 @@ answer 404 otherwise. `NEXT_PUBLIC_APP_URL` is the issuer.
 
 ## How a tool call runs
 
-A hosted access token is an opaque 256-bit secret. The database holds its
-SHA-256 hash with the grant it belongs to: one store, the person who approved,
+A hosted access token is an opaque 256-bit secret. The application presents its
+SHA-256 digest to SQL, and the database holds a hash of that digest with the
+grant it belongs to: one store, the person who approved,
 the client, the scopes, the assurance level of the approving session, and an
 expiry (one hour; refresh tokens thirty days, rotated on every use).
 
 The MCP endpoint looks the token up (`connector_token_info`), builds the same
 `createReceptionMCP` server the local adapter uses, and hands it a client whose
-every `rpc` becomes one call of `public.connector_call(token_hash, function,
+every `rpc` becomes one call of `public.connector_call(token_digest, function,
 arguments)`. That function, in one transaction:
 
 1. finds the grant and refuses an expired token or a revoked grant;
@@ -75,14 +76,28 @@ on the consent page, the scope allowlist in SQL, the store binding, the live
 membership check and the audit rows (`connector.authorized` and
 `connector.revoked` in the access log, every call in `connector_calls`).
 
+## Consent
+
+A client chooses its own display name, so the consent page also shows the host
+that receives the code. The hosts of Claude and ChatGPT are recognized by exact
+match; any other host gets a warning, and a loopback address is described as a
+program on the member's own computer. Recognition only affects the text: any
+registered https address can be approved. Read and preview scopes are ticked
+beforehand; every `:propose` scope is off until the member ticks it.
+
 ## Replay and leaks
 
 - A code is one-time and lives ten minutes. A replayed code, or a reused
   refresh token, means the secret leaked: the token endpoint voids the whole
   grant (`void_connector_secret`) and the assistant has to be approved again.
 - Tokens are never logged, never stored in clear and never shown after the
-  token response. Holding a secret's hash is holding the secret, so voiding
-  a grant by hash needs no session.
+  token response. The digest the application presents is the credential, so
+  voiding a grant by digest needs no session. The database hashes it again
+  before storing or comparing: a value read from `connector_codes` or
+  `connector_tokens` is refused everywhere.
+- The token endpoint passes the PKCE verifier to `exchange_connector_code`,
+  and SQL computes the S256 challenge. The challenge itself, visible in the
+  authorization URL, does not redeem a code.
 - Registration is open (any client may register) but capped at 200 new
   clients an hour and to https redirect URIs (http only on localhost).
 - A grant may make at most the host's number of calls per rolling day

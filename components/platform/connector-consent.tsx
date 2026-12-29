@@ -3,9 +3,12 @@ import { useBusyState } from '@/components/platform/work-activity'
 import { useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import type { Dictionary } from '@/lib/i18n'
-import type { ConnectorScope } from '@/lib/engine/connectors'
+import type {
+  ConnectorScope,
+  ConsentDestination,
+} from '@/lib/engine/connectors'
 
-/** The consent screen: which store, which scopes, allow or deny. The answer sends the browser back to the assistant. */
+/** The consent screen: who receives the access, which store, which scopes, allow or deny. The answer sends the browser back to the assistant. */
 export function ConnectorConsent({
   clientName,
   clientId,
@@ -15,6 +18,8 @@ export function ConnectorConsent({
   stores,
   defaultStore,
   requested,
+  preselected,
+  destination,
   deniedUrl,
   d,
 }: {
@@ -26,12 +31,14 @@ export function ConnectorConsent({
   stores: { id: string; name: string }[]
   defaultStore: string
   requested: ConnectorScope[]
+  preselected: ConnectorScope[]
+  destination: ConsentDestination
   deniedUrl: string
   d: Dictionary['connectors']
 }) {
   const running = useRef(false)
   const [store, setStore] = useState(defaultStore)
-  const [scopes, setScopes] = useState<ConnectorScope[]>(requested)
+  const [scopes, setScopes] = useState<ConnectorScope[]>(preselected)
   const [busy, setBusy] = useBusyState(false)
   const [message, setMessage] = useState('')
   const toggle = (s: ConnectorScope) =>
@@ -76,6 +83,22 @@ export function ConnectorConsent({
     >
       <h1>{d.consent.title}</h1>
       <p>{d.consent.intro.replace('{client}', clientName)}</p>
+      <div className="connector-consent-destination">
+        <span>{d.consent.destination}</span>
+        <strong>{destination.host}</strong>
+      </div>
+      {destination.kind !== 'recognized' && (
+        <p
+          className={
+            destination.kind === 'unknown' ? 'notice notice-error' : undefined
+          }
+          role="note"
+        >
+          {destination.kind === 'local'
+            ? d.consent.localDestination
+            : d.consent.unknownDestination}
+        </p>
+      )}
       <label className="field">
         {d.consent.store}
         <select
@@ -104,6 +127,7 @@ export function ConnectorConsent({
           </label>
         ))}
       </fieldset>
+      {preselected.length < requested.length && <p>{d.consent.proposeOff}</p>}
       <p>{d.consent.note}</p>
       <div className="row wrap">
         <Button onClick={allow} disabled={busy || scopes.length === 0}>

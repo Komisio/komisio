@@ -58,7 +58,10 @@ import { TenantForm } from '@/components/platform/tenant-form'
 import { PlanPanel } from '@/components/platform/plan-panel'
 import { readPlanStatus } from '@/lib/engine/plans'
 import { BillingActions } from '@/components/platform/billing-actions'
-import { stripeConfigured } from '@/extensions/stripe/api'
+import {
+  stripeConfigured,
+  hostedCheckoutConfigured,
+} from '@/extensions/stripe/api'
 import { readChainOverview } from '@/lib/engine/chains'
 import { ChainPanel } from '@/components/platform/chain-panel'
 import { NavigationLink as Link } from '@/components/platform/navigation-warning'
@@ -660,7 +663,11 @@ export default async function Settings({
                 <BillingActions
                   tenantId={active.id}
                   status={plan}
-                  configured={stripeConfigured(process.env)}
+                  configured={
+                    plan.hosted && ['trial', 'free'].includes(plan.state)
+                      ? hostedCheckoutConfigured(process.env, plan.country)
+                      : stripeConfigured(process.env)
+                  }
                   outcome={
                     query.billing === 'success' || query.billing === 'cancelled'
                       ? query.billing

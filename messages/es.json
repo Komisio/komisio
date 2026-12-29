@@ -2941,7 +2941,23 @@
     },
     "subscriptionHint": "El propietario inicia la suscripción mediante Stripe en los ajustes de la tienda. Stripe actualiza el estado. La activación manual es una excepción administrativa y no inicia una suscripción.",
     "activationUnconfirmed": "No se pudo confirmar la respuesta. Es posible que se haya aplicado el cambio. Recarga y comprueba el estado antes de continuar.",
-    "reloadStatus": "Recargar y comprobar el estado"
+    "reloadStatus": "Recargar y comprobar el estado",
+    "hosted": {
+      "title": "Suscripción de la tienda",
+      "trial": "El periodo gratuito termina el {date}. Solo pagas si contratas una suscripción.",
+      "offer": "{price} al mes por tienda, sin IVA. Stripe muestra el importe y la fecha de pago antes de confirmar.",
+      "country": "Indica el país en el perfil de la tienda para ver el precio y suscribirte.",
+      "free": "El plan gratuito pausa las nuevas entregas y artículos. Puedes vender existencias, gestionar devoluciones, pagar a vendedores y exportar datos.",
+      "booked": "La suscripción está confirmada. El primer pago está previsto para el {date}.",
+      "grace": "Actualiza el método de pago antes del {date} para seguir recibiendo artículos.",
+      "paused": "Las nuevas entregas y artículos están en pausa.",
+      "subscribe": "Ver precio y condiciones en Stripe",
+      "received": "Gracias. La suscripción aparecerá cuando Stripe la confirme.",
+      "subject": "El periodo gratuito de {store} termina el {date}",
+      "pending": "Ya hay una suscripción o un intento de pago. Actualiza la página y comprueba el estado.",
+      "reminder": "El primer pago de {store} está previsto para el {date}",
+      "rate": "{price} al mes por tienda, sin IVA."
+    }
   },
   "reconciliation": {
     "heading": "Conciliación",

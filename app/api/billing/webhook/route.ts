@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import {
   stripeEvent,
+  stripeMode,
   stripeWebhookConfigured,
   verifyStripeSignature,
 } from '@/extensions/stripe/api'
@@ -34,6 +35,9 @@ export async function POST(request: Request) {
   let event
   try {
     event = stripeEvent.parse(JSON.parse(payload))
+    const mode = stripeMode(process.env)
+    if (!mode || event.livemode !== (mode === 'live'))
+      return reply({ error: 'INVALID_INPUT' }, 400)
   } catch {
     return reply({ error: 'INVALID_INPUT' }, 400)
   }

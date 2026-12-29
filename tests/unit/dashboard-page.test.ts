@@ -15,6 +15,9 @@ vi.mock('@/lib/engine/bag-queue', () => ({
   readBagQueue: mocks.bags,
   bagQueueHref: () => '/intake?state=open#bag-queue',
 }))
+vi.mock('@/lib/engine/plans', () => ({
+  readPlanStatus: vi.fn(async () => null),
+}))
 vi.mock('@/lib/engine/overview', () => ({ readOverview: mocks.overview }))
 vi.mock('@/lib/engine/onboarding', () => ({ readOnboarding: mocks.onboarding }))
 vi.mock('@/lib/engine/seller-registration', () => ({

@@ -38,7 +38,13 @@ export function BillingActions({
       })
       const body = await r.json()
       if (!r.ok || typeof body.url !== 'string') {
-        setError(errors[body.error] ?? errors.REQUEST_FAILED)
+        setError(
+          body.error === 'BILLING_COUNTRY_REQUIRED'
+            ? d.hosted.country
+            : ['SUBSCRIPTION_EXISTS', 'CHECKOUT_PENDING'].includes(body.error)
+              ? d.hosted.pending
+              : (errors[body.error] ?? errors.REQUEST_FAILED),
+        )
         return
       }
       window.location.assign(body.url)
@@ -50,13 +56,18 @@ export function BillingActions({
     }
   }
   const onStripe = status.provider === 'stripe'
-  const canSubscribe =
-    !onStripe && ['trial', 'read_only', 'active'].includes(status.state)
+  const canSubscribe = status.hosted
+    ? !!status.country && ['trial', 'free'].includes(status.state)
+    : !onStripe && ['trial', 'read_only', 'active'].includes(status.state)
   return (
     <div>
-      {outcome === 'success' && <p role="status">{d.checkoutSuccess}</p>}
+      {outcome === 'success' && (
+        <p role="status">
+          {status.hosted ? d.hosted.received : d.checkoutSuccess}
+        </p>
+      )}
       {outcome === 'cancelled' && <p role="status">{d.checkoutCancelled}</p>}
-      {!configured ? (
+      {status.hosted && !canSubscribe && !onStripe ? null : !configured ? (
         <p>
           <small>{d.notConfigured}</small>
         </p>
@@ -68,7 +79,7 @@ export function BillingActions({
               disabled={busy}
               onClick={() => void go('checkout')}
             >
-              {busy ? d.busy : d.subscribe}
+              {busy ? d.busy : status.hosted ? d.hosted.subscribe : d.subscribe}
             </Button>
           )}
           {onStripe && (

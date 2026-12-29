@@ -2941,7 +2941,23 @@
     },
     "subscriptionHint": "Der Geschäftsinhaber startet das Abonnement über Stripe in den Geschäftseinstellungen. Stripe aktualisiert den Status. Die manuelle Aktivierung ist eine administrative Ausnahme und startet kein Abonnement.",
     "activationUnconfirmed": "Die Antwort konnte nicht bestätigt werden. Die Änderung wurde möglicherweise übernommen. Laden Sie die Seite neu und prüfen Sie den Status, bevor Sie fortfahren.",
-    "reloadStatus": "Neu laden und Status prüfen"
+    "reloadStatus": "Neu laden und Status prüfen",
+    "hosted": {
+      "title": "Abonnement des Geschäfts",
+      "trial": "Die kostenlose Testphase endet am {date}. Sie zahlen nur, wenn Sie ein Abo abschließen.",
+      "offer": "{price} pro Monat und Geschäft zzgl. MwSt. Stripe zeigt Betrag und Zahlungsdatum vor der Bestätigung an.",
+      "country": "Wählen Sie im Geschäftsprofil das Land aus, um den Preis zu sehen und ein Abo abzuschließen.",
+      "free": "Im kostenlosen Tarif sind neue Annahmen und Artikel gesperrt. Sie können vorhandene Ware verkaufen, Retouren bearbeiten, Auszahlungen vornehmen und Daten exportieren.",
+      "booked": "Das Abo wurde abgeschlossen. Die erste Zahlung ist für den {date} geplant.",
+      "grace": "Aktualisieren Sie Ihre Zahlungsmethode bis zum {date}, um weiterhin Ware annehmen zu können.",
+      "paused": "Neue Annahmen und Artikel sind gesperrt.",
+      "subscribe": "Preis und Bedingungen bei Stripe prüfen",
+      "received": "Vielen Dank. Das Abo erscheint nach der Bestätigung durch Stripe.",
+      "subject": "Die Testphase für {store} endet am {date}",
+      "pending": "Ein Abo oder Zahlungsvorgang ist bereits vorhanden. Laden Sie die Seite neu und prüfen Sie den Status.",
+      "reminder": "Die erste Zahlung für {store} ist für den {date} geplant",
+      "rate": "{price} pro Monat und Geschäft zzgl. MwSt."
+    }
   },
   "reconciliation": {
     "heading": "Abstimmung",

@@ -1,4 +1,6 @@
 import { intlLocale, type Dictionary } from '@/lib/i18n'
+import { NavigationLink as Link } from './navigation-warning'
+import { hostedPrice } from '@/lib/platform/hosted-prices'
 import type { PlanStatus } from '@/lib/engine/plans'
 
 /** The store's plan on the settings page: state, dates and what they mean. */
@@ -20,6 +22,58 @@ export function PlanPanel({
           timeZone: 'Europe/Stockholm',
         })
       : null
+  if (status.hosted && !['closed', 'read_only'].includes(status.state)) {
+    const h = d.hosted
+    const price = hostedPrice(status.country)
+    const canJoin = status.state === 'trial' || status.state === 'free'
+    const first = status.firstPaymentAt && !status.activeUntil
+    return (
+      <section
+        id="subscription"
+        className="card intake-form"
+        aria-label={h.title}
+      >
+        <h2>{h.title}</h2>
+        <p>
+          <strong>{d.states[status.state]}</strong>
+        </p>
+        {status.state === 'trial' && (
+          <p>{h.trial.replace('{date}', date(status.trialEndsAt) ?? '')}</p>
+        )}
+        {canJoin &&
+          (price ? (
+            <p>{h.offer.replace('{price}', price)}</p>
+          ) : (
+            <p>
+              <Link
+                className="text-link"
+                href="/settings?tab=profile#profile-country"
+              >
+                {h.country}
+              </Link>
+            </p>
+          ))}
+        {status.provider === 'stripe' && !canJoin && price && (
+          <p>{h.rate.replace('{price}', price)}</p>
+        )}
+        {first && (
+          <p>{h.booked.replace('{date}', date(status.firstPaymentAt) ?? '')}</p>
+        )}
+        {status.activeUntil && status.state === 'active' && (
+          <p>
+            {d.activeUntil} {date(status.activeUntil)}
+          </p>
+        )}
+        {status.state === 'past_due' && (
+          <p>{h.grace.replace('{date}', date(status.graceEndsAt) ?? '')}</p>
+        )}
+        {(canJoin || status.state === 'past_due' || status.activeUntil) && (
+          <p>{h.free}</p>
+        )}
+        {actions}
+      </section>
+    )
+  }
   const deadline =
     status.state === 'trial'
       ? [d.trialEndsAt, date(status.trialEndsAt)]

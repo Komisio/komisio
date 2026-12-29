@@ -2941,7 +2941,23 @@
     },
     "subscriptionHint": "Butiksägaren startar abonnemanget via Stripe i butiksinställningarna. Statusen uppdateras från Stripe. Manuell aktivering är ett administrativt undantag och startar inget abonnemang.",
     "activationUnconfirmed": "Svaret kunde inte bekräftas. Ändringen kan ha genomförts. Ladda om och kontrollera status innan du gör något mer.",
-    "reloadStatus": "Ladda om och kontrollera status"
+    "reloadStatus": "Ladda om och kontrollera status",
+    "hosted": {
+      "title": "Butikens abonnemang",
+      "trial": "Gratisperioden slutar {date}. Du betalar bara om du själv tecknar ett abonnemang.",
+      "offer": "{price} per månad och butik, exkl. moms. Stripe visar belopp och betalningsdatum innan du godkänner.",
+      "country": "Ange land i butiksprofilen för att se priset och teckna abonnemang.",
+      "free": "På gratisnivån pausas nya inlämningar och varor. Du kan sälja befintligt lager, hantera returer, göra utbetalningar och exportera uppgifter.",
+      "booked": "Abonnemanget är tecknat. Första betalningen är planerad till {date}.",
+      "grace": "Uppdatera betalsättet senast {date} för att undvika att nya inlämningar pausas.",
+      "paused": "Nya inlämningar och varor är pausade.",
+      "subscribe": "Se pris och villkor hos Stripe",
+      "received": "Tack. Abonnemanget visas när Stripe har bekräftat det.",
+      "subject": "Gratisperioden för {store} slutar {date}",
+      "pending": "Ett abonnemang eller ett betalningsförsök finns redan. Uppdatera sidan och kontrollera status.",
+      "reminder": "Första betalningen för {store} är planerad till {date}",
+      "rate": "{price} per månad och butik, exkl. moms."
+    }
   },
   "reconciliation": {
     "heading": "Avstämning",

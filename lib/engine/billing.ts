@@ -6,11 +6,13 @@ import {
   creditsPurchase,
   mapStripeEvent,
   stripeConfigured,
+  hostedCheckoutConfigured,
   stripeAutomaticTax,
   taxSummary,
   type StripeEnvironment,
   type StripeEvent,
 } from '../../extensions/stripe/api'
+import { readPlanStatus } from './plans'
 import { automationIdentity } from './automation'
 import { supabaseEnv } from '../supabase/env'
 
@@ -35,8 +37,31 @@ export async function startCheckout(
   const tenantId = z.uuid().parse(tenantInput)
   await requireOwner(client, tenantId)
   if (!stripeConfigured(env)) throw new Error('STRIPE_NOT_CONFIGURED')
+  const status = await readPlanStatus(client, tenantId)
+  if (!status?.billing || status.state === 'closed')
+    throw new Error('BILLING_DISABLED')
   let customerId: string | null = null
-  if (stripeAutomaticTax(env)) {
+  let hosted
+  if (status.hosted) {
+    if (!status.country) throw new Error('BILLING_COUNTRY_REQUIRED')
+    if (!hostedCheckoutConfigured(env, status.country))
+      throw new Error('STRIPE_NOT_CONFIGURED')
+    const result = await client.rpc('reserve_hosted_checkout', {
+      p_tenant: tenantId,
+    })
+    if (result.error) throw new Error(result.error.message)
+    hosted = z
+      .object({
+        country: z.string(),
+        nonce: z.uuid(),
+        expires: z.number().int().positive(),
+        trialEnd: z.number().int().positive().nullable(),
+        customerId: z.string().nullable(),
+      })
+      .parse(result.data)
+    if (hosted.country !== status.country) throw new Error('CHECKOUT_PENDING')
+    customerId = hosted.customerId
+  } else if (stripeAutomaticTax(env)) {
     const r = await client.rpc('billing_customer', { p_tenant: tenantId })
     if (r.error) throw new Error('FORBIDDEN')
     customerId =
@@ -49,10 +74,13 @@ export async function startCheckout(
       tenantId,
       email,
       customerId,
+      hosted,
       locale,
       successUrl: `${origin}/settings?billing=success`,
       cancelUrl: `${origin}/settings?billing=cancelled`,
-      idempotencyKey: `checkout:${tenantId}:${Math.floor(Date.now() / 60000)}`,
+      idempotencyKey: hosted
+        ? 'checkout:' + tenantId + ':' + hosted.nonce
+        : `checkout:${tenantId}:${Math.floor(Date.now() / 60000)}`,
     },
     http,
   )
@@ -131,6 +159,13 @@ export async function applyStripeEvent(
     p_outcome: mapped.outcome,
     p_period_end: mapped.periodEnd,
     p_detail: {
+      ...(event.created ? { created: event.created } : {}),
+      ...(z.uuid().safeParse(event.data.object.metadata?.checkout_nonce).success
+        ? { checkoutNonce: event.data.object.metadata?.checkout_nonce }
+        : {}),
+      ...(event.data.object.payment_status
+        ? { paymentStatus: event.data.object.payment_status }
+        : {}),
       status: event.data.object.status ?? null,
       ...taxSummary(event),
     },
@@ -152,6 +187,9 @@ export const billingErrorCodes = [
   'STRIPE_CUSTOMER_ADDRESS_CONFLICT',
   'NO_CUSTOMER',
   'BILLING_DISABLED',
+  'SUBSCRIPTION_EXISTS',
+  'BILLING_COUNTRY_REQUIRED',
+  'CHECKOUT_PENDING',
   'BILLING_ACTOR_UNAVAILABLE',
 ] as const
 export function billingErrorCode(message: string) {

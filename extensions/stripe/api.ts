@@ -6,6 +6,11 @@ import {
   type CreditCurrency,
 } from '../../lib/platform/credit-prices'
 import { boundedJson } from '../../lib/http/bounded-json'
+import {
+  hostedCurrency,
+  hostedPrices,
+  type HostedCurrency,
+} from '../../lib/platform/hosted-prices'
 import { storeCountries } from '../../lib/platform/countries'
 
 // Stripe over plain fetch: hosted Checkout for the subscription, the
@@ -63,14 +68,57 @@ const priceSchema = z.object({
   tax_behavior: z.unknown().optional(),
 })
 
+function subscriptionPriceId(env: StripeEnvironment, currency: HostedCurrency) {
+  return currency === 'SEK'
+    ? env.STRIPE_PRICE_ID
+    : env['STRIPE_PRICE_ID_' + currency]
+}
+
+export function hostedCheckoutConfigured(
+  env: StripeEnvironment,
+  country?: string | null,
+) {
+  const currency = hostedCurrency(country)
+  return (
+    !!currency &&
+    (env.KOMISIO_ENVIRONMENT !== 'production' || stripeMode(env) === 'live') &&
+    stripeConfigured(env) &&
+    stripeAutomaticTax(env) &&
+    stripeWebhookConfigured(env) &&
+    /^price_[A-Za-z0-9]{8,}$/.test(subscriptionPriceId(env, currency) ?? '')
+  )
+}
+
 async function checkTaxSubscription(
   env: StripeEnvironment,
   customerId: string | null | undefined,
   http: typeof fetch,
+  currency?: HostedCurrency,
 ) {
-  const price = priceSchema.parse(
-    await stripeGet(env, `/prices/${env.STRIPE_PRICE_ID}`, http),
+  const priceId = currency
+    ? subscriptionPriceId(env, currency)
+    : env.STRIPE_PRICE_ID
+  const raw = await stripeGet(env, '/prices/' + priceId, http)
+  const price = priceSchema.parse(raw)
+  if (
+    currency &&
+    !z
+      .object({
+        id: z.literal(priceId!),
+        currency: z.literal(currency.toLowerCase()),
+        unit_amount: z.literal(hostedPrices[currency]),
+        billing_scheme: z.literal('per_unit'),
+        transform_quantity: z.null().optional(),
+        recurring: z.object({
+          interval: z.literal('month'),
+          interval_count: z.literal(1),
+          usage_type: z.literal('licensed'),
+          trial_period_days: z.null().optional(),
+        }),
+      })
+      .safeParse(raw).success
   )
+    throw new Error('STRIPE_NOT_CONFIGURED')
   if (price.tax_behavior !== 'exclusive')
     throw new Error('STRIPE_TAX_MISCONFIGURED')
   if (!price.active || price.type !== 'recurring')
@@ -89,6 +137,20 @@ async function checkTaxSubscription(
     .parse(await stripeGet(env, `/customers/${customerId}`, http))
   if (customer.shipping?.address)
     throw new Error('STRIPE_CUSTOMER_ADDRESS_CONFLICT')
+  // An expired local grace period is not proof of provider cancellation.
+  // An existing subscriber must resolve payment in the portal.
+  if (currency) {
+    const subscriptions = z
+      .object({ data: z.array(z.unknown()) })
+      .parse(
+        await stripeGet(
+          env,
+          '/subscriptions?customer=' + customerId + '&limit=1',
+          http,
+        ),
+      )
+    if (subscriptions.data.length) throw new Error('SUBSCRIPTION_EXISTS')
+  }
 }
 
 /** Configured, and a live key only where the deployment is production. */
@@ -190,18 +252,52 @@ export async function createCheckoutSession(
     idempotencyKey: string
     locale?: string
     customerId?: string | null
+    hosted?: {
+      country: string
+      nonce: string
+      expires: number
+      trialEnd: number | null
+    }
   },
   http: typeof fetch = globalThis.fetch,
 ) {
   if (!stripeConfigured(env)) throw new Error('STRIPE_NOT_CONFIGURED')
   const automaticTax = stripeAutomaticTax(env)
-  if (automaticTax) await checkTaxSubscription(env, input.customerId, http)
+  const hosted = input.hosted
+  const currency = hostedCurrency(hosted?.country)
+  if (hosted && (!currency || !hostedCheckoutConfigured(env, hosted.country)))
+    throw new Error('STRIPE_NOT_CONFIGURED')
+  if (automaticTax)
+    await checkTaxSubscription(
+      env,
+      input.customerId,
+      http,
+      currency ?? undefined,
+    )
+  const metadata = {
+    tenant_id: input.tenantId,
+    ...(hosted ? { checkout_nonce: hosted.nonce } : {}),
+  }
   const data = await stripePost(
     env,
     '/checkout/sessions',
     {
       mode: 'subscription',
-      line_items: [{ price: env.STRIPE_PRICE_ID, quantity: 1 }],
+      line_items: [
+        {
+          price: currency
+            ? subscriptionPriceId(env, currency)
+            : env.STRIPE_PRICE_ID,
+          quantity: 1,
+        },
+      ],
+      ...(hosted && currency
+        ? {
+            currency: currency.toLowerCase(),
+            expires_at: hosted.expires,
+            payment_method_collection: 'always',
+          }
+        : {}),
       client_reference_id: input.tenantId,
       ...(automaticTax && input.customerId
         ? {
@@ -214,8 +310,11 @@ export async function createCheckoutSession(
       locale: stripeLocale(input.locale),
       billing_address_collection: 'required',
       tax_id_collection: { enabled: true },
-      subscription_data: { metadata: { tenant_id: input.tenantId } },
-      metadata: { tenant_id: input.tenantId },
+      subscription_data: {
+        metadata,
+        ...(hosted?.trialEnd ? { trial_end: hosted.trialEnd } : {}),
+      },
+      metadata,
       ...(automaticTax ? { automatic_tax: { enabled: true } } : {}),
     },
     input.idempotencyKey,
@@ -371,6 +470,8 @@ const customerOrId = z
   .nullable()
   .optional()
 export const stripeEvent = z.object({
+  created: z.number().int().positive().optional(),
+  livemode: z.boolean().optional(),
   id: z.string().min(1).max(100),
   type: z.string().min(1).max(100),
   data: z.object({
@@ -384,6 +485,21 @@ export const stripeEvent = z.object({
         status: z.string().nullable().optional(),
         cancel_at_period_end: z.boolean().nullable().optional(),
         current_period_end: z.number().nullable().optional(),
+        payment_status: z.string().nullable().optional(),
+        parent: z
+          .object({
+            subscription_details: z
+              .object({ subscription: idOrObject })
+              .nullish(),
+          })
+          .nullish(),
+        items: z
+          .object({
+            data: z.array(
+              z.object({ current_period_end: z.number().optional() }),
+            ),
+          })
+          .optional(),
         mode: z.string().nullable().optional(),
         metadata: z.record(z.string(), z.string()).nullable().optional(),
       })
@@ -532,6 +648,7 @@ export type BillingOutcome =
 /** Pure: which plan outcome an event means, and the ids that name the store. */
 export function mapStripeEvent(event: StripeEvent) {
   const o = event.data.object
+  const periodEnd = o.current_period_end ?? o.items?.data[0]?.current_period_end
   const tenantId = o.metadata?.tenant_id ?? o.client_reference_id ?? null
   const base = {
     eventId: event.id,
@@ -543,10 +660,10 @@ export function mapStripeEvent(event: StripeEvent) {
         : (o.customer ?? null),
     subscriptionId: event.type.startsWith('customer.subscription.')
       ? (o.id ?? null)
-      : (o.subscription ?? null),
-    periodEnd: o.current_period_end
-      ? new Date(o.current_period_end * 1000).toISOString()
-      : null,
+      : (o.subscription ??
+        o.parent?.subscription_details?.subscription ??
+        null),
+    periodEnd: periodEnd ? new Date(periodEnd * 1000).toISOString() : null,
   }
   let outcome: BillingOutcome = 'none'
   switch (event.type) {

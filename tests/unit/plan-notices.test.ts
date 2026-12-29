@@ -74,3 +74,63 @@ describe('plan notices', () => {
     ])
   })
 })
+
+describe('hosted notices', () => {
+  it.each([
+    ['SE', '299 SEK'],
+    ['NO', '299 NOK'],
+    ['DK', '198 DKK'],
+    ['FI', '26 EUR'],
+    ['PL', '26 EUR'],
+    ['AU', '31 USD'],
+    ['US', '31 USD'],
+  ])(
+    'shows the fixed price for %s regardless of UI language',
+    (country, price) => {
+      for (const locale of ['sv', 'no', 'en', 'dk', 'fi', 'de', 'it', 'es']) {
+        const result = renderNotice(
+          {
+            ...notice,
+            locale,
+            kind: 'trial_start',
+            hosted: true,
+            country,
+            deadline: '2027-01-31T23:00:00Z',
+          },
+          'https://app.example.test',
+        )
+        expect(result.text).toContain(price)
+        expect(result.text).toContain('/settings?tab=store#subscription')
+        expect(result.text + result.subject).not.toContain('{')
+        if (locale === 'sv') expect(result.text).toContain('2027-02-01')
+      }
+    },
+  )
+  it('asks for a missing country without assuming a price or a charge', () => {
+    for (const kind of [
+      'trial_start',
+      'trial_week',
+      'trial_tomorrow',
+      'trial_ended',
+    ] as const) {
+      const msg = renderNotice(
+        { ...notice, hosted: true, kind, country: null },
+        'https://app.example.test',
+      )
+      expect(msg.text).toContain('Ange land')
+      expect(msg.text).toContain('befintligt lager')
+      expect(msg.text).not.toMatch(/299|USD|EUR|SEK/)
+    }
+  })
+})
+
+it('distinguishes a confirmed upcoming charge from an optional trial', () => {
+  const r = renderNotice(
+    { ...notice, kind: 'first_charge', country: 'FI', hosted: true },
+    'https://app.example.test',
+  )
+  expect(r.subject).toContain('Första betalningen')
+  expect(r.text).toContain('26 EUR')
+  expect(r.text).toContain('Hantera prenumeration')
+  expect(r.text).not.toContain('om du själv')
+})

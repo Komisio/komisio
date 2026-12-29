@@ -14,6 +14,10 @@ export const planStates = [
 ] as const
 export const planStatus = z.object({
   billing: z.boolean(),
+  hosted: z.boolean().optional(),
+  country: z.string().nullable().optional(),
+  firstPaymentAt: z.string().nullable().optional(),
+  intakeBlocked: z.boolean().optional(),
   state: z.enum(planStates),
   writable: z.boolean(),
   provider: z.enum(['none', 'manual', 'stripe']).optional(),

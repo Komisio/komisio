@@ -2941,7 +2941,23 @@
     },
     "subscriptionHint": "Il proprietario avvia un abbonamento tramite Stripe nelle impostazioni del negozio. Stripe aggiorna lo stato. L’attivazione manuale è un’eccezione amministrativa e non avvia un abbonamento.",
     "activationUnconfirmed": "Impossibile confermare la risposta. La modifica potrebbe essere stata applicata. Ricarica e verifica lo stato prima di procedere.",
-    "reloadStatus": "Ricarica e verifica lo stato"
+    "reloadStatus": "Ricarica e verifica lo stato",
+    "hosted": {
+      "title": "Abbonamento del negozio",
+      "trial": "Il periodo gratuito termina il {date}. Paghi solo se sottoscrivi un abbonamento.",
+      "offer": "{price} al mese per negozio, IVA esclusa. Stripe mostra importo e data del pagamento prima della conferma.",
+      "country": "Indica il paese nel profilo del negozio per vedere il prezzo e abbonarti.",
+      "free": "Il piano gratuito sospende le nuove consegne e i nuovi articoli. Puoi vendere le giacenze, gestire resi, pagare i venditori ed esportare i dati.",
+      "booked": "Abbonamento confermato. Il primo pagamento è previsto per il {date}.",
+      "grace": "Aggiorna il metodo di pagamento entro il {date} per continuare a ricevere articoli.",
+      "paused": "Nuove consegne e nuovi articoli sono sospesi.",
+      "subscribe": "Vedi prezzo e condizioni su Stripe",
+      "received": "Grazie. L’abbonamento sarà visibile dopo la conferma di Stripe.",
+      "subject": "Il periodo gratuito di {store} termina il {date}",
+      "pending": "Esiste già un abbonamento o un tentativo di pagamento. Ricarica e verifica lo stato.",
+      "reminder": "Il primo pagamento di {store} è previsto per il {date}",
+      "rate": "{price} al mese per negozio, IVA esclusa."
+    }
   },
   "reconciliation": {
     "heading": "Riconciliazione",

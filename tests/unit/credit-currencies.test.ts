@@ -18,6 +18,8 @@ import {
 } from '../../lib/engine/store-profile'
 
 const env = {
+  KOMISIO_STRIPE_CREDIT_PURCHASES: 'true',
+  STRIPE_WEBHOOK_SECRET: 'whsec_synthetic000000',
   STRIPE_SECRET_KEY: 'sk_test_synthetic00000000',
   STRIPE_PRICE_ID: 'price_plan12345678',
   STRIPE_CREDITS_PRICE_ID: 'price_sek12345678',
@@ -171,10 +173,17 @@ describe('fixed credit currencies', () => {
         type: 'checkout.session.completed',
         data: {
           object: {
+            id: 'cs_test_credit2',
+            payment_status: 'paid',
+            status: 'complete',
+            amount_subtotal: 900,
+            client_reference_id: tenant,
             mode: 'payment',
             currency: 'eur',
             amount_total: 900,
             metadata: {
+              payment_currency: 'EUR',
+              payment_amount_minor: '900',
               kind: 'ai_credits',
               tenant_id: tenant,
               amount_ore: '10000',

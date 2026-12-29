@@ -14,10 +14,13 @@ Before enabling it, verify these settings in an isolated Stripe test account.
   EUR 26 and USD 31 respectively. Enable `KOMISIO_STRIPE_AUTOMATIC_TAX`
   only after configuring Stripe Tax. Keep AI credit prices separate.
 - Prefer a restricted server key for Checkout Sessions and customer portal sessions.
-  Allow reads of prices, customers and subscriptions. Store the webhook signing
+  Allow reads of prices, customers, subscriptions and portal configurations. Store the webhook signing
   secret separately. Live keys are rejected outside production.
 - Configure Checkout and the customer portal for payment methods, invoices
-  and cancellation. Keep plan changes and trial changes disabled in the portal.
+  and cancellation. Follow the [dedicated portal setup and event list](ONBOARDING-AND-PLANS.md#dedicated-portal-and-activation-order)
+  for hosted subscriptions. Set `STRIPE_PORTAL_CONFIGURATION_ID` per environment.
+  Existing self-hosted credit sellers must opt in to new purchases with
+  `KOMISIO_STRIPE_CREDIT_PURCHASES=true` after webhook verification.
   Use test keys outside production. Production subscription Checkout requires
   a live key. Route signed Checkout completion, subscription creation, updates
   and deletion, invoice payment and payment failure to `/api/billing/webhook`.

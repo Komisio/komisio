@@ -94,8 +94,11 @@ Missing or invalid optional facts are null; zero remains zero. Unknown reverse
 charge is null, not an inference from country, ID presence or amount.
 Komisio stores no address or VAT ID value in these events. Stripe remains
 the invoice and tax-record source.
-The signed webhook, billing actor, existing event IDs and database replay
-handling remain unchanged. No new table or retention rule is introduced.
+The signed webhook retains the billing actor and event IDs. Credit purchases
+also store a fingerprint of the paid Checkout session for replay protection.
+Delayed successes retain the same bounded tax facts as immediate purchases.
+See the [activation order](ONBOARDING-AND-PLANS.md#dedicated-portal-and-activation-order)
+before enabling purchases.
 Requests pin Stripe API `2024-06-20`. Verify webhook payloads for the endpoint's
 configured version independently. EU VAT snapshot events have also been
 tested with `2026-01-28.clover` in a sandbox.

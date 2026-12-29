@@ -30,7 +30,7 @@ set local "request.jwt.claims"='{"sub":"f0000000-0000-4000-8000-000000009123","r
 select record_billing_event('evt_vatPlan','checkout.session.completed',current_setting('test.vat')::uuid,'cus_vat','sub_vat','active',null,'{}');
 select record_stripe_vat('evt_late','created',30,false,current_setting('test.customer'),repeat('b',64),'pending');
 select record_stripe_vat('evt_old','updated',20,false,current_setting('test.customer'),repeat('b',64),'verified');
-select record_ai_credit_purchase('evt_vatPack',current_setting('test.pack')::uuid,10000,jsonb_build_object('stripeCustomerRef',repeat('d',64)));
+select record_ai_credit_purchase('evt_vatPack',current_setting('test.pack')::uuid,10000,jsonb_build_object('stripeCustomerRef',repeat('d',64),'paymentStatus','paid','stripeCheckoutRef',repeat('c',64)));
 select record_stripe_vat('evt_pack','created',32,false,repeat('d',64),repeat('e',64),'pending');
 set local "request.jwt.claims"='{"sub":"f0000000-0000-4000-8000-000000009122","role":"authenticated"}';
 select is(jsonb_array_length(host_vat_reviews()),2,'only linked, unresolved checks');

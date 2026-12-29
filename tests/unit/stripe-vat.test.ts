@@ -37,7 +37,10 @@ function incoming(change: string, extra: Record<string, unknown> = {}) {
   })
 }
 function actor() {
-  const rpc = vi.fn(async () => ({ error: null, data: { replayed: false } }))
+  const rpc = vi.fn(async () => ({
+    error: null,
+    data: { replayed: false, matched: true },
+  }))
   return { rpc, client: { rpc } as unknown as SupabaseClient }
 }
 const digest = (s: string) => createHash('sha256').update(s).digest('hex')
@@ -110,10 +113,17 @@ describe('EU VAT verification', () => {
         type: 'checkout.session.completed',
         data: {
           object: {
+            id: 'cs_test_pack3',
+            amount_subtotal: 10000,
+            currency: 'sek',
+            status: 'complete',
+            client_reference_id: tenant,
             mode: 'payment',
             customer: 'cus_synthetic',
             payment_status: 'paid',
             metadata: {
+              payment_currency: 'SEK',
+              payment_amount_minor: '10000',
               kind: 'ai_credits',
               tenant_id: tenant,
               amount_ore: '10000',

@@ -1,3 +1,4 @@
+import { portalFixture } from '../helpers/stripe-portal'
 import { createHmac } from 'node:crypto'
 import { describe, expect, it, vi } from 'vitest'
 import type { SupabaseClient } from '@supabase/supabase-js'
@@ -21,6 +22,7 @@ import {
 } from '../../lib/engine/billing'
 
 const env = {
+  STRIPE_PORTAL_CONFIGURATION_ID: portalFixture.id,
   STRIPE_SECRET_KEY: 'sk_test_synthetic00000000',
   STRIPE_PRICE_ID: 'price_synthetic0000',
   STRIPE_WEBHOOK_SECRET: 'whsec_synthetic0000',
@@ -665,6 +667,7 @@ describe('hosted subscriptions', () => {
     const http = vi
       .fn<typeof fetch>()
       .mockResolvedValueOnce(Response.json(price))
+      .mockResolvedValueOnce(Response.json(portalFixture))
       .mockResolvedValueOnce(Response.json(checkoutResult))
     await startCheckout(
       owner('DK'),
@@ -678,7 +681,11 @@ describe('hosted subscriptions', () => {
     expect(http.mock.calls[0][0]).toBe(
       'https://api.stripe.com/v1/prices/' + price.id,
     )
-    const init = http.mock.calls[1][1]!
+    expect(http.mock.calls[1][0]).toBe(
+      'https://api.stripe.com/v1/billing_portal/configurations/' +
+        portalFixture.id,
+    )
+    const init = http.mock.calls[2][1]!
     const body = new URLSearchParams(String(init.body))
     expect(body.get('currency')).toBe('dkk')
     expect(body.get('line_items[0][price]')).toBe(price.id)
@@ -694,6 +701,18 @@ describe('hosted subscriptions', () => {
     expect(new Headers(init.headers).get('idempotency-key')).toBe(
       'checkout:' + tenant + ':' + hosted.nonce,
     )
+  })
+  it('blocks new hosted subscriptions if the selected portal was changed to the default', async () => {
+    const http = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json(price))
+      .mockResolvedValueOnce(
+        Response.json({ ...portalFixture, is_default: true }),
+      )
+    await expect(
+      createCheckoutSession(config, { ...checkoutInput, hosted }, http),
+    ).rejects.toThrow('STRIPE_NOT_CONFIGURED')
+    expect(http).toHaveBeenCalledTimes(2)
   })
   it.each([
     { currency: 'sek' },

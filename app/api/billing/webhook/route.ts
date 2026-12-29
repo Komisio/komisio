@@ -10,7 +10,7 @@ import { applyStripeEvent, billingActorClient } from '@/lib/engine/billing'
 /**
  * Stripe webhook. The signature is checked against the raw body before
  * anything is parsed; the outcome is recorded by the billing actor, once per
- * event id. Unknown event types are acknowledged and recorded as no change.
+ * event id and, for credit packs, once per paid Checkout session.
  */
 export async function POST(request: Request) {
   const reply = (body: object, status = 200) =>

@@ -15,7 +15,7 @@ import { storeCountries } from '../../lib/platform/countries'
 
 // Stripe over plain fetch: hosted Checkout for the subscription, the
 // customer portal for everything after, and signed webhooks for the
-// outcomes. Prices and tax live in Stripe; Komisio holds three settings.
+// outcomes. Prices and tax live in Stripe.
 export type StripeEnvironment = Record<string, string | undefined>
 const API = 'https://api.stripe.com/v1'
 
@@ -85,6 +85,7 @@ export function hostedCheckoutConfigured(
     stripeConfigured(env) &&
     stripeAutomaticTax(env) &&
     stripeWebhookConfigured(env) &&
+    stripePortalConfigured(env) &&
     /^price_[A-Za-z0-9]{8,}$/.test(subscriptionPriceId(env, currency) ?? '')
   )
 }
@@ -173,6 +174,10 @@ export function stripeCreditsConfigured(
   currency: CreditCurrency = 'SEK',
 ) {
   return (
+    env.KOMISIO_STRIPE_CREDIT_PURCHASES === 'true' &&
+    stripeWebhookConfigured(env) &&
+    (env.KOMISIO_ENVIRONMENT !== 'production' ||
+      (stripeMode(env) === 'live' && stripeAutomaticTax(env))) &&
     stripeConfigured(env) &&
     /^price_[A-Za-z0-9]{8,}$/.test(creditsPriceId(env, currency) ?? '')
   )
@@ -269,6 +274,7 @@ export async function createCheckoutSession(
       http,
       currency ?? undefined,
     )
+  if (hosted) await checkPortalPolicy(env, http)
   const metadata = {
     tenant_id: input.tenantId,
     ...(hosted ? { checkout_nonce: hosted.nonce } : {}),
@@ -386,38 +392,148 @@ export async function createCreditsCheckoutSession(
   )
   return session.parse(data)
 }
-/** Pure: a completed credits purchase in an event, or null. */
+const creditPaymentEvents = new Set([
+  'checkout.session.completed',
+  'checkout.session.async_payment_succeeded',
+  'checkout.session.async_payment_failed',
+])
+
+// Keep unpaid, failed and malformed one-time purchases out of the plan engine.
+export function isCreditCheckout(event: StripeEvent) {
+  const o = event.data.object
+  return (
+    creditPaymentEvents.has(event.type) &&
+    (o.mode === 'payment' || o.metadata?.kind === 'ai_credits')
+  )
+}
+
+/** Both immediate and delayed settlement must name the same complete, paid pack.
+ * Use its pre-tax subtotal. Taxes never change the credit grant. */
 export function creditsPurchase(event: StripeEvent) {
   const o = event.data.object
+  const meta = o.metadata
   if (
-    event.type !== 'checkout.session.completed' ||
+    !isCreditCheckout(event) ||
+    event.type === 'checkout.session.async_payment_failed' ||
     o.mode !== 'payment' ||
-    o.metadata?.kind !== 'ai_credits'
+    meta?.kind !== 'ai_credits' ||
+    o.status !== 'complete' ||
+    o.payment_status !== 'paid' ||
+    !o.id ||
+    !/^cs_(test|live)_[A-Za-z0-9]{1,200}$/.test(o.id) ||
+    (typeof event.livemode === 'boolean' &&
+      event.livemode !== o.id.startsWith('cs_live_')) ||
+    !z.uuid().safeParse(meta.tenant_id).success ||
+    o.client_reference_id !== meta.tenant_id ||
+    meta.amount_ore !== String(creditPackOre) ||
+    !Object.hasOwn(creditPrices, meta.payment_currency)
   )
     return null
-  const tenantId = o.metadata.tenant_id ?? o.client_reference_id ?? ''
-  const amountOre = Number(o.metadata.amount_ore ?? '')
+  const expected = creditPrices[meta.payment_currency as CreditCurrency]
   if (
-    !/^[0-9a-f-]{36}$/.test(tenantId) ||
-    !Number.isInteger(amountOre) ||
-    amountOre <= 0
+    o.currency !== expected.currency.toLowerCase() ||
+    meta.payment_amount_minor !== String(expected.amountMinor) ||
+    o.amount_subtotal !== expected.amountMinor
   )
     return null
-  return { eventId: event.id, tenantId, amountOre }
+  return {
+    eventId: event.id,
+    tenantId: meta.tenant_id,
+    amountOre: creditPackOre,
+    checkoutRef: fingerprint(o.id),
+  }
 }
+
+export function stripePortalConfigured(env: StripeEnvironment) {
+  return /^bpc_[A-Za-z0-9]{8,}$/.test(env.STRIPE_PORTAL_CONFIGURATION_ID ?? '')
+}
+
+// Reject drift before redirecting an owner. A default portal may expose
+// unrelated products or allow changes that end a free trial immediately.
+const portalPolicy = z.object({
+  metadata: z.object({
+    service: z.literal('komisio'),
+    role: z.literal('store_portal_v1'),
+  }),
+  login_page: z.object({ enabled: z.literal(false) }),
+  active: z.literal(true),
+  is_default: z.literal(false),
+  livemode: z.boolean(),
+  id: z.string(),
+  features: z.object({
+    invoice_history: z.object({ enabled: z.literal(true) }),
+    payment_method_update: z.object({ enabled: z.literal(true) }),
+    customer_update: z.object({
+      enabled: z.literal(true),
+      allowed_updates: z
+        .array(z.enum(['address', 'tax_id']))
+        .length(2)
+        .refine((fields) => new Set(fields).size === 2),
+    }),
+    subscription_cancel: z.object({
+      enabled: z.literal(true),
+      mode: z.literal('at_period_end'),
+      proration_behavior: z.literal('none'),
+    }),
+    subscription_update: z.object({ enabled: z.literal(false) }),
+    subscription_pause: z.object({ enabled: z.literal(false) }).optional(),
+  }),
+})
+
+async function checkPortalPolicy(env: StripeEnvironment, http: typeof fetch) {
+  const configuration = env.STRIPE_PORTAL_CONFIGURATION_ID
+  if (!stripePortalConfigured(env)) throw new Error('STRIPE_NOT_CONFIGURED')
+  const result = portalPolicy.safeParse(
+    await stripeGet(
+      env,
+      '/billing_portal/configurations/' + configuration,
+      http,
+    ),
+  )
+  if (
+    !result.success ||
+    result.data.id !== configuration ||
+    result.data.livemode !== (stripeMode(env) === 'live')
+  )
+    throw new Error('STRIPE_NOT_CONFIGURED')
+}
+
 export async function createPortalSession(
   env: StripeEnvironment,
-  input: { customerId: string; returnUrl: string; idempotencyKey: string },
+  input: {
+    customerId: string
+    hosted: boolean
+    returnUrl: string
+    idempotencyKey: string
+  },
   http: typeof fetch = globalThis.fetch,
 ) {
   if (!stripeConfigured(env)) throw new Error('STRIPE_NOT_CONFIGURED')
+  const configuration = env.STRIPE_PORTAL_CONFIGURATION_ID
+  if (input.hosted || configuration) await checkPortalPolicy(env, http)
   const data = await stripePost(
     env,
     '/billing_portal/sessions',
-    { customer: input.customerId, return_url: input.returnUrl },
-    input.idempotencyKey,
+    {
+      customer: input.customerId,
+      return_url: input.returnUrl,
+      configuration: configuration || undefined,
+    },
+    configuration
+      ? input.idempotencyKey + ':' + configuration
+      : input.idempotencyKey,
     http,
   )
+  if (
+    configuration &&
+    !z
+      .object({
+        configuration: z.literal(configuration),
+        customer: z.literal(input.customerId),
+      })
+      .safeParse(data).success
+  )
+    throw new Error('STRIPE_REQUEST_FAILED')
   return session.parse(data)
 }
 
@@ -650,10 +766,16 @@ const taxFields = z
 
 /** Only provider facts, never a rate calculation or an inference from country/VAT ID. */
 export function taxSummary(event: StripeEvent) {
-  if (!['checkout.session.completed', 'invoice.paid'].includes(event.type))
+  if (
+    ![
+      'checkout.session.completed',
+      'checkout.session.async_payment_succeeded',
+      'invoice.paid',
+    ].includes(event.type)
+  )
     return {}
   const o = taxFields.parse(event.data.object)
-  const checkout = event.type === 'checkout.session.completed'
+  const checkout = event.type.startsWith('checkout.session.')
   const amounts = checkout
     ? o.total_details?.breakdown?.taxes
     : o.total_tax_amounts

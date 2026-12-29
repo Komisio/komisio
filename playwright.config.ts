@@ -39,6 +39,8 @@ export default defineConfig({
         STRIPE_CREDITS_PRICE_ID: 'price_syntheticbrowsercredits',
         STRIPE_PRICE_ID_EUR: 'price_syntheticbrowserplaneur',
         STRIPE_CREDITS_PRICE_ID_EUR: 'price_syntheticbrowsercreditseur',
+        KOMISIO_STRIPE_CREDIT_PURCHASES: 'true',
+        STRIPE_PORTAL_CONFIGURATION_ID: 'bpc_syntheticbrowserportal',
         STRIPE_WEBHOOK_SECRET: 'whsec_syntheticbrowserfixture',
         KOMISIO_STRIPE_AUTOMATIC_TAX: 'true',
         SELLER_ACCOUNT_DELIVERY: 'auth',

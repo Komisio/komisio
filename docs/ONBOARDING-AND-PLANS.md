@@ -4,6 +4,55 @@ Self-hosting does not require a paid plan. Operators can configure billing and
 AI credits separately. See [PRICING.md](PRICING.md) for current credit behavior
 and [STRIPE-TAX.md](STRIPE-TAX.md) for tax configuration.
 
+## Dedicated portal and activation order
+
+Use a separate configuration in each Stripe environment. Before creating
+one, list configurations and verify that the account already has an agreed
+default. Stripe can make the first configuration the account default and
+refuse to deactivate it. On a new account, have the operator choose a
+neutral default first. Never point hosted subscriptions at the default.
+
+Create or reuse one non-default configuration through Stripe's
+[portal configuration API](https://docs.stripe.com/api/customer_portal/configurations/create).
+Use a provisioning credential separate from the application.
+
+- Set `metadata.service=komisio` and `metadata.role=store_portal_v1`.
+  Keep the configuration active and the public login page disabled.
+- Allow only `address` and `tax_id` for customer updates. Enable payment
+  method updates and invoice history. Disable plan changes and pausing.
+- Enable cancellation with `mode=at_period_end` and
+  `proration_behavior=none`. Test with a trial customer, then verify the
+  original end date and zero amount due today.
+- Save the matching `bpc_…` as `STRIPE_PORTAL_CONFIGURATION_ID`.
+  The server needs read access to that configuration and permission to
+  create portal sessions. Both hosted Checkout and the portal verify the policy and Stripe mode
+  before opening a session. The portal also verifies the returned customer
+  and configuration. If these checks fail,
+  restore the correct settings before retrying. Self-hosters outside
+  hosted billing can omit the ID to keep their existing account portal.
+
+Deploy the database migrations and handler before enabling new event types.
+The receipt constraint leaves old rows intact. During a rolling upgrade the
+old receiver cannot grant packs without the paid receipt fields. Check
+Stripe retries after switching traffic to the new receiver.
+Keep `KOMISIO_STRIPE_CREDIT_PURCHASES=false` throughout setup. Configure
+the signed endpoint for these eleven events in the matching environment.
+
+- `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
+  `checkout.session.async_payment_failed`
+- `customer.subscription.created`, `customer.subscription.updated`,
+  `customer.subscription.deleted`
+- `invoice.paid`, `invoice.payment_failed`
+- `customer.tax_id.created`, `customer.tax_id.updated`, `customer.tax_id.deleted`
+
+Verify the billing actor and signature checks with a sandbox event.
+Exercise paid, pending, failed, delayed and duplicate deliveries. Confirm
+that only paid sessions grant a pack, including when new sales are off.
+Review open legacy sessions and reconcile any purchases recorded by
+older handlers before replaying historical events. Those records only
+carry the event ID. Enable new sales explicitly after verification.
+To pause sales, turn the switch off and keep the signed endpoint running.
+
 ## Stripe configuration
 
 - A store owner presses "Activate the subscription" on the settings page: the
@@ -34,8 +83,8 @@ and [STRIPE-TAX.md](STRIPE-TAX.md) for tax configuration.
   (a platform host of kind `billing`; it cannot activate manually, and
   person hosts cannot record billing events).
 - Migration `20260916040000`; pgTAP 0074; unit tests for the form encoding,
-  signature, event mapping, checkout and the engine call. Without the three
-  Stripe settings nothing changes: the webhook answers 404 and the panel
+  signature, event mapping, checkout and the engine call. Without valid
+  credentials the webhook answers 404 and the panel
   shows the contact note. A live key (`sk_live_`) counts as not configured
   unless `KOMISIO_ENVIRONMENT=production`, so staging can never charge a
   real card.

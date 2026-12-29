@@ -62,6 +62,7 @@ import { BillingActions } from '@/components/platform/billing-actions'
 import {
   stripeConfigured,
   hostedCheckoutConfigured,
+  stripePortalConfigured,
 } from '@/extensions/stripe/api'
 import { readChainOverview } from '@/lib/engine/chains'
 import { ChainPanel } from '@/components/platform/chain-panel'
@@ -679,7 +680,8 @@ export default async function Settings({
                   configured={
                     plan.hosted && ['trial', 'free'].includes(plan.state)
                       ? hostedCheckoutConfigured(process.env, plan.country)
-                      : stripeConfigured(process.env)
+                      : stripeConfigured(process.env) &&
+                        (!plan.hosted || stripePortalConfigured(process.env))
                   }
                   outcome={
                     query.billing === 'success' || query.billing === 'cancelled'

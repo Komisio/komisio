@@ -4,6 +4,7 @@ import {
   createCheckoutSession,
   createPortalSession,
   creditsPurchase,
+  isCreditCheckout,
   mapStripeEvent,
   stripeConfigured,
   hostedCheckoutConfigured,
@@ -105,10 +106,13 @@ export async function openPortal(
     .nullable()
     .parse(r.data)
   if (!customer?.customerId) throw new Error('NO_CUSTOMER')
+  const status = await readPlanStatus(client, tenantId)
+  if (status?.hosted === undefined) throw new Error('STRIPE_NOT_CONFIGURED')
   const session = await createPortalSession(
     env,
     {
       customerId: customer.customerId,
+      hosted: status.hosted,
       returnUrl: `${origin}/settings`,
       idempotencyKey: `portal:${tenantId}:${Math.floor(Date.now() / 60000)}`,
     },
@@ -144,24 +148,36 @@ export async function applyStripeEvent(
     if (result.error) throw new Error(result.error.message)
     return outcome.parse(result.data)
   }
-  const purchase = creditsPurchase(event)
-  if (purchase) {
-    const stripeCustomer =
-      event.data.object.payment_status === 'paid'
-        ? stripeCustomerRef(event)
-        : null
+  // A paused storefront still settles already opened sessions.
+  if (isCreditCheckout(event)) {
+    const purchase = creditsPurchase(event)
+    if (!purchase) {
+      if (
+        event.data.object.metadata?.kind === 'ai_credits' &&
+        event.data.object.payment_status === 'paid' &&
+        event.type !== 'checkout.session.async_payment_failed'
+      )
+        throw new Error('INVALID_PAID_CREDIT_CHECKOUT')
+      return { replayed: false, matched: false }
+    }
+    const stripeCustomer = stripeCustomerRef(event)
     const p = await client.rpc('record_ai_credit_purchase', {
       p_event_id: purchase.eventId,
       p_tenant: purchase.tenantId,
       p_amount_ore: purchase.amountOre,
       p_detail: {
+        paymentStatus: 'paid',
+        stripeCheckoutRef: purchase.checkoutRef,
         ...(stripeCustomer ? { stripeCustomerRef: stripeCustomer } : {}),
         status: event.data.object.status ?? null,
         ...taxSummary(event),
       },
     })
     if (p.error) throw new Error(p.error.message)
-    return outcome.parse(p.data)
+    const result = outcome.parse(p.data)
+    if (!result.replayed && !result.matched)
+      throw new Error('UNMATCHED_PAID_CREDIT_CHECKOUT')
+    return result
   }
   const mapped = mapStripeEvent(event)
   const r = await client.rpc('record_billing_event', {

@@ -19,6 +19,8 @@ import { emptyStoreProfile } from '../../lib/engine/store-profile'
 import { openAIReception } from '../../lib/assistance/openai-reception'
 
 const env = {
+  KOMISIO_STRIPE_CREDIT_PURCHASES: 'true',
+  STRIPE_WEBHOOK_SECRET: 'whsec_synthetic000000',
   STRIPE_SECRET_KEY: 'sk_test_synthetic00000000',
   STRIPE_PRICE_ID: 'price_plan12345678',
   STRIPE_CREDITS_PRICE_ID: 'price_credits12345678',
@@ -39,6 +41,10 @@ describe('AI credits', () => {
         object: {
           mode: 'payment',
           status: 'complete',
+          id: 'cs_test_credit1',
+          payment_status: 'paid',
+          amount_subtotal: 10000,
+          client_reference_id: tenant,
           amount_total: 12500,
           currency: 'sek',
           total_details: { amount_tax: 2500 },
@@ -51,6 +57,8 @@ describe('AI credits', () => {
           metadata: {
             tenant_id: tenant,
             kind: 'ai_credits',
+            payment_currency: 'SEK',
+            payment_amount_minor: '10000',
             amount_ore: '10000',
           },
         },
@@ -64,6 +72,8 @@ describe('AI credits', () => {
       p_tenant: tenant,
       p_amount_ore: 10000,
       p_detail: {
+        paymentStatus: 'paid',
+        stripeCheckoutRef: expect.any(String),
         status: 'complete',
         taxMinor: 2500,
         totalMinor: 12500,
@@ -197,13 +207,18 @@ describe('AI credits', () => {
       type: 'checkout.session.completed',
       data: {
         object: {
-          id: 'cs_9',
+          id: 'cs_test_credit1',
+          payment_status: 'paid',
+          amount_subtotal: 10000,
+          currency: 'sek',
           mode: 'payment',
           status: 'complete',
           client_reference_id: tenant,
           metadata: {
             tenant_id: tenant,
             kind: 'ai_credits',
+            payment_currency: 'SEK',
+            payment_amount_minor: '10000',
             amount_ore: '10000',
           },
         },
@@ -211,6 +226,7 @@ describe('AI credits', () => {
     } as unknown as StripeEvent
     expect(creditsPurchase(event)).toEqual({
       eventId: 'evt_9',
+      checkoutRef: expect.any(String),
       tenantId: tenant,
       amountOre: 10000,
     })
@@ -227,10 +243,12 @@ describe('AI credits', () => {
         p_tenant: tenant,
         p_amount_ore: 10000,
         p_detail: {
+          paymentStatus: 'paid',
+          stripeCheckoutRef: expect.any(String),
           status: 'complete',
           taxMinor: null,
           totalMinor: null,
-          currency: null,
+          currency: 'SEK',
           customerCountry: null,
           reverseCharge: null,
           taxIdType: null,

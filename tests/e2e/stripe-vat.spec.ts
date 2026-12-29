@@ -62,8 +62,8 @@ test('EU prompts accompany both purchases and host alerts clear on deletion', as
         [event, customer, tax],
       )
       await f.db.query(
-        "select record_ai_credit_purchase($1,$2,10000,jsonb_build_object('stripeCustomerRef',$3::text))",
-        [event + 'pack', f.tenant, customer],
+        "select record_ai_credit_purchase($1,$2,10000,jsonb_build_object('stripeCustomerRef',$3::text,'paymentStatus','paid','stripeCheckoutRef',$4::text))",
+        [event + 'pack', f.tenant, customer, ref()],
       )
     })
     await page.goto('/host')

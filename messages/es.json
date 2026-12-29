@@ -520,7 +520,10 @@
     "payoutBankReviewRequired": "Un propietario o administrador debe revisar primero los datos bancarios del vendedor en Pagos.",
     "saleVatRequired": "La venta no se registró porque no se ha elegido el tratamiento del IVA de la tienda. Un propietario o administrador debe elegirlo en los ajustes de la tienda y publicar la política antes de volver a intentarlo.",
     "payoutHistoryReview": "Los justificantes de pagos anteriores requieren conciliación. No vuelva a enviar el mismo pago.",
-    "guaranteeAccountingPending": "La contabilidad de los artículos garantizados está pendiente. El saldo está guardado, pero aún no se pueden crear documentos contables."
+    "guaranteeAccountingPending": "La contabilidad de los artículos garantizados está pendiente. El saldo está guardado, pero aún no se pueden crear documentos contables.",
+    "received": "Entrega recibida",
+    "receiptMeaning": "La recepción confirma la custodia de la tienda. Cada artículo se acepta para la venta por separado.",
+    "receiveNext": "Recibir otra entrega"
   },
   "brand": "Komisio",
   "tagline": "Más espacio para que las cosas vuelvan a vivir.",
@@ -4138,7 +4141,8 @@
     "who": "Elige primero a la persona que entrega los artículos. En Komisio se llama vendedor. Puedes añadirla en el siguiente paso.",
     "priceNow": "Fijar el precio ahora",
     "sortLater": "Recibir ahora y clasificar después",
-    "sameSeller": "Elige un vendedor registrado. Fija los precios ahora o cuando revises la entrega."
+    "sameSeller": "Elige un vendedor registrado. Fija los precios ahora o cuando revises la entrega.",
+    "continueIntake": "Continuar una entrega"
   },
   "auditHint": "Los 12 eventos registrados más recientes de la tienda.",
   "otherActivity": "Otro evento de la tienda",

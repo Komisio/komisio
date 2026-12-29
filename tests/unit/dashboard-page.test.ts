@@ -7,9 +7,14 @@ const mocks = vi.hoisted(() => ({
   context: vi.fn(),
   overview: vi.fn(),
   onboarding: vi.fn(),
+  bags: vi.fn(),
   registrations: vi.fn(),
 }))
 vi.mock('@/lib/platform/context', () => ({ requirePlatform: mocks.context }))
+vi.mock('@/lib/engine/bag-queue', () => ({
+  readBagQueue: mocks.bags,
+  bagQueueHref: () => '/intake?state=open#bag-queue',
+}))
 vi.mock('@/lib/engine/overview', () => ({ readOverview: mocks.overview }))
 vi.mock('@/lib/engine/onboarding', () => ({ readOnboarding: mocks.onboarding }))
 vi.mock('@/lib/engine/seller-registration', () => ({
@@ -46,6 +51,7 @@ beforeEach(() => {
   vi.stubEnv('KOMISIO_INTAKE_ENABLED', 'true')
   mocks.context.mockResolvedValue(context())
   mocks.overview.mockResolvedValue(empty)
+  mocks.bags.mockResolvedValue({ items: [], hasOlder: false })
   mocks.onboarding.mockResolvedValue([
     { key: 'account', done: true, path: '/account' },
   ])
@@ -157,4 +163,15 @@ it('offers actual intake and import instead of empty figures only for a confirme
   expect(renderToStaticMarkup(await Home())).not.toContain(
     'href="/intake/quick"',
   )
+})
+
+it('links multiple open receipts to the filtered queue and never promises nothing is pending on an unknown read', async () => {
+  mocks.bags.mockResolvedValue({ items: [{}, {}], hasOlder: false })
+  expect(renderToStaticMarkup(await Home())).toContain(
+    '/intake?state=open#bag-queue',
+  )
+  mocks.bags.mockRejectedValueOnce(new Error('unavailable'))
+  const html = renderToStaticMarkup(await Home())
+  expect(html).toContain('/intake?state=open#bag-queue')
+  expect(html).not.toContain(dictionary('sv').dashboard.nothingPending)
 })

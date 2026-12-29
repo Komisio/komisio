@@ -520,7 +520,10 @@
     "payoutBankReviewRequired": "En ägare eller administratör behöver granska säljarens kontouppgifter under Utbetalningar först.",
     "saleVatRequired": "Försäljningen registrerades inte eftersom butikens momshantering inte har valts. En ägare eller administratör behöver välja momshantering i Butiksinställningar och publicera policyn innan du försöker igen.",
     "payoutHistoryReview": "Äldre utbetalningsunderlag behöver stämmas av. Skicka inte samma betalning igen.",
-    "guaranteeAccountingPending": "Bokföringen för garantivaror är inte klar. Saldot är sparat, men bokföringsunderlag kan ännu inte skapas."
+    "guaranteeAccountingPending": "Bokföringen för garantivaror är inte klar. Saldot är sparat, men bokföringsunderlag kan ännu inte skapas.",
+    "received": "Inlämning mottagen",
+    "receiptMeaning": "Mottagandet bekräftar att varorna finns i butikens förvar. Varje vara godkänns för försäljning separat.",
+    "receiveNext": "Ta emot nästa inlämning"
   },
   "brand": "Komisio",
   "tagline": "Mer utrymme för det som får nytt liv.",
@@ -4132,7 +4135,8 @@
     "who": "Välj först vem som lämnar in. Den personen kallas säljare i Komisio. Du kan lägga till en ny säljare direkt i nästa steg.",
     "priceNow": "Sätt pris direkt",
     "sortLater": "Ta emot nu, sortera senare",
-    "sameSeller": "Välj en registrerad säljare när du tar emot varorna. Du kan sätta pris direkt eller vänta tills du går igenom inlämningen."
+    "sameSeller": "Välj en registrerad säljare när du tar emot varorna. Du kan sätta pris direkt eller vänta tills du går igenom inlämningen.",
+    "continueIntake": "Fortsätt med en inlämning"
   },
   "auditHint": "De 12 senaste registrerade händelserna i butiken.",
   "otherActivity": "Annan butikshändelse",

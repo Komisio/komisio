@@ -1,3 +1,4 @@
+import { readBagWorkSummary } from '@/lib/engine/bag-work-summary'
 import { WorkspaceTabs } from '@/components/ui/workspace-tabs'
 import { BackLink } from '@/components/platform/back-link'
 import { platformPageMetadata } from '@/lib/platform/page-metadata'
@@ -34,7 +35,8 @@ export default async function BagLabel({
   const printers = await readPrinters(ctx.client, ctx.active!.id)
   const hasPrinter = printers.some((printer) => printer.active)
   const policy = await readStorePolicy(ctx.client, ctx.active!.id)
-  const [version, evidence] = await Promise.all([
+  const [progress, version, evidence] = await Promise.all([
+    readBagWorkSummary(ctx.client, ctx.active!.id, id),
     bag.agreement_version_id
       ? ctx.client
           .from('seller_agreement_versions')
@@ -60,6 +62,31 @@ export default async function BagLabel({
       <BackLink className="text-link no-print" href="/intake">
         {dictionary(ctx.locale).returnNavigation.back}
       </BackLink>
+      <section className="continue-intake no-print">
+        <h2>
+          {d.received} · K-{bag.reference}
+        </h2>
+        <p>{d.receiptMeaning}</p>
+        {progress && (
+          <p>
+            {dictionary(ctx.locale).bagIntake.allRegistered} (
+            {progress.accepted})
+          </p>
+        )}
+        <div className="row wrap">
+          <Link
+            className="btn btn-primary"
+            href={'/intake/bags/' + id + '/inspect'}
+          >
+            {dictionary(ctx.locale).inspection.title} →
+          </Link>
+          {ctx.active!.role !== 'readonly' && (
+            <Link className="btn btn-secondary" href="/intake#bag-receiving">
+              {d.receiveNext}
+            </Link>
+          )}
+        </div>
+      </section>
       <WorkspaceTabs
         id="bag-label"
         label={d.bag}
@@ -107,14 +134,6 @@ export default async function BagLabel({
                       <PrintLabel label={d.browserPrint} />
                     )}
                   </section>
-                </div>
-                <div className="bag-label-next no-print">
-                  <Link
-                    className="text-link"
-                    href={`/intake/bags/${id}/inspect`}
-                  >
-                    {dictionary(ctx.locale).inspection.title} →
-                  </Link>
                 </div>
               </>
             ),

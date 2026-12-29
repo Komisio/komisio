@@ -520,7 +520,10 @@
     "payoutBankReviewRequired": "En ejer eller administrator skal først kontrollere sælgerens kontooplysninger under Udbetalinger.",
     "saleVatRequired": "Salget blev ikke registreret, fordi butikkens momsbehandling ikke er valgt. En ejer eller administrator skal vælge den i Butiksindstillinger og offentliggøre politikken, før du prøver igen.",
     "payoutHistoryReview": "Ældre udbetalingsbilag skal afstemmes. Send ikke samme betaling igen.",
-    "guaranteeAccountingPending": "Bogføring for garantivarer er ikke klar. Saldoen er gemt, men bilag kan endnu ikke oprettes."
+    "guaranteeAccountingPending": "Bogføring for garantivarer er ikke klar. Saldoen er gemt, men bilag kan endnu ikke oprettes.",
+    "received": "Indlevering modtaget",
+    "receiptMeaning": "Modtagelsen bekræfter, at butikken har taget imod varerne. Hver vare godkendes særskilt til salg.",
+    "receiveNext": "Modtag næste indlevering"
   },
   "brand": "Komisio",
   "tagline": "Mere plads til ting, der får nyt liv.",
@@ -4132,7 +4135,8 @@
     "who": "Vælg først den person, der afleverer varerne. I Komisio kaldes personen sælger. Du kan tilføje en ny sælger på næste side.",
     "priceNow": "Sæt pris med det samme",
     "sortLater": "Modtag nu, sortér senere",
-    "sameSeller": "Vælg en registreret sælger ved modtagelse. Sæt pris nu eller ved gennemgang af indleveringen."
+    "sameSeller": "Vælg en registreret sælger ved modtagelse. Sæt pris nu eller ved gennemgang af indleveringen.",
+    "continueIntake": "Fortsæt med en indlevering"
   },
   "auditHint": "De 12 senest registrerede hændelser i butikken.",
   "otherActivity": "Anden butikshændelse",

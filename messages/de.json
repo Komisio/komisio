@@ -520,7 +520,10 @@
     "payoutBankReviewRequired": "Ein Inhaber oder Administrator muss zuerst die Bankdaten des Verkäufers unter Auszahlungen prüfen.",
     "saleVatRequired": "Der Verkauf wurde nicht erfasst, da die Umsatzsteuerbehandlung des Geschäfts noch nicht ausgewählt wurde. Ein Inhaber oder Administrator muss sie in den Geschäftseinstellungen auswählen und die Richtlinie veröffentlichen, bevor du es erneut versuchst.",
     "payoutHistoryReview": "Ältere Auszahlungsbelege müssen abgestimmt werden. Senden Sie dieselbe Zahlung nicht erneut.",
-    "guaranteeAccountingPending": "Die Buchhaltung für Garantieartikel ist noch offen. Das Guthaben ist gespeichert, Buchungsbelege können jedoch noch nicht erstellt werden."
+    "guaranteeAccountingPending": "Die Buchhaltung für Garantieartikel ist noch offen. Das Guthaben ist gespeichert, Buchungsbelege können jedoch noch nicht erstellt werden.",
+    "received": "Abgabe erhalten",
+    "receiptMeaning": "Die Annahme bestätigt die Übergabe an den Laden. Jeder Artikel wird einzeln zum Verkauf freigegeben.",
+    "receiveNext": "Nächste Abgabe annehmen"
   },
   "brand": "Komisio",
   "tagline": "Mehr Raum für Dinge, die weiterleben.",
@@ -4138,7 +4141,8 @@
     "who": "Wähle zuerst die Person, die die Waren bringt. In Komisio heißt sie Verkäufer. Du kannst im nächsten Schritt einen Verkäufer anlegen.",
     "priceNow": "Sofort auszeichnen",
     "sortLater": "Jetzt annehmen, später sortieren",
-    "sameSeller": "Wähle bei der Annahme einen registrierten Verkäufer. Lege die Preise sofort oder erst bei der Durchsicht fest."
+    "sameSeller": "Wähle bei der Annahme einen registrierten Verkäufer. Lege die Preise sofort oder erst bei der Durchsicht fest.",
+    "continueIntake": "Annahme fortsetzen"
   },
   "auditHint": "Die 12 zuletzt erfassten Ereignisse im Geschäft.",
   "otherActivity": "Anderes Ereignis im Geschäft",

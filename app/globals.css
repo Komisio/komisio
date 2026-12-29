@@ -9933,3 +9933,29 @@ button.text-link:hover:not(:disabled) {
 .seller-workspace-actions {
   flex-wrap: wrap;
 }
+
+.continue-intake {
+  padding: 18px 22px;
+  background: var(--mint);
+  border-radius: 12px;
+  display: grid;
+  gap: 10px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.continue-intake h2,
+.continue-intake p {
+  margin: 0;
+}
+.continue-intake .btn {
+  white-space: normal;
+  max-width: 100%;
+}
+.bag-label-page .continue-intake {
+  margin-block: 16px 22px;
+}
+@media print {
+  .continue-intake.no-print {
+    display: none !important;
+  }
+}

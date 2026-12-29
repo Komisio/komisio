@@ -520,7 +520,10 @@
     "payoutBankReviewRequired": "An owner or administrator must review the seller’s bank details under Payouts first.",
     "saleVatRequired": "The sale was not recorded because the store’s VAT treatment has not been selected. An owner or administrator must choose it in Store settings and publish the policy before you try again.",
     "payoutHistoryReview": "Historical payout evidence needs reconciliation. Do not send the same payment again.",
-    "guaranteeAccountingPending": "Accounting for guaranteed items is pending. The balance is saved, but accounting documents cannot be created yet."
+    "guaranteeAccountingPending": "Accounting for guaranteed items is pending. The balance is saved, but accounting documents cannot be created yet.",
+    "received": "Drop-off received",
+    "receiptMeaning": "This receipt records that the store took custody. Each item is accepted for sale separately.",
+    "receiveNext": "Receive next drop-off"
   },
   "brand": "Komisio",
   "tagline": "More room for things to live again.",
@@ -4132,7 +4135,8 @@
     "who": "Start with the person bringing the items, called the seller in Komisio. You can add a new seller on the next screen.",
     "priceNow": "Price items now",
     "sortLater": "Receive now, sort later",
-    "sameSeller": "Choose a registered seller at intake. Price the items now or wait until you review the drop-off."
+    "sameSeller": "Choose a registered seller at intake. Price the items now or wait until you review the drop-off.",
+    "continueIntake": "Continue a drop-off"
   },
   "auditHint": "The 12 most recent recorded events in the store.",
   "otherActivity": "Other store event",

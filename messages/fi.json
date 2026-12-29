@@ -520,7 +520,10 @@
     "payoutBankReviewRequired": "Omistajan tai ylläpitäjän on ensin tarkistettava myyjän tilitiedot Maksut-osiossa.",
     "saleVatRequired": "Myyntiä ei kirjattu, koska myymälän ALV-käsittelyä ei ole valittu. Omistajan tai ylläpitäjän on valittava se myymälän asetuksissa ja julkaistava käytäntö ennen uutta yritystä.",
     "payoutHistoryReview": "Aiemmat tilitystiedot on täsmäytettävä. Älä lähetä samaa maksua uudelleen.",
-    "guaranteeAccountingPending": "Takuutuotteiden kirjanpito on kesken. Saldo on tallennettu, mutta kirjanpitoaineistoa ei voi vielä luoda."
+    "guaranteeAccountingPending": "Takuutuotteiden kirjanpito on kesken. Saldo on tallennettu, mutta kirjanpitoaineistoa ei voi vielä luoda.",
+    "received": "Luovutus vastaanotettu",
+    "receiptMeaning": "Vastaanotto vahvistaa tavaroiden siirtymisen kaupan haltuun. Jokainen tuote hyväksytään myyntiin erikseen.",
+    "receiveNext": "Ota vastaan seuraava erä"
   },
   "brand": "Komisio",
   "tagline": "Enemmän tilaa tavaroille elää uudelleen.",
@@ -4138,7 +4141,8 @@
     "who": "Valitse ensin tavaroiden tuoja. Komisiossa häntä kutsutaan myyjäksi. Voit lisätä uuden myyjän seuraavassa vaiheessa.",
     "priceNow": "Hinnoittele heti",
     "sortLater": "Ota vastaan nyt, lajittele myöhemmin",
-    "sameSeller": "Valitse rekisteröity myyjä. Hinnoittele tuotteet heti tai käy ne läpi myöhemmin."
+    "sameSeller": "Valitse rekisteröity myyjä. Hinnoittele tuotteet heti tai käy ne läpi myöhemmin.",
+    "continueIntake": "Jatka vastaanottoa"
   },
   "auditHint": "Myymälän 12 viimeisintä kirjattua tapahtumaa.",
   "otherActivity": "Muu myymälän tapahtuma",

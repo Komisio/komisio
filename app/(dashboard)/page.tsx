@@ -1,3 +1,5 @@
+import { readBagQueue, bagQueueHref } from '@/lib/engine/bag-queue'
+import { readBagWorkSummary } from '@/lib/engine/bag-work-summary'
 import { platformPageMetadata } from '@/lib/platform/page-metadata'
 import Link from '@/components/platform/working-link'
 import { Check, ArrowRight, BookOpen, Plus, PackageOpen } from 'lucide-react'
@@ -79,6 +81,20 @@ export default async function Home() {
     steps.some((step) => step.key === key && 'empty' in step && step.empty)
   const firstItems = writable && emptyStep('item') && emptyStep('sale')
   const newStore = firstItems && emptyStep('seller')
+  const openBags =
+    writable && !newStore
+      ? await readBagQueue(ctx.client, active.id, { state: 'open' }).catch(
+          () => null,
+        )
+      : undefined
+  const resume =
+    openBags?.items.length === 1 && !openBags.hasOlder
+      ? openBags.items[0]
+      : null
+  const progress = resume
+    ? await readBagWorkSummary(ctx.client, active.id, resume.id)
+    : null
+  const showBags = openBags === null || !!openBags?.items.length
   const quickPath =
     storePolicy?.policy.intakeProfile === 'full'
       ? '/intake#bag-receiving'
@@ -184,7 +200,7 @@ export default async function Home() {
                 {ui.priceNow}
               </Link>
             )}
-            <Link className="btn" href="/intake#bag-receiving">
+            <Link className="btn" href="/intake#new-seller">
               <PackageOpen size={18} aria-hidden="true" />
               {ui.sortLater}
             </Link>
@@ -201,7 +217,35 @@ export default async function Home() {
           </div>
         </section>
       )}
-      {firstItems && !newStore && (
+      {showBags && (
+        <section className="continue-intake">
+          <h2>{openBags ? ui.continueIntake : d.intake.queue}</h2>
+          {resume ? (
+            <>
+              <p>
+                K-{resume.reference} · {resume.sellers.name}
+                {progress && (
+                  <>
+                    {' '}
+                    · {d.bagIntake.allRegistered} ({progress.accepted})
+                  </>
+                )}
+              </p>
+              <Link
+                className="text-link"
+                href={'/intake/bags/' + resume.id + '/inspect'}
+              >
+                {d.intake.queueReview} →
+              </Link>
+            </>
+          ) : (
+            <Link className="text-link" href={bagQueueHref({ state: 'open' })}>
+              {openBags ? d.intake.queue : ui.unavailable} →
+            </Link>
+          )}
+        </section>
+      )}
+      {firstItems && !newStore && !showBags && (
         <p className="intake-method-hint">{ui.sameSeller}</p>
       )}
       {writable &&
@@ -280,7 +324,8 @@ export default async function Home() {
               </dl>
             </section>
           )}
-          {(!newStore || followUp.some((q) => q.count !== 0)) && (
+          {((!newStore && !showBags) ||
+            followUp.some((q) => q.count !== 0)) && (
             <DashboardFollowUps items={followUp} ui={ui} />
           )}
         </>

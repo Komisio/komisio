@@ -155,13 +155,8 @@ async function checkTaxSubscription(
 
 /** Configured, and a live key only where the deployment is production. */
 export function stripeConfigured(env: StripeEnvironment) {
-  const key = env.STRIPE_SECRET_KEY ?? ''
-  const allowed =
-    env.KOMISIO_ENVIRONMENT === 'production'
-      ? /^sk_(test|live)_[A-Za-z0-9]{8,}$/
-      : /^sk_test_[A-Za-z0-9]{8,}$/
   return (
-    allowed.test(key) &&
+    stripeMode(env) !== null &&
     /^price_[A-Za-z0-9]{8,}$/.test(env.STRIPE_PRICE_ID ?? '')
   )
 }
@@ -186,12 +181,12 @@ export function stripeWebhookConfigured(env: StripeEnvironment) {
   return /^whsec_[A-Za-z0-9]{8,}$/.test(env.STRIPE_WEBHOOK_SECRET ?? '')
 }
 export function stripeMode(env: StripeEnvironment): 'test' | 'live' | null {
-  const key = env.STRIPE_SECRET_KEY ?? ''
-  return key.startsWith('sk_live_')
-    ? 'live'
-    : key.startsWith('sk_test_')
-      ? 'test'
-      : null
+  const match = /^(?:sk|rk)_(live|test)_[A-Za-z0-9]{8,}$/.exec(
+    env.STRIPE_SECRET_KEY ?? '',
+  )
+  if (!match) return null
+  if (match[1] === 'test') return 'test'
+  return env.KOMISIO_ENVIRONMENT === 'production' ? 'live' : null
 }
 
 /** Stripe's form encoding for nested fields: a[b][0][c]=v. */

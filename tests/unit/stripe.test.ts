@@ -6,6 +6,8 @@ import {
   formEncode,
   mapStripeEvent,
   stripeConfigured,
+  stripeMode,
+  hostedCheckoutConfigured,
   stripeEvent,
   verifyStripeSignature,
   stripeAutomaticTax,
@@ -26,6 +28,47 @@ const env = {
 const tenant = '10000000-0000-4000-8000-000000000001'
 
 describe('stripe adapter', () => {
+  it.each(['sk', 'rk'])(
+    'enforces the same Stripe mode for %s keys',
+    (prefix) => {
+      const test = {
+        ...env,
+        STRIPE_SECRET_KEY: prefix + '_test_synthetic00000000',
+        KOMISIO_STRIPE_AUTOMATIC_TAX: 'true',
+      }
+      const live = {
+        ...test,
+        STRIPE_SECRET_KEY: prefix + '_live_synthetic00000000',
+      }
+      expect(stripeMode(test)).toBe('test')
+      expect(hostedCheckoutConfigured(test, 'SE')).toBe(true)
+      expect(stripeMode(live)).toBeNull()
+      expect(
+        stripeConfigured({ ...live, KOMISIO_ENVIRONMENT: 'staging' }),
+      ).toBe(false)
+      const production = { ...live, KOMISIO_ENVIRONMENT: 'production' }
+      expect(stripeMode(production)).toBe('live')
+      expect(hostedCheckoutConfigured(production, 'SE')).toBe(true)
+      expect(
+        hostedCheckoutConfigured(
+          { ...test, KOMISIO_ENVIRONMENT: 'production' },
+          'SE',
+        ),
+      ).toBe(false)
+    },
+  )
+  it.each(['pk_live_synthetic00000000', 'rk_test_x', 'rk_live_', 'invalid'])(
+    'rejects invalid server credential %s',
+    (key) => {
+      const bad = {
+        ...env,
+        STRIPE_SECRET_KEY: key,
+        KOMISIO_ENVIRONMENT: 'production',
+      }
+      expect(stripeMode(bad)).toBeNull()
+      expect(stripeConfigured(bad)).toBe(false)
+    },
+  )
   it('recognises configuration and encodes nested forms', () => {
     expect(stripeConfigured(env)).toBe(true)
     expect(stripeConfigured({ STRIPE_SECRET_KEY: 'sk_test_x' })).toBe(false)

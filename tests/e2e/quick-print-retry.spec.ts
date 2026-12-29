@@ -252,6 +252,12 @@ test('a store change after item acceptance refuses print and offers reload', asy
       done.getByRole('button', { name: d.retryPrint, exact: true }),
     ).toHaveCount(0)
     await done.getByRole('button', { name: d.reload, exact: true }).click()
+    // The second store has no sellers, so it opens registration first.
+    await expect(page.locator('#seller-name')).toBeVisible()
+    await expect(page.locator('#seller-name')).toHaveValue('')
+    await page
+      .getByRole('button', { name: d.workspace.backToSearch, exact: true })
+      .click()
     await expect(
       page.getByRole('region', { name: d.seller, exact: true }),
     ).toBeVisible()

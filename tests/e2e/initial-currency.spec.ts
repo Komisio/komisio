@@ -3,6 +3,26 @@ import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { register } from '../helpers/account'
 
+// An empty store shows the intake choices instead of zero-valued metrics.
+// Keep the original currency assertions on the same store once it has stock.
+async function registerFirstItem(page: Page, saveSeller: string) {
+  await page.goto('/')
+  await expect(page.locator('.dashboard-metrics')).toHaveCount(0)
+  await page.locator('.store-start a[href="/intake/quick"]').click()
+  await page.locator('#seller-name').fill('Synthetic currency seller')
+  await page
+    .locator('#seller-email')
+    .fill('currency-' + randomUUID() + '@example.test')
+  await page.getByRole('button', { name: saveSeller, exact: true }).click()
+  await page.locator('#quick-description').fill('Synthetic currency item')
+  await page.locator('#quick-price').fill('85')
+  await page.locator('.quick-submit').click()
+  await expect(page.locator('.quick-last-saved')).toContainText(
+    'Synthetic currency item',
+  )
+  await page.goto('/')
+}
+
 async function expectOverviewCurrency(
   page: Page,
   languageTag: string,
@@ -51,7 +71,7 @@ for (const [locale, currency, languageTag] of [
       .getByRole('button', { name: d.createButton, exact: true })
       .click()
     await expect(page.getByLabel(d.activeTenant).first()).toBeVisible()
-    await page.goto('/')
+    await registerFirstItem(page, d.intake.saveSeller)
     await expectOverviewCurrency(page, languageTag, currency)
     await page.context().addCookies([
       {
@@ -84,7 +104,7 @@ test('explicit USD overrides the language suggestion and remains after language 
     .selectOption('USD')
   await page.getByRole('button', { name: d.createButton, exact: true }).click()
   await expect(page.getByLabel(d.activeTenant).first()).toBeVisible()
-  await page.goto('/')
+  await registerFirstItem(page, d.intake.saveSeller)
   await expectOverviewCurrency(page, 'sv-SE', 'USD')
   await page
     .context()

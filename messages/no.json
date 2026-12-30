@@ -575,6 +575,8 @@
   "verifySent": "Sjekk e-posten din og følg lenken for å bekrefte kontoen. Åpne den i samme nettleser som du brukte her. Lenken kan bare brukes én gang.",
   "resetSent": "Hvis kontoen finnes, er en tilbakestillingslenke sendt. Sjekk e-posten din.",
   "resend": "Send bekreftelsen på nytt",
+  "verificationPending": "Sikkerhetskontroll pågår…",
+  "verificationFailed": "Sikkerhetskontrollen kunne ikke fullføres. Sjekk tilkoblingen og prøv igjen.",
   "authError": "Forespørselen kunne ikke fullføres. Kontroller opplysningene og prøv igjen.",
   "callbackError": "Denne lenken kunne ikke brukes. Be om en ny lenke og åpne den i samme nettleser.",
   "working": "Komisio jobber…",

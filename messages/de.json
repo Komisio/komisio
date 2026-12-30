@@ -575,6 +575,8 @@
   "verifySent": "Prüfen Sie Ihre E-Mails und folgen Sie dem Link, um Ihr Konto zu bestätigen. Öffnen Sie ihn im selben Browser, den Sie hier verwendet haben. Der Link kann nur einmal verwendet werden.",
   "resetSent": "Falls das Konto existiert, wurde ein Link zum Zurücksetzen gesendet. Bitte prüfen Sie Ihre E-Mails.",
   "resend": "Bestätigung erneut senden",
+  "verificationPending": "Sicherheitsprüfung läuft…",
+  "verificationFailed": "Die Sicherheitsprüfung konnte nicht abgeschlossen werden. Prüfe deine Verbindung und versuche es erneut.",
   "authError": "Die Anfrage konnte nicht abgeschlossen werden. Prüfen Sie Ihre Angaben und versuchen Sie es erneut.",
   "callbackError": "Dieser Link konnte nicht verwendet werden. Fordern Sie einen neuen Link an und öffnen Sie ihn im selben Browser.",
   "working": "Komisio arbeitet…",

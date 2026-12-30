@@ -28,14 +28,18 @@ export async function confirmEmail(
         ).json()
         const html = detail.HTML ?? detail.html ?? ''
         link = (
-          html.match(/href="(http[^\"]*\/auth\/v1\/verify[^\"]*)"/)?.[1] ?? ''
+          html.match(/href="(http[^\"]*\/auth\/verify#[^\"]*)"/)?.[1] ?? ''
         ).replaceAll('&amp;', '&')
         return !!link
       },
       { timeout: 25000 },
     )
     .toBe(true)
+  expect(new URL(link).origin).toBe(new URL(page.url()).origin)
   await page.goto(link)
+  await page.waitForURL(
+    (url) => !['/auth/verify', '/auth/callback'].includes(url.pathname),
+  )
 }
 export async function register(
   page: Page,

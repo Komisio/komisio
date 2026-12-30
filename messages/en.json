@@ -575,6 +575,8 @@
   "verifySent": "Check your email and follow the link to confirm your account. Open it in the same browser you used here. The link can only be used once.",
   "resetSent": "If the account exists, a reset link has been sent. Please check your email.",
   "resend": "Resend confirmation",
+  "verificationPending": "Running a security check…",
+  "verificationFailed": "The security check could not be completed. Check your connection and try again.",
   "authError": "The request could not be completed. Check your details and try again.",
   "callbackError": "This link could not be used. Request a new link and open it in the same browser.",
   "working": "Komisio is working…",

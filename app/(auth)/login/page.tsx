@@ -1,3 +1,4 @@
+import { authSiteKey } from '@/lib/platform/auth-turnstile'
 import { platformContext } from '@/lib/platform/context'
 import { requestLocale } from '@/lib/platform/request-locale'
 import { publicPageMetadata } from '@/lib/platform/page-metadata'
@@ -12,6 +13,7 @@ export default async function Login({
   const context = await platformContext()
   return (
     <AuthForm
+      turnstileSiteKey={authSiteKey()}
       mode="login"
       next={params.next}
       registrationStoreName={await registrationStoreForNext(params.next)}

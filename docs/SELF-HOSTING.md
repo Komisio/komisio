@@ -230,8 +230,13 @@ Use distinct keys per environment. Never use the repository's synthetic local ke
 
 The hook replaces SMTP for **all Auth mail**, so verify ordinary signup, recovery,
 secure email changes and account-security notifications too. It preserves their
-verification flows; custom operator SMTP templates need review before switching.
-Confirmation remains localized; other non-activation messages use English.
+verification flows. Review custom operator SMTP templates before switching.
+The hook generates localized application-domain links for signup, recovery,
+invitations and email changes. Set `NEXT_PUBLIC_APP_URL` to the canonical app
+origin and allow its `/auth/callback` including query parameters in Auth.
+Keep click tracking off for authentication mail. Rewriting links can strip
+the fragment that holds the one-time token. Verification requires JavaScript.
+The browser retains the PKCE verifier. Older links continue to work.
 Branded emails render the queued subject/body, adding only the private button URL.
 The capability is consumed before provider sending; uncertain attempts require
 an explicit new send. Existing account metadata is never changed for branding.
@@ -244,6 +249,35 @@ Local Auth uses a synthetic hook and Mailpit. After `npm run db:start` and
 alongside the local app. Playwright starts it automatically; CI keeps it running
 for all Auth integration checks. The fixture sends only to `@example.test` and
 never calls the external email provider.
+
+### Optional Cloudflare Turnstile for account email
+
+Leave both Turnstile settings empty to use the normal self-hosted flow.
+First install and verify the Send Email hook above, enable confirmations in
+Auth, and set `KOMISIO_AUTH_EMAIL_HOOK_ENABLED=true`. Keep the project-wide
+Auth CAPTCHA setting off. It would also affect password sign-in and workers.
+
+1. Create a [Managed widget](https://developers.cloudflare.com/turnstile/get-started/widget-management/dashboard/)
+   for the exact application hostname. Use separate widgets for each environment.
+   Allow scripts and frames from `https://challenges.cloudflare.com` in your CSP.
+2. Set `KOMISIO_TURNSTILE_SITE_KEY` and `KOMISIO_TURNSTILE_SECRET_KEY` together
+   and redeploy. Only the site key reaches the browser. The service checks the
+   action and hostname with [Siteverify](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/).
+   Only the response token and widget secret go in that request. The signed
+   email hook requires a 30-second receipt tied to the address and action.
+   Repeated use of a challenge shares a delivery idempotency key.
+3. Check registration, confirmation resend, and recovery with a test mailbox.
+   Test missing proof and provider failure. No web confirmation or recovery
+   email should be sent. Check ordinary sign-in, MFA, and ticketed activation.
+   Test widgets cannot attest to your real hostname or action.
+4. To roll back, clear **both** widget keys and redeploy. Partial configuration
+   blocks protected email. Disabling the Send Email hook in Auth bypasses this
+   protection and restores SMTP, including the operator's own link templates.
+
+Passwordless mobile OTP remains a separate public, rate-limited code-only
+flow for new and existing sellers. Its client-supplied parameters identify a
+message format, not a trusted device. It cannot deliver web verification or
+recovery links. Keep Auth email rate limits in place and monitor code volume.
 
 ### Closing central app intake
 

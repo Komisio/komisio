@@ -1,4 +1,5 @@
 'use client'
+import { TurnstileCheck, verifiedRedirect } from './turnstile'
 import { useBusyState } from '@/components/platform/work-activity'
 import { PasswordInput } from './password-input'
 import { useState, useSyncExternalStore } from 'react'
@@ -34,6 +35,7 @@ export function AuthForm({
   legalBaseUrl,
   registrationStoreName,
   initialEmail = '',
+  turnstileSiteKey,
 }: {
   mode: 'login' | 'register' | 'reset' | 'password' | 'confirm'
   next?: string
@@ -43,6 +45,7 @@ export function AuthForm({
   legalBaseUrl?: string
   registrationStoreName?: string | null
   initialEmail?: string
+  turnstileSiteKey?: string
 }) {
   const [mode, setMode] = useState(initialMode)
   const ready = useSyncExternalStore(subscribe, clientReady, serverReady)
@@ -52,6 +55,16 @@ export function AuthForm({
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [email, setEmail] = useState(initialEmail)
+  const [token, setToken] = useState('')
+  const [attempt, setAttempt] = useState(0)
+  const action =
+    mode === 'reset'
+      ? 'recovery'
+      : mode === 'register' || mode === 'confirm'
+        ? 'signup'
+        : undefined
+  const guarded = turnstileSiteKey !== undefined && !!action
+  const disabled = busy || !ready || (guarded && !token)
   const router = useRouter()
   const requested = safeNext(next)
   const destination =
@@ -65,6 +78,7 @@ export function AuthForm({
     destination.startsWith('/join/')
   const invited = destination.startsWith('/invite/')
   function changeLocale(value: Locale) {
+    if (value !== locale) setToken('')
     setLocale(value)
     document.cookie = `komisio-locale=${value};path=/;SameSite=Lax`
     document.documentElement.lang = intlLocale(value)
@@ -83,14 +97,28 @@ export function AuthForm({
   }
   async function submit(form: React.FormEvent<HTMLFormElement>) {
     form.preventDefault()
+    if (disabled) return
     setBusy(true)
     setError('')
-    setSuccess('')
+    if (!registrationSent) setSuccess('')
     const fields = new FormData(form.currentTarget)
     const password = String(fields.get('password') ?? '')
     const client = browserClient()
     const base = process.env.NEXT_PUBLIC_APP_URL ?? window.location.origin
     try {
+      const target =
+        mode === 'reset'
+          ? `/update-password?next=${encodeURIComponent(destination)}`
+          : destination
+      let redirect = `${base}/auth/callback?next=${encodeURIComponent(target)}`
+      if (action && guarded) {
+        try {
+          redirect = await verifiedRedirect(redirect, email, action, token)
+        } catch {
+          setError(d.verificationFailed)
+          return
+        }
+      }
       if (mode === 'login') {
         const { error } = await client.auth.signInWithPassword({
           email,
@@ -108,7 +136,7 @@ export function AuthForm({
             : `/auth/landing?next=${encodeURIComponent(destination)}`,
         )
         router.refresh()
-      } else if (mode === 'register') {
+      } else if (mode === 'register' && !registrationSent) {
         const { data, error } = await client.auth.signUp({
           email,
           password,
@@ -120,7 +148,7 @@ export function AuthForm({
                 fields.get('marketingConsent') === 'on',
               ),
             },
-            emailRedirectTo: `${base}/auth/callback?next=${encodeURIComponent(destination)}`,
+            emailRedirectTo: redirect,
           },
         })
         if (error) throw error
@@ -130,16 +158,16 @@ export function AuthForm({
         } else setSuccess(d.verifySent)
       } else if (mode === 'reset') {
         const { error } = await client.auth.resetPasswordForEmail(email, {
-          redirectTo: `${base}/auth/callback?next=${encodeURIComponent(`/update-password?next=${encodeURIComponent(destination)}`)}`,
+          redirectTo: redirect,
         })
         if (error) throw error
         setSuccess(d.resetSent)
-      } else if (mode === 'confirm') {
+      } else if (mode === 'confirm' || registrationSent) {
         const { error } = await client.auth.resend({
           type: 'signup',
           email,
           options: {
-            emailRedirectTo: `${base}/auth/callback?next=${encodeURIComponent(destination)}`,
+            emailRedirectTo: redirect,
           },
         })
         if (error) throw error
@@ -162,36 +190,25 @@ export function AuthForm({
             : d.authError,
       )
     } finally {
-      setBusy(false)
-    }
-  }
-  async function resend() {
-    setBusy(true)
-    setError('')
-    try {
-      const { error } = await browserClient().auth.resend({
-        type: 'signup',
-        email,
-        options: {
-          emailRedirectTo: `${process.env.NEXT_PUBLIC_APP_URL ?? window.location.origin}/auth/callback?next=${encodeURIComponent(destination)}`,
-        },
-      })
-      if (error) throw error
-      setSuccess(d.verifySent)
-    } catch (error) {
-      setError(
-        error &&
-          typeof error === 'object' &&
-          'status' in error &&
-          error.status === 429
-          ? d.sellerAccess.rateLimited
-          : d.authError,
-      )
-    } finally {
+      if (guarded) {
+        setToken('')
+        setAttempt((v) => v + 1)
+      }
       setBusy(false)
     }
   }
   const registrationSent = mode === 'register' && Boolean(success)
+  const challenge =
+    action && turnstileSiteKey !== undefined ? (
+      <TurnstileCheck
+        key={action + locale + attempt}
+        siteKey={turnstileSiteKey}
+        action={action}
+        locale={locale}
+        onToken={setToken}
+        verified={!!token}
+      />
+    ) : null
   const title =
     mode === 'login'
       ? d.login
@@ -342,7 +359,8 @@ export function AuthForm({
               {mode === 'register' && marketingConsent && (
                 <MarketingConsentField d={d} disabled={busy || !ready} />
               )}
-              <Button disabled={busy || !ready} className="full">
+              {challenge}
+              <Button disabled={disabled} className="full">
                 {busy
                   ? d.loading
                   : mode === 'reset'
@@ -361,9 +379,12 @@ export function AuthForm({
             success={registrationSent ? d.verifySent : success}
           />
           {registrationSent && (
-            <Button variant="ghost" onClick={resend} disabled={busy}>
-              {d.resend}
-            </Button>
+            <form method="post" onSubmit={submit}>
+              {challenge}
+              <Button variant="ghost" disabled={disabled}>
+                {d.resend}
+              </Button>
+            </form>
           )}
           {mode === 'register' && (
             <LegalLinks locale={locale} baseUrl={legalBaseUrl} d={d.legal} />

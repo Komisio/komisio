@@ -3,6 +3,9 @@ import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { confirmationCopy } from '../../scripts/confirmation-template.mjs'
 import { confirmEmail } from '../helpers/account'
+import { localTestUrl } from '../helpers/local-services'
+
+const mailUrl = localTestUrl('TEST_MAIL_URL', 'http://127.0.0.1:54324')
 
 for (const locale of Object.keys(
   confirmationCopy,
@@ -30,7 +33,7 @@ for (const locale of Object.keys(
     await expect
       .poll(async () => {
         const inbox = await (
-          await page.request.get('http://127.0.0.1:54324/api/v1/messages')
+          await page.request.get(`${mailUrl}/api/v1/messages`)
         ).json()
         const message = inbox.messages?.find(
           (m: { To: { Address: string }[] }) =>
@@ -39,9 +42,7 @@ for (const locale of Object.keys(
         if (!message) return false
         expect(message.Subject).toBe(`Komisio – ${confirmationCopy[locale][0]}`)
         const detail = await (
-          await page.request.get(
-            `http://127.0.0.1:54324/api/v1/message/${message.ID}`,
-          )
+          await page.request.get(`${mailUrl}/api/v1/message/${message.ID}`)
         ).json()
         expect(detail.HTML).toContain(confirmationCopy[locale][1])
         expect(detail.HTML).toContain(confirmationCopy[locale][2])

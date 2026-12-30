@@ -575,6 +575,8 @@
   "verifySent": "Tjek din e-mail, og følg linket for at bekræfte din konto. Åbn det i den samme browser, du brugte her. Linket kan kun bruges én gang.",
   "resetSent": "Hvis kontoen findes, er der sendt et nulstillingslink. Tjek din e-mail.",
   "resend": "Send bekræftelse igen",
+  "verificationPending": "Sikkerhedskontrol i gang…",
+  "verificationFailed": "Sikkerhedskontrollen kunne ikke gennemføres. Tjek din forbindelse, og prøv igen.",
   "authError": "Forespørgslen kunne ikke gennemføres. Tjek dine oplysninger, og prøv igen.",
   "callbackError": "Dette link kunne ikke bruges. Anmod om et nyt link, og åbn det i den samme browser.",
   "working": "Komisio arbejder…",

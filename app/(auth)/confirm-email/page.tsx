@@ -1,3 +1,4 @@
+import { authSiteKey } from '@/lib/platform/auth-turnstile'
 import { requestLocale } from '@/lib/platform/request-locale'
 import { redirect } from 'next/navigation'
 import { serverClient } from '@/lib/supabase/server'
@@ -19,6 +20,7 @@ export default async function ConfirmEmail({
     redirect(`/auth/landing?next=${encodeURIComponent(destination)}`)
   return (
     <AuthForm
+      turnstileSiteKey={authSiteKey()}
       mode="confirm"
       initialEmail={user?.email}
       next={destination}

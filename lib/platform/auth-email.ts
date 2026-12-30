@@ -1,6 +1,8 @@
 import { verifyAuthWebhookSignature as verifyAuthEmailSignature } from './auth-webhook'
 export { verifyAuthEmailSignature }
 import { z } from 'zod'
+import { authDeliveryId, authSiteKey } from './auth-turnstile'
+import { authEmailLink } from './auth-email-link'
 import { dictionary, isLocale, type Locale } from '../i18n'
 import { authEmailCopy, authEmailLocale } from './auth-email-copy'
 import { mobileAuthEmailCopy } from './mobile-auth-email-copy'
@@ -113,7 +115,19 @@ export async function handleAuthEmail(
       destination.pathname === '/auth/callback' &&
       destination.searchParams.get('mobile_code') === '1' &&
       ['signup', 'magiclink'].includes(e.email_action_type)
+    let deliveryId = headers.get('webhook-id')
+    const protectedMail = authSiteKey(env) !== undefined
     if (mobileCode) {
+      // The released phone app uses passwordless codes, never a link or
+      // PKCE. A mobile request cannot select a web confirmation or reset.
+      if (
+        protectedMail &&
+        (e.token_hash?.startsWith('pkce_') ||
+          !isLocale(destination.searchParams.get('locale')) ||
+          destination.searchParams.size !== 2 ||
+          destination.hash)
+      )
+        return 403
       // The signed Auth event selects presentation only; Auth verifies the OTP.
       const requestedLocale = destination.searchParams.get('locale')
       if (isLocale(requestedLocale)) locale = requestedLocale
@@ -172,6 +186,19 @@ export async function handleAuthEmail(
         }),
       )
     } else {
+      if (protectedMail) {
+        // Only a consumed activation ticket may bypass the browser check.
+        if (e.email_action_type === 'magiclink') return 403
+        if (['signup', 'recovery'].includes(e.email_action_type)) {
+          deliveryId = authDeliveryId(
+            env,
+            user.email,
+            e.email_action_type,
+            destination,
+          )
+          if (!deliveryId) return 403
+        }
+      }
       const selected = authEmailCopy(
         locale,
         activation && e.email_action_type === 'signup'
@@ -185,12 +212,7 @@ export async function handleAuthEmail(
         token: string | undefined,
         type = e.email_action_type,
       ) => {
-        const url = new URL('/auth/v1/verify', env.NEXT_PUBLIC_SUPABASE_URL)
-        url.searchParams.set('token', hash.parse(token))
-        url.searchParams.set('type', type)
-        // Auth has already validated this redirect against its allowlist.
-        url.searchParams.set('redirect_to', e.redirect_to || origin)
-        return url.href
+        return authEmailLink(origin, destination, type, hash.parse(token))
       }
       if (
         (activation && e.email_action_type === 'signup') ||
@@ -277,7 +299,7 @@ export async function handleAuthEmail(
         headers: {
           Authorization: `Bearer ${env.RESEND_API_KEY}`,
           'Content-Type': 'application/json',
-          'Idempotency-Key': `komisio-auth/${headers.get('webhook-id')}/${i}`,
+          'Idempotency-Key': `komisio-auth/${deliveryId}/${i}`,
         },
         body: JSON.stringify({
           from: env.SELLER_EMAIL_FROM || env.INVITATION_EMAIL_FROM,

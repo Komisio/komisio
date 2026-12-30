@@ -575,6 +575,8 @@
   "verifySent": "Controlla la tua e-mail e segui il link per confermare l'account. Aprilo nello stesso browser che hai usato qui. Il link può essere usato una sola volta.",
   "resetSent": "Se l'account esiste, è stato inviato un link di reimpostazione. Controlla la tua e-mail.",
   "resend": "Invia di nuovo la conferma",
+  "verificationPending": "Controllo di sicurezza in corso…",
+  "verificationFailed": "Impossibile completare il controllo di sicurezza. Verifica la connessione e riprova.",
   "authError": "Impossibile completare la richiesta. Controlla i dati e riprova.",
   "callbackError": "Questo link non può essere usato. Richiedi un nuovo link e aprilo nello stesso browser.",
   "working": "Komisio sta lavorando…",

@@ -135,13 +135,16 @@ it.each(locales)(
             expect(url.searchParams.get('token_hash')).toBe(token)
           } else {
             expect(url.origin + url.pathname).toBe(
-              `${env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/verify`,
+              `${env.NEXT_PUBLIC_APP_URL}/auth/verify`,
             )
-            expect(url.searchParams.get('type')).toBe(action)
-            expect(url.searchParams.get('token')).toBe(
+            expect(url.search).toBe('')
+            expect(mail.text).not.toContain(env.NEXT_PUBLIC_SUPABASE_URL)
+            const fields = new URLSearchParams(url.hash.slice(1))
+            expect(fields.get('type')).toBe(action)
+            expect(fields.get('token')).toBe(
               action === 'email_change' && i === 0 ? currentToken : token,
             )
-            expect(url.searchParams.get('redirect_to')).toBe(redirect)
+            expect(fields.get('next')).toBe('/account')
           }
         } else expect(mail.html).not.toContain('<a ')
         if (action === 'reauthentication')

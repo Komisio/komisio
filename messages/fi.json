@@ -575,6 +575,8 @@
   "verifySent": "Tarkista sähköpostisi ja seuraa linkkiä vahvistaaksesi tilisi. Avaa se samassa selaimessa, jota käytit täällä. Linkkiä voi käyttää vain kerran.",
   "resetSent": "Jos tili on olemassa, nollauslinkki on lähetetty. Tarkista sähköpostisi.",
   "resend": "Lähetä vahvistus uudelleen",
+  "verificationPending": "Turvatarkistus on käynnissä…",
+  "verificationFailed": "Turvatarkistus epäonnistui. Tarkista yhteys ja yritä uudelleen.",
   "authError": "Pyyntöä ei voitu suorittaa. Tarkista tietosi ja yritä uudelleen.",
   "callbackError": "Tätä linkkiä ei voitu käyttää. Pyydä uusi linkki ja avaa se samassa selaimessa.",
   "working": "Komisio käsittelee…",

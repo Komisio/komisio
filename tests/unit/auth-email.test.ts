@@ -1,5 +1,6 @@
 import { createHmac } from 'node:crypto'
 import { expect, it, vi } from 'vitest'
+import { authSiteKey, verifyChallenge } from '../../lib/platform/auth-turnstile'
 import { handleAuthEmail } from '../../lib/platform/auth-email'
 import { renderSellerWelcome } from '../../lib/communications/welcome'
 import { dictionary, locales } from '../../lib/i18n'
@@ -293,5 +294,151 @@ it('does not send an email-change warning to the new address when the old addres
     const request = vi.fn()
     expect(await handleAuthEmail(raw, headers, env, request)).toBe(400)
     expect(request).not.toHaveBeenCalled()
+  }
+})
+
+const guarded = {
+  ...env,
+  KOMISIO_AUTH_EMAIL_HOOK_ENABLED: 'true',
+  KOMISIO_TURNSTILE_SITE_KEY: 'synthetic-public',
+  KOMISIO_TURNSTILE_SECRET_KEY: 'synthetic-private',
+}
+const origin = env.NEXT_PUBLIC_APP_URL
+function check(action = 'signup', token = 'synthetic-proof', from = origin) {
+  return new Request(origin + '/api/auth/turnstile', {
+    method: 'POST',
+    headers: { origin: from },
+    body: JSON.stringify({ email: 'Seller@example.test', action, token }),
+  })
+}
+
+it('opts out only when both keys are absent and rejects public test keys', async () => {
+  expect(authSiteKey(env)).toBeUndefined()
+  for (const invalid of [
+    { ...guarded, KOMISIO_TURNSTILE_SITE_KEY: '' },
+    { ...guarded, KOMISIO_TURNSTILE_SECRET_KEY: '' },
+    { ...guarded, KOMISIO_AUTH_EMAIL_HOOK_ENABLED: 'false' },
+    {
+      ...guarded,
+      KOMISIO_TURNSTILE_SECRET_KEY: '1x0000000000000000000000000000000AA',
+    },
+  ]) {
+    expect(authSiteKey(invalid)).toBe('')
+    const send = vi.fn()
+    expect((await verifyChallenge(check(), invalid, send)).status).toBe(503)
+    const event = signed('signup', origin + '/auth/callback')
+    expect(await handleAuthEmail(event.raw, event.headers, invalid, send)).toBe(
+      403,
+    )
+    expect(send).not.toHaveBeenCalled()
+  }
+})
+it('fails closed on provider errors, the wrong site or action, invalid and oversized requests', async () => {
+  const send = vi.fn()
+  for (const request of [
+    check('login'),
+    check('signup', ''),
+    check('signup', 'x'.repeat(2049)),
+    check('signup', 'x'.repeat(5000)),
+    check('signup', 'test', 'https://foreign.example'),
+  ])
+    expect((await verifyChallenge(request, guarded, send)).ok).toBe(false)
+  expect(send).not.toHaveBeenCalled()
+  for (const result of [
+    { success: false },
+    { success: true, action: 'signup', hostname: 'other.example' },
+    { success: true, action: 'recovery', hostname: 'app.example.test' },
+    { success: true },
+  ]) {
+    send.mockResolvedValueOnce(Response.json(result))
+    expect((await verifyChallenge(check(), guarded, send)).status).toBe(403)
+  }
+  send.mockRejectedValueOnce(new Error('timeout'))
+  expect((await verifyChallenge(check(), guarded, send)).status).toBe(503)
+})
+it.each(['signup', 'recovery'])(
+  'binds %s to the address, action, callback and short lifetime without forwarding proof',
+  async (action) => {
+    const send = vi
+      .fn()
+      .mockResolvedValueOnce(
+        Response.json({ success: true, action, hostname: 'app.example.test' }),
+      )
+    const verdict = await verifyChallenge(check(action), guarded, send)
+    expect(verdict.headers.get('cache-control')).toContain('no-store')
+    const { receipt } = await verdict.json()
+    expect(send.mock.calls[0][0]).toBe(
+      'https://challenges.cloudflare.com/turnstile/v0/siteverify',
+    )
+    expect(Object.fromEntries(send.mock.calls[0][1].body)).toEqual({
+      secret: 'synthetic-private',
+      response: 'synthetic-proof',
+    })
+    const url = origin + '/auth/callback?next=/account&verification=' + receipt
+    const mail = vi
+      .fn()
+      .mockImplementation(async () => Response.json({ id: 'sent' }))
+    for (const event of [
+      signed(action, origin + '/auth/callback'),
+      signed(action, url.replace(origin, 'https://foreign.example')),
+      signed(action, url + '&verification=' + receipt),
+      signed(action, url.replace('verification=', 'verification=X')),
+      signed(action, url, {}, Date.now(), { email: 'other@example.test' }),
+      signed(action === 'signup' ? 'recovery' : 'signup', url),
+      signed(action, origin + '/auth/activate'),
+      signed('magiclink', origin + '/auth/activate'),
+      signed(action, origin + '/auth/callback?mobile_code=1&locale=sv', {
+        token_hash: 'pkce_' + token,
+        token: '12345678',
+      }),
+    ])
+      expect(
+        await handleAuthEmail(event.raw, event.headers, guarded, mail),
+      ).toBe(403)
+    expect(mail).not.toHaveBeenCalled()
+    const event = signed(action, url, { token_hash: 'pkce_' + token })
+    expect(await handleAuthEmail(event.raw, event.headers, guarded, mail)).toBe(
+      200,
+    )
+    const { body, headers } = mail.mock.calls[0][1]
+    expect(body).toContain(origin + '/auth/verify#')
+    for (const field of [
+      receipt,
+      'verification=',
+      'synthetic-proof',
+      'synthetic-private',
+      env.NEXT_PUBLIC_SUPABASE_URL,
+    ])
+      expect(body).not.toContain(field)
+    expect(headers['Idempotency-Key']).toMatch(/^komisio-auth\/turnstile-/)
+    const now = Date.now() + 32000
+    const stale = signed(action, url, {}, now)
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(now)
+    try {
+      expect(
+        await handleAuthEmail(stale.raw, stale.headers, guarded, mail),
+      ).toBe(403)
+      expect(mail).toHaveBeenCalledTimes(1)
+    } finally {
+      clock.mockRestore()
+    }
+  },
+)
+it('preserves code-only sign-in and security notifications on protected installations', async () => {
+  for (const action of [
+    'signup',
+    'magiclink',
+    'password_changed_notification',
+  ]) {
+    const event = signed(
+      action,
+      origin + '/auth/callback?mobile_code=1&locale=sv',
+      { token: '12345678' },
+    )
+    const mail = vi.fn().mockResolvedValueOnce(Response.json({ id: 'sent' }))
+    expect(await handleAuthEmail(event.raw, event.headers, guarded, mail)).toBe(
+      200,
+    )
+    expect(JSON.parse(mail.mock.calls[0][1].body).html).not.toContain('href=')
   }
 })

@@ -1,3 +1,4 @@
+import { authSiteKey } from '@/lib/platform/auth-turnstile'
 import { requestLocale } from '@/lib/platform/request-locale'
 import { publicPageMetadata } from '@/lib/platform/page-metadata'
 import { AuthForm } from '@/components/auth/auth-form'
@@ -13,6 +14,7 @@ export default async function Register({
   const query = await searchParams
   return (
     <AuthForm
+      turnstileSiteKey={authSiteKey()}
       mode="register"
       legalBaseUrl={legalBaseUrl(process.env.KOMISIO_LEGAL_BASE_URL)}
       marketingConsent={marketingConsentEnabled()}

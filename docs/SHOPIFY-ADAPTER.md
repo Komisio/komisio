@@ -26,6 +26,43 @@ does not upload media or change the main photo, Shopify sync, permissions,
 inventory or published products. Do not use this switch to authorize
 publication.
 
+## Approved photo versions
+
+Approval is a separate, optional engine operation. The local preview never
+calls it. There is no publish button or automated upload in this step.
+Existing hosted and self-hosted stores keep the single-image integration.
+
+After applying the additive migration, a database operator can enable
+approval for a specific store by adding its tenant UUID to
+`komisio_private.shopify_media_pilots`. Removing that row pauses reads and
+approvals without deleting any evidence. No client has access to that table.
+Only verified owners and administrators with an active Shopify connection
+can use the media commands. Support sessions are excluded.
+
+1. Read `readShopifyMedia` and retain its full context alongside the user's
+   selection. A product can still be unpublished. If legacy status is
+   `review`, stop and reconcile the earlier export against Shopify.
+2. On explicit confirmation, call `approveShopifyMedia` with that context,
+   the current store and item IDs, a fresh request UUID and one to twenty
+   ordered gallery photo IDs. The first is the intended cover.
+3. For an interrupted save, retry the same request and selection. If the
+   context changed, reload and obtain fresh confirmation. Reauthorization,
+   gallery edits, product changes and newer approvals invalidate old reads.
+4. Use `readApprovedShopifyWebCopy` with the approved request UUID, photo ID
+   and version. The stored
+   reference is the JPEG recipe, byte count and SHA-256 digest. The engine
+   regenerates the copy from private storage and verifies the exact bytes
+   and approval before returning it. No extra storage objects are written.
+   If a source disappears or encoding changes, stop and approve a new version.
+   Metadata is stripped. Review visible details in the photo separately.
+
+The migration imports only traceable single-image links. It never adopts
+manual Shopify images. Missing, disputed or later single-image records are
+held for review. After checking their ownership, an operator can rerun
+`komisio_private.import_shopify_media()` to import newly proven links. It
+does not overwrite existing mappings. Leave unresolved links paused.
+No approval authorizes inventory changes, publishing or deleting media.
+
 ## Privacy request queue
 
 The three mandatory compliance topics have separate POST endpoints under

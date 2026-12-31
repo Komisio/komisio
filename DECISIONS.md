@@ -1,5 +1,7 @@
 # Technical decisions
 
+- 2026-12-31: #923 treats single-image records as candidates only. A trusted operator must verify the exact upload before adoption. POS-owned items and conflicting product histories invalidate approvals.
+
 - 2026-12-31: #923 binds opt-in Shopify approvals to a store, shop, connection revision, item, gallery and product. Link web copies by recipe and digest. Only proven legacy links are managed. Require review for ambiguous history. Approval cannot publish or delete media.
 
 - 2026-12-31: #922 limits the optional Shopify photo preview to enabled stores and their owners or admins outside support sessions. Only current photo IDs may be selected in this tab, scoped to the login, role, store and item. The draft cannot publish or change the gallery.

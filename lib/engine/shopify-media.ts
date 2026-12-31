@@ -40,7 +40,7 @@ const stateSchema = z.strictObject({
   approved: z
     .strictObject({
       version: z.number().int().positive(),
-      requestId: z.uuid(),
+      requestId: z.guid(),
       images: z
         .array(
           z.strictObject({
@@ -57,7 +57,7 @@ const stateSchema = z.strictObject({
 type Binding = z.infer<typeof binding>
 const target = z.strictObject({ tenantId: z.uuid(), itemId: z.guid() })
 const command = target.extend({
-  requestId: z.uuid(),
+  requestId: z.guid(),
   expected: binding,
   photoIds: z
     .array(z.guid())
@@ -102,6 +102,7 @@ function reject(message: string): never {
   if (
     [
       'SHOPIFY_NOT_CONNECTED',
+      'POS_SOURCE_MANAGED',
       'FORBIDDEN',
       'SHOPIFY_MEDIA_CHANGED',
       'SHOPIFY_MEDIA_REVIEW',
@@ -241,7 +242,7 @@ export async function readApprovedShopifyWebCopy(
     .extend({
       version: z.number().int().positive(),
       photoId: z.guid(),
-      requestId: z.uuid(),
+      requestId: z.guid(),
     })
     .parse(input)
   const { approved, context } = await readShopifyMedia(client, tenantId, itemId)

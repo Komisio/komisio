@@ -56,6 +56,13 @@ select throws_like($$select approve_shopify_media(pg_temp.t(),pg_temp.i(),curren
 select throws_like($$select approve_shopify_media(pg_temp.t(),pg_temp.i(),gen_random_uuid(),current_setting('test.binding')::jsonb,pg_temp.links())$$,'%SHOPIFY_MEDIA_CHANGED%','stale version refused');
 select ok(shopify_media_state(pg_temp.t(),pg_temp.i())::text not like '%item-photos%','no original bucket');
 select ok(shopify_media_state(pg_temp.t(),pg_temp.i())::text not like '%.jpg%','no original path');
+savepoint managed_elsewhere;
+select commit_pos_import(pg_temp.t(),gen_random_uuid(),'shopify','fixture.myshopify.com',
+ '{"productId":"gid://shopify/Product/1","variantId":"gid://shopify/ProductVariant/1","title":"Synthetic","sku":"OLD-1","barcode":"TEST","priceOre":25000,"currency":"SEK","quantity":1,"active":true}',
+ 'link',pg_temp.i(),null,null,false);
+select throws_like($$select pg_temp.ctx()$$,'%POS_SOURCE_MANAGED%','new POS link invalidates approval reads');
+select throws_like($$select pg_temp.approve()$$,'%POS_SOURCE_MANAGED%','POS-managed item cannot reuse a stale confirmation');
+rollback to managed_elsewhere;
 select set_config('test.binding',pg_temp.ctx()::text,true);
 select disconnect_shopify(pg_temp.t());
 select throws_like($$select pg_temp.approve()$$,'%SHOPIFY_NOT_CONNECTED%','disconnected approvals denied');
@@ -71,11 +78,23 @@ select record_shopify_image_result(pg_temp.t(),(prepare_shopify_image(pg_temp.t(
 select is(pg_temp.ctx()#>>'{legacy,status}','review','unclassified history needs review');
 select throws_like($$select approve_shopify_media(pg_temp.t(),pg_temp.i(),gen_random_uuid(),pg_temp.ctx(),pg_temp.links()-0 )$$,'%SHOPIFY_MEDIA_REVIEW%','ambiguous history is held');
 reset role;
-select komisio_private.import_shopify_media();
-select komisio_private.import_shopify_media();
+select ok(not has_function_privilege('authenticated','komisio_private.confirm_shopify_media_origin(uuid,uuid,bigint,text,text,text,uuid)','execute'),'store credentials cannot confirm ownership');
+create function pg_temp.verify_one(media text) returns void language sql as $$
+ select komisio_private.confirm_shopify_media_origin(pg_temp.t(),i.id,c.revision,c.shop_domain,i.product_gid,media,current_setting('test.a')::uuid)
+ from public.shopify_product_images i join public.shopify_connections c on c.tenant_id=i.tenant_id
+ where i.item_id=pg_temp.i() and i.tenant_id=pg_temp.t()
+$$;
+select throws_like($$select pg_temp.verify_one('gid://shopify/MediaImage/8')$$,'%SHOPIFY_MEDIA_REVIEW%','operator evidence must match the intent');
+select pg_temp.verify_one('gid://shopify/MediaImage/7');
+select pg_temp.verify_one('gid://shopify/MediaImage/7');
 set local role authenticated;
 select is(pg_temp.ctx()#>>'{legacy,status}','managed','known single image migrated once');
 select is(approve_shopify_media(pg_temp.t(),pg_temp.i(),gen_random_uuid(),pg_temp.ctx(),pg_temp.links()-0)#>>'{approved,images,0,mediaGid}','gid://shopify/MediaImage/7','exact legacy link retained');
+savepoint product_changed;
+select finish_shopify_product(pg_temp.t(),prepare_shopify_product(pg_temp.t(),pg_temp.i()),'synced',null,'gid://shopify/Product/4','gid://shopify/ProductVariant/4',null);
+select finish_shopify_product(pg_temp.t(),prepare_shopify_product(pg_temp.t(),pg_temp.i()),'synced',null,'gid://shopify/Product/3','gid://shopify/ProductVariant/3',null);
+select throws_like($$select pg_temp.ctx()$$,'%SHOPIFY_MEDIA_REVIEW%','return to original product does not revive approval');
+rollback to product_changed;
 select change_item_photo(pg_temp.t(),gen_random_uuid(),pg_temp.i(),3,'remove',current_setting('test.a')::uuid);
 select is(pg_temp.ctx()#>>'{legacy,status}','review','lost source cannot be inferred');
 select is(shopify_media_state(pg_temp.t(),pg_temp.i())->'approved','null'::jsonb,'stale web copy held');

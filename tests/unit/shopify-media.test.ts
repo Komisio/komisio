@@ -232,6 +232,24 @@ describe('Shopify image approval', () => {
       'SHOPIFY_MEDIA_REVIEW',
     )
   })
+  it('accepts a legacy PostgreSQL request identifier without RFC version bits', async () => {
+    const { client, state } = await fixture()
+    const saved = await approveShopifyMedia(client, input)
+    const legacy = 'ffffffff-ffff-ffff-ffff-ffffffffffff'
+    state.mockReturnValue({
+      ...saved,
+      approved: { ...saved.approved, requestId: legacy },
+    })
+    expect(
+      (await readShopifyMedia(client, tenantId, itemId)).approved?.requestId,
+    ).toBe(legacy)
+    expect(
+      await readApprovedShopifyWebCopy(client, {
+        ...readInput,
+        requestId: legacy,
+      }),
+    ).toBeDefined()
+  })
   it('refuses mismatched backend results and redacts provider errors', async () => {
     const { client, rpc } = await fixture()
     rpc.mockResolvedValueOnce({

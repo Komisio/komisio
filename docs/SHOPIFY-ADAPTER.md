@@ -56,11 +56,19 @@ can use the media commands. Support sessions are excluded.
    If a source disappears or encoding changes, stop and approve a new version.
    Metadata is stripped. Review visible details in the photo separately.
 
-The migration imports only traceable single-image links. It never adopts
-manual Shopify images. Missing, disputed or later single-image records are
-held for review. After checking their ownership, an operator can rerun
-`komisio_private.import_shopify_media()` to import newly proven links. It
-does not overwrite existing mappings. Leave unresolved links paused.
+The legacy import produces candidates, never proof of ownership. A
+store user could have supplied the recorded identifier. Keep every such
+link on hold until a database operator independently verifies a matching
+Komisio upload receipt against the shop, product, media and source photo.
+A matching filename, existing Shopify image or product alone is insufficient.
+If evidence is missing, leave the link unconfirmed. Never adopt manual images.
+
+After verifying one upload, an operator can call the private function
+`komisio_private.confirm_shopify_media_origin` with that tenant UUID,
+intent UUID, current connection revision, shop domain, product GID,
+media GID and source photo UUID. The function rechecks that exact link
+and cannot confirm a different record in bulk. Repeated calls are safe.
+Conflicting product history and source-managed POS items stop approval.
 No approval authorizes inventory changes, publishing or deleting media.
 
 ## Privacy request queue

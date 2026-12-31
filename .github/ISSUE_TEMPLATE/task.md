@@ -1,23 +1,30 @@
 ---
 name: Task
-about: Propose an actionable implementation task
+about: Propose a specific change with clear verification steps
 title: ""
-labels: []
+labels: ["status:proposal"]
 assignees: []
 ---
 
-## Background
-<!-- Why is this needed? Who is affected? -->
+<!-- Write in English. Search first. Keep tasks anonymous. Use synthetic examples only.
+Omit all store and personal names, contact information, raw logs, secrets and private links.
+Use the private security reporting process for sensitive findings. -->
 
-## Current behaviour
-<!-- Describe the current behavior with a reproducible, non-sensitive example. -->
+## Need and current behaviour
 
 ## Desired behaviour
-<!-- What should happen instead. -->
 
 ## Acceptance criteria
-- [ ]
-- [ ]
+
+- [ ] Describe a verifiable outcome.
+- [ ] Describe a failure path and its safe outcome.
+
+## Tests and verification
+
+## Existing users and self-hosted installations
+
+## Activation, pause and recovery
+
+## Dependencies and decisions
 
 ## Out of scope
-<!-- What this issue explicitly does NOT cover. -->

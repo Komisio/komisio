@@ -1,0 +1,66 @@
+name: Issue policy
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize, ready_for_review]
+
+permissions:
+  issues: read
+  pull-requests: read
+
+jobs:
+  issue:
+    name: Verify approved issue
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check issue metadata without checking out contributor code
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_APPROVER_IDS: ${{ vars.ISSUE_APPROVER_IDS }}
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const fail = message => { throw new Error(message); };
+          async function check() {
+            const { pull_request: pr, repository } = JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH, "utf8"));
+            const body = pr.body || "";
+            const refs = [...body.matchAll(/^Closes #([1-9]\d*)[ \t]*\r?$/gmi)].map(m => m[1]);
+            const allClosures = body.match(/\b(?:clos(?:e[sd]?|ing)|fix(?:e[sd])?|resolv(?:e[sd]?|ing))\s*:?[\t ]+(?:(?:\S+\/\S+)?#\d+|https?:\/\/\S+\/issues\/\d+)/gi) || [];
+            const internal = pr.head.repo?.full_name === repository.full_name;
+            const batch = internal && pr.head.ref.startsWith("batch/") && pr.base.ref === repository.default_branch;
+            if (!refs.length || allClosures.length !== refs.length || new Set(refs).size !== refs.length || (!batch && refs.length !== 1))
+              fail("Use one standalone Closes #N line for each issue. Multiple issues require an integration batch.");
+            if (!batch && !new RegExp("^[a-z][a-z0-9-]*/" + refs[0] + "-[a-z0-9][a-z0-9-]*$").test(pr.head.ref))
+              fail("Use a type/number-short-description branch matching the issue.");
+            if (body.includes("Replace with the first acceptance criterion.") || !/^- \[[ xX]\] \S/m.test(body)) fail("Include the issue acceptance checklist.");
+            const approved = (process.env.ISSUE_APPROVER_IDS || "").split(",").map(s => s.trim()).filter(s => /^\d+$/.test(s));
+            if (!approved.length) fail("Missing maintainer configuration. Request a manual review.");
+            for (const n of refs) {
+              const url = process.env.GITHUB_API_URL + "/repos/" + process.env.GITHUB_REPOSITORY + "/issues/" + n;
+              const response = await fetch(url, {
+                headers: { Authorization: "Bearer " + process.env.GH_TOKEN, Accept: "application/vnd.github+json" },
+                redirect: "error"
+              });
+              if (!response.ok) fail("Cannot verify the referenced issue.");
+              const issue = await response.json();
+              const labels = issue.labels.map(l => l.name);
+              const status = labels.filter(l => l.startsWith("status:"));
+              const priority = labels.filter(l => l.startsWith("prio:"));
+              if (issue.pull_request || issue.state !== "open" || String(issue.number) !== n ||
+                  Date.parse(issue.created_at) > Date.parse(pr.created_at))
+                fail("Reference an open issue that existed before this pull request.");
+              if (!approved.includes(String(issue.user.id)) || labels.includes("external"))
+                fail("A maintainer must approve a separate internal task for outside proposals.");
+              if (priority.length !== 1 || !/^prio:[123]$/.test(priority[0]) || !issue.milestone ||
+                  status.length !== 1 || !["status:in-progress", "status:review"].includes(status[0]) ||
+                  !issue.assignees.length || issue.issue_dependencies_summary?.blocked_by > 0)
+                fail("Resolve blockers, confirm priority and milestone, and claim the approved issue before review.");
+              if (internal && !batch && !issue.assignees.some(a => a.id === pr.user.id))
+                fail("The internal pull request must match the issue assignment.");
+            }
+            console.log("Issue references verified. Scope, privacy and approval still require review.");
+          }
+          check().catch(error => { console.error(error.message); process.exitCode = 1; });
+          NODE

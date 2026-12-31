@@ -2,7 +2,8 @@
 
 ## Scope and language
 
-Discuss substantial behavior changes in a GitHub issue before implementation.
+Start every change with an approved GitHub issue. Follow the [issue workflow](AGENTS.md#issue-approval-and-delivery).
+Outside contributors should propose work for maintainer approval before coding.
 Use fictional examples and omit personal data and credentials. Code, comments,
 documentation and GitHub communication are in English; UI translations belong
 in the locale message files. Preserve precise domain terminology where needed.

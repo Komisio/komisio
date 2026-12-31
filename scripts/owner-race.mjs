@@ -27,6 +27,7 @@ import { raceStocktake } from './stocktake-race.mjs'
 import { raceDayCloseAutomation } from './day-close-automation-race.mjs'
 import { racePayoutConfirmation } from './payout-confirmation-race.mjs'
 import { raceBagProcessing } from './bag-processing-race.mjs'
+import { raceShopifyMedia } from './shopify-media-race.mjs'
 import { raceShopifySettings } from './shopify-settings-race.mjs'
 import { raceShopifyPrivacy } from './shopify-privacy-race.mjs'
 import { raceStoreCreation } from './store-creation-race.mjs'
@@ -238,6 +239,7 @@ try {
   await raceSellerAI({ setup, sessions, tenant })
   await racePayPalCredentials({ setup, sessions, tenant })
   await raceShopifySettings({ setup, sessions, tenant })
+  await raceShopifyMedia({ setup, connectionString: parsed.toString() })
   await raceShopifyPrivacy({ setup, sessions, tenant })
   await raceSellerProfile({ setup, sessions, tenant })
   await raceSellerPrivacy({ setup, sessions, tenant })

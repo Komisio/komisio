@@ -244,6 +244,7 @@ test.describe('Opt-in Shopify preview', () => {
   test('orders a subset locally and isolates each store, item and login', async ({
     page,
   }, testInfo) => {
+    test.setTimeout(180000)
     test.skip(
       !process.env.CI && !existsSync('.next/standalone/server.js'),
       'Build the standalone app for the isolated preview server',
@@ -418,7 +419,7 @@ test.describe('Opt-in Shopify preview', () => {
       await page.getByRole('button', { name: d.logout, exact: true }).click()
       await expect(page).toHaveURL(origin + '/login')
       expect(await draftKeys()).toHaveLength(0)
-      await page.goto('/login')
+      await page.goto('/login?next=' + encodeURIComponent(photoTab(item)))
       await page.getByLabel(d.email, { exact: true }).fill(email)
       await page.getByLabel(d.password, { exact: true }).fill(password)
       await page.getByRole('button', { name: d.login, exact: true }).click()
@@ -426,6 +427,29 @@ test.describe('Opt-in Shopify preview', () => {
       await visit(item)
       await open.click()
       await expect(ordered).toHaveCount(0)
+      // A replacement login can arrive without SIGNED_OUT in the old tab.
+      await button(name(2)).click()
+      await expect(ordered).toHaveCount(1)
+      const otherTab = await page.context().newPage()
+      try {
+        await otherTab.goto(
+          origin + '/login?next=' + encodeURIComponent(photoTab(item)),
+        )
+        await otherTab.getByLabel(d.email, { exact: true }).fill(email)
+        await otherTab.getByLabel(d.password, { exact: true }).fill(password)
+        await otherTab
+          .getByRole('button', { name: d.login, exact: true })
+          .click()
+        await otherTab.waitForURL((url) => url.pathname !== '/login')
+        await expect(ordered).toHaveCount(0)
+        await expect(open).toHaveCount(0)
+        await expect.poll(draftKeys).toHaveLength(0)
+        await page.reload()
+        await open.click()
+        await expect(ordered).toHaveCount(0)
+      } finally {
+        await otherTab.close()
+      }
       // Storage can be denied on shared devices. The open preview still works.
       await button(t.back).click()
       await page.evaluate(() => {
@@ -449,6 +473,28 @@ test.describe('Opt-in Shopify preview', () => {
         await visit(secondItem)
         await expect(gallery.locator('figure')).toHaveCount(1)
         await expect(open).toHaveCount(0)
+        // Sign out elsewhere after leaving the gallery, then go Back.
+        await second.asActor(second.actor, () =>
+          second.db.query('select set_active_tenant($1)', [f.tenant]),
+        )
+        await visit(item)
+        await open.click()
+        await button(name(1)).click()
+        const signOutTab = await page.context().newPage()
+        try {
+          await page.goto(origin + '/login')
+          await signOutTab.goto(origin + photoTab(item))
+          await signOutTab
+            .getByRole('button', { name: d.logout, exact: true })
+            .click()
+          await expect(signOutTab).toHaveURL(origin + '/login')
+          await page.goBack()
+          await expect(page).toHaveURL(/\/login/)
+          await expect(open).toHaveCount(0)
+          await expect(ordered).toHaveCount(0)
+        } finally {
+          await signOutTab.close()
+        }
       } finally {
         await second.close()
       }

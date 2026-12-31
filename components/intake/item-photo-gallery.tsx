@@ -44,24 +44,68 @@ export function ItemPhotoGallery({
   const [local, setState] = useState(initial)
   const state = initial.revision > local.revision ? initial : local
   const [openScope, setOpenScope] = useState<string | null>(null)
-  const [revoked, setRevoked] = useState<string | null>(null)
-  const preview =
-    configuredPreview?.scope === revoked ? undefined : configuredPreview
+  const [confirmed, setConfirmed] = useState<string | null>(null)
+  const rendered = configuredPreview?.scope
+  const preview = rendered === confirmed ? configuredPreview : undefined
   const scope = preview?.scope
   const showingPreview =
     !!preview && scope === openScope && state.photos.length > 0
   useEffect(() => {
-    discardPhotoDrafts(tenantId, scope)
-    if (!scope) return
-    const { data } = browserClient().auth.onAuthStateChange((event) => {
-      if (event === 'SIGNED_OUT') {
-        discardPhotoDrafts()
-        setRevoked(scope)
-        setOpenScope(null)
+    if (!rendered) {
+      discardPhotoDrafts(tenantId)
+      return
+    }
+    let pending: AbortController | undefined
+    function suspend() {
+      pending?.abort()
+      setConfirmed(null)
+    }
+    // A login in another tab can replace the user without a sign-out.
+    // Always check the current cookie, including after history restoration.
+    async function verify() {
+      suspend()
+      const request = new AbortController()
+      pending = request
+      try {
+        const response = await fetch('/api/items/photo-preview', {
+          cache: 'no-store',
+          signal: request.signal,
+        })
+        const current = response.ok ? (await response.json()).scope : null
+        if (request.signal.aborted) return
+        if (rendered && current === rendered) {
+          discardPhotoDrafts(tenantId, rendered)
+          setConfirmed(rendered)
+        } else {
+          setOpenScope(null)
+          if (response.ok || response.status === 403)
+            discardPhotoDrafts(tenantId)
+        }
+      } catch {
+        // Keep the gallery usable and the preview hidden if verification fails.
       }
-    })
-    return () => data.subscription.unsubscribe()
-  }, [scope, tenantId])
+    }
+    function restore(event: PageTransitionEvent) {
+      if (event.persisted) void verify()
+    }
+    window.addEventListener('pagehide', suspend)
+    window.addEventListener('pageshow', restore)
+    const { data } = browserClient().auth.onAuthStateChange(
+      (event, session) => {
+        if (event === 'SIGNED_OUT' || !session) {
+          suspend()
+          discardPhotoDrafts()
+          setOpenScope(null)
+        } else void verify()
+      },
+    )
+    return () => {
+      pending?.abort()
+      window.removeEventListener('pagehide', suspend)
+      window.removeEventListener('pageshow', restore)
+      data.subscription.unsubscribe()
+    }
+  }, [rendered, tenantId])
   const [busy, setBusy] = useBusyState(false),
     [pending, setPending] = useState<Pending | null>(null)
   const [error, setError] = useState(''),

@@ -43,7 +43,12 @@ export async function shopifyPhotoPreviewScope(
     if (data?.claims.sub !== ctx.user.id || !data.claims.session_id) return null
     return createHash('sha256')
       .update(
-        JSON.stringify([ctx.user.id, data.claims.session_id, active.role]),
+        JSON.stringify([
+          ctx.user.id,
+          data.claims.session_id,
+          active.id,
+          active.role,
+        ]),
       )
       .digest('hex')
   } catch {

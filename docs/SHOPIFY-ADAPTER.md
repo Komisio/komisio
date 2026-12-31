@@ -1,5 +1,56 @@
 # Shopify adapter
 
+## Operator controls for a Shopify connection
+
+Hosted and self-hosted installations use the same commands. No store is
+enabled by migration. Apply the migrations and update all server instances
+and workers before granting access. Drain earlier versions first.
+
+| Path                                    | Server control                                                                                                                                                                     |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Local preview                           | Explicit preview allowlist, role and support checks. No external traffic.                                                                                                          |
+| Review and approval                     | Private media pilot membership and current owner or admin. No publication.                                                                                                         |
+| Product export                          | Connected store, owner or admin, sync settings and image preference. Legacy export is the default. A separate write grant reserves the reviewed path and blocks the legacy writer. |
+| Manual and scheduled order reads        | Owner or admin, or a scoped automation grant for scheduled pulls. The scheduler cannot export products.                                                                            |
+| POS import, setup and connection checks | Current connection and role. A pause also gates new order pages and Shopify POS links at insertion.                                                                                |
+
+Each dispatch reads the current operator event and credential revision.
+A pause stops further requests. A request already handed to Shopify can
+still finish. Local intake, sales, returns, payouts, evidence and reporting
+stay available. Order imports need catching up after resume. Disconnect,
+authorization of a connection and mandatory privacy webhooks remain
+available. Other providers have independent credentials and automation
+grants. This switch applies only to Shopify.
+
+Use a trusted database operator session. Never grant the command to the app.
+Bind the tenant UUID and inspect the latest event before each change.
+Use zero as the expected sequence for the first action.
+
+```sql
+select seq, action, recorded_at from komisio_private.shopify_controls
+ where tenant_id = :tenant order by seq desc limit 1;
+select komisio_private.control_shopify(:tenant, :expected_seq, :action);
+```
+
+- For `enable`, start a transaction and lock the tenant first with
+  `select id from public.tenants where id = :tenant for update`. Check the
+  connected domain and installation ID again in that transaction. Commit
+  only after enabling the intended installation. Require the media pilot
+  and a compatible reviewed writer.
+  If that writer is unavailable, product export stops. A replacement
+  connection requires an explicit grant. Refreshing a token preserves it.
+- Use `pause` immediately on suspected errors. Stop retries and let in-flight
+  calls drain. Check pending and unknown export receipts against the exact
+  product, SKU, images, publication channels and inventory in Shopify.
+  Check the last imported order watermark. Keep paused if any outcome is
+  uncertain. Record corrections through normal commands, never by editing rows.
+- Once verified, use `reconcile` to attest the outcome, then explicitly
+  `resume` with the returned sequence. A fresh pause invalidates that
+  attestation. Restart from fresh state and check the first order page.
+- To roll back, first resolve pending work. Use `disable` to return to the
+  legacy writer before removing pilot membership. Pause again if necessary.
+  Retain the audit trail. No command changes Shopify listings by itself.
+
 ## Optional photo selection preview
 
 The item photo tab can show an ordered preview before publishing is available.
@@ -159,7 +210,6 @@ the shop; signed state and Shopify's callback HMAC bind authorization to it
 and to the tenant. Tokens remain encrypted per tenant. Scheduled order pulls
 enumerate accepted tenant grants; connecting does not enable automation.
 Provider app approval/distribution is not proven by synthetic tests.
-
 
 Shopify is an additional sales channel. The adapter follows the same contract: accepted items go
 out as products with stock and photos, completed orders come back as sales
@@ -324,7 +374,6 @@ Migration `20260916330000`, pgTAP `0103`, `extensions/shopify/orders.ts`,
 ## Verification
 
 Channel/location setup: pgTAP `0147`, unit `shopify-settings`, `shopify-products` and `shopify-orders`, browser `shopify-setup`, and the concurrent settings-save test in `test:concurrency`. Provider calls in these tests use synthetic responses.
-
 
 Step 1: `supabase/tests/0099_shopify_connection.test.sql` and
 `tests/unit/shopify-connection.test.ts` (domain rule, issues, hmac, code

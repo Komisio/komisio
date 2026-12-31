@@ -121,7 +121,9 @@ const stored = z.object({
   cipher: sealedBox,
   scope: z.string(),
   expiresAt: z.string().nullable(),
-  revision: z.string().optional(),
+  revision: z.string().regex(/^[1-9]\d*$/),
+  control: z.string().regex(/^\d+$/),
+  reviewed: z.boolean(),
 })
 
 async function persist(
@@ -221,26 +223,61 @@ export async function shopifyAccessToken(
   tenantId: string,
   source: Record<string, string | undefined>,
   http?: typeof fetch,
+  reservation?: { control: string; revision: string },
 ) {
   await requireOwner(client, tenantId)
   const env = ready(tenantId, source)
   const r = await client.rpc('read_shopify_connection', { p_tenant: tenantId })
-  if (r.error) throw new Error('FORBIDDEN')
+  if (r.error)
+    throw new Error(
+      r.error.message === 'SHOPIFY_PAUSED' ? 'SHOPIFY_PAUSED' : 'FORBIDDEN',
+    )
   if (!r.data) throw new Error('SHOPIFY_NOT_CONNECTED')
   const row = stored.parse(r.data)
+  if (
+    reservation &&
+    (row.control !== reservation.control ||
+      row.revision !== reservation.revision)
+  )
+    throw new Error('SHOPIFY_CONNECTION_CHANGED')
+
+  // Recheck the grant and the operator fence on every outbound request,
+  // including multi-step uploads, pagination and the token exchange.
+  const check = async () => {
+    const current = await client.rpc('read_shopify_connection', {
+      p_tenant: tenantId,
+    })
+    if (current.error?.message === 'SHOPIFY_PAUSED')
+      throw new Error('SHOPIFY_PAUSED')
+    const decoded = stored.safeParse(current.data)
+    if (
+      current.error ||
+      !decoded.success ||
+      decoded.data.control !== row.control ||
+      decoded.data.revision !== row.revision ||
+      decoded.data.shopDomain !== row.shopDomain ||
+      decoded.data.reviewed !== row.reviewed
+    )
+      throw new Error('SHOPIFY_CONNECTION_CHANGED')
+  }
+  const dispatch: typeof fetch = async (input, init) => {
+    await check()
+    return (http ?? fetch)(input, init)
+  }
   const secrets = z
     .object({ accessToken: z.string(), refreshToken: z.string().nullable() })
     .parse(open(PURPOSE, row.cipher, source))
   const expiring =
     !!row.expiresAt && Date.parse(row.expiresAt) <= Date.now() + RENEW_MARGIN_MS
-  if (!expiring) return { accessToken: secrets.accessToken, row }
+  if (!expiring)
+    return { accessToken: secrets.accessToken, row, dispatch, check }
   if (!secrets.refreshToken || !row.revision)
     throw new Error('SHOPIFY_AUTH_REQUIRED')
   const tokens = await refreshTokens(
     env,
     row.shopDomain,
     secrets.refreshToken,
-    http,
+    dispatch,
   )
   const expiresAt = expiryFrom(tokens.expires_in)
   const saved = await client.rpc('refresh_shopify_tokens', {
@@ -260,7 +297,9 @@ export async function shopifyAccessToken(
   if (saved.error) throw new Error('SHOPIFY_REFRESH_FAILED')
   if (typeof saved.data === 'object' && saved.data && 'error' in saved.data)
     throw new Error('SHOPIFY_CONNECTION_CHANGED')
-  return { accessToken: tokens.access_token, row: { ...row, expiresAt } }
+  row.revision = stored.shape.revision.parse(saved.data?.revision)
+  row.expiresAt = expiresAt
+  return { accessToken: tokens.access_token, row, dispatch, check }
 }
 
 /** Read-only: the shop Shopify answers for the stored token, checked against the stored domain. */
@@ -270,13 +309,13 @@ export async function checkShopifyConnection(
   source: Record<string, string | undefined>,
   http?: typeof fetch,
 ) {
-  const { accessToken, row } = await shopifyAccessToken(
+  const { accessToken, row, dispatch } = await shopifyAccessToken(
     client,
     tenantId,
     source,
     http,
   )
-  const info = await readShop(row.shopDomain, accessToken, http)
+  const info = await readShop(row.shopDomain, accessToken, dispatch)
   if (info.myshopifyDomain !== row.shopDomain) {
     await client.rpc('record_shopify_check', {
       p_tenant: tenantId,
@@ -321,6 +360,7 @@ export const shopifyErrorCodes = [
   'TENANT_CHANGED',
   'INVALID_INPUT',
   'SHOPIFY_NOT_CONNECTED',
+  'SHOPIFY_PAUSED',
   'SHOPIFY_AUTH_REQUIRED',
   'SHOPIFY_CONNECTION_FAILED',
   'SHOPIFY_RATE_LIMITED',

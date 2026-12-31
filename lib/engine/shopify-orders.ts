@@ -64,6 +64,7 @@ export async function pullShopifyOrders(
   input: unknown,
   source: Record<string, string | undefined>,
   http?: typeof fetch,
+  reservation?: { control: string; revision: string },
 ) {
   const c = pullShopifyOrdersInput.parse(input)
   const prior = await client
@@ -84,11 +85,12 @@ export async function pullShopifyOrders(
     if (replay.error) throw new Error(replay.error.message)
     return { id: c.requestId, replayed: true as const }
   }
-  const { accessToken, row } = await shopifyAccessToken(
+  const { accessToken, row, dispatch, check } = await shopifyAccessToken(
     client,
     c.tenantId,
     source,
     http,
+    reservation,
   )
   const cursor = await client.rpc('shopify_order_cursor', {
     p_tenant: c.tenantId,
@@ -96,8 +98,9 @@ export async function pullShopifyOrders(
   if (cursor.error) throw new Error('FORBIDDEN')
   const since = z.iso.datetime().parse(cursor.data)
   const orders = (
-    await listPaidOrders(row.shopDomain, accessToken, since, http)
+    await listPaidOrders(row.shopDomain, accessToken, since, dispatch)
   ).map(orderToEvidence)
+  await check()
   const after = nextCursor(orders, since)
   const result = await client.rpc('record_shopify_order_page', {
     p_tenant: c.tenantId,
@@ -107,6 +110,8 @@ export async function pullShopifyOrders(
     p_orders: orders,
     // A pilot on a development shop only ever sees test orders; a deployment
     // says so explicitly. The evidence still records that they are test orders.
+    p_control: row.control,
+    p_revision: row.revision,
     p_accept_test: source.SHOPIFY_ACCEPT_TEST_ORDERS === 'true',
   })
   if (result.error) throw new Error(result.error.message)

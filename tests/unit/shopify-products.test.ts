@@ -43,6 +43,8 @@ function setup(
     userError?: string
     lostAnswer?: boolean
     revisionChanged?: boolean
+    reviewed?: boolean
+    pauseAfterLookup?: boolean
   } = {},
 ) {
   const cipher = seal(
@@ -82,7 +84,9 @@ function setup(
           expiresAt: new Date(
             Date.now() + (options.expired ? -1000 : 3600_000),
           ).toISOString(),
-          revision: '7',
+          revision: calls.includes('refresh_shopify_tokens') ? '8' : '7',
+          control: options.pauseAfterLookup && requests.length >= 2 ? '2' : '0',
+          reviewed: options.reviewed ?? false,
         },
         error: null,
       }
@@ -241,6 +245,24 @@ function setup(
     )
   return { run, calls, outcomes, requests }
 }
+
+describe('Shopify dispatch controls', () => {
+  it('cannot run the legacy writer with reviewed mode enabled', async () => {
+    const s = setup({ reviewed: true })
+    await expect(s.run()).rejects.toThrow('SHOPIFY_PAUSED')
+    expect(s.requests).toHaveLength(0)
+  })
+  it('fences queued writes even if the operator already resumed', async () => {
+    const s = setup({ pauseAfterLookup: true })
+    await expect(s.run()).rejects.toThrow()
+    expect(s.requests).toHaveLength(2)
+    expect(s.outcomes.at(-1)).toMatchObject({
+      p_status: 'failed',
+      p_error: 'SHOPIFY_CONNECTION_CHANGED',
+    })
+    expect(s.requests.some((r) => r.body.includes('productSet('))).toBe(false)
+  })
+})
 
 describe('productSet input', () => {
   it('builds one default variant with the sku, price and one tracked unit at the location', () => {

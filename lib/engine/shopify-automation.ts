@@ -8,7 +8,12 @@ import { pullShopifyOrders } from './shopify-orders'
 // reserves one run per store and quarter hour, pulls one page through the
 // same engine function the button uses, and ends the run in one of three
 // fixed outcomes. Provider errors never reach the audit trail.
-const job = z.object({ id: z.guid(), cursor: z.string().nullable() })
+const job = z.object({
+  id: z.guid(),
+  cursor: z.string().nullable(),
+  control: z.string(),
+  revision: z.string(),
+})
 export const automaticPullStatus = z.object({
   id: z.guid(),
   at: z.string(),
@@ -47,6 +52,7 @@ export async function runAutomaticShopifyPull(
       { tenantId, requestId: run.id },
       env,
       http,
+      run,
     )
     outcome =
       'received' in result && (result.received ?? 0) > 0

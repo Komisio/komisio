@@ -275,6 +275,8 @@ describe('shopify connection engine', () => {
       scope: '',
       expiresAt,
       revision: '1',
+      control: '0',
+      reviewed: false,
     })
     const checks: unknown[] = []
     const c = client((name, args) => {

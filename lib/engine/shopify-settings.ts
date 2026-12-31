@@ -36,15 +36,15 @@ export async function shopifySetupOptions(
   })
   if (role.error || !['owner', 'admin'].includes(role.data ?? ''))
     throw new Error('FORBIDDEN')
-  const { accessToken, row } = await shopifyAccessToken(
+  const { accessToken, row, dispatch } = await shopifyAccessToken(
     client,
     tenantId,
     source,
     http,
   )
   const [locations, publications] = await Promise.all([
-    listLocations(row.shopDomain, accessToken, http),
-    listPublications(row.shopDomain, accessToken, http),
+    listLocations(row.shopDomain, accessToken, dispatch),
+    listPublications(row.shopDomain, accessToken, dispatch),
   ])
   return {
     shop: row.shopDomain,

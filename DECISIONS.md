@@ -1,5 +1,7 @@
 # Technical decisions
 
+- 2026-12-31: #946 separates local previews, approvals and reviewed Shopify writes. Fence each store's dispatches by connection and operator event. A pause survives reconnect and requires reconciliation followed by explicit resume. Keep local trading available.
+
 - 2026-12-31: #923 treats single-image records as candidates only. A trusted operator must verify the exact upload before adoption. POS-owned items and conflicting product histories invalidate approvals.
 
 - 2026-12-31: #923 binds opt-in Shopify approvals to a store, shop, connection revision, item, gallery and product. Link web copies by recipe and digest. Only proven legacy links are managed. Require review for ambiguous history. Approval cannot publish or delete media.

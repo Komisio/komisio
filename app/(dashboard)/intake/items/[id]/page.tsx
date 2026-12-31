@@ -8,6 +8,7 @@ import { localToday } from '@/lib/engine/overview'
 import { currentItemEnd } from '@/lib/engine/item-period'
 import { ItemPeriodCorrection } from '@/components/intake/item-period-correction'
 import { searchSaleItems } from '@/lib/engine/sale-search'
+import { shopifyPhotoPreviewScope } from '@/lib/platform/shopify-photo-preview'
 import { ItemPhotoGallery } from '@/components/intake/item-photo-gallery'
 import { ItemPriceCell } from '@/components/intake/item-price-cell'
 import { ItemDetailWorkspace } from '@/components/intake/item-detail-workspace'
@@ -103,6 +104,9 @@ export default async function Item({
     readAttributeVocabulary(ctx.client, active.id),
     readItemCategories(ctx.client, active.id),
   ])
+  const photoScope = photos[0]
+    ? await shopifyPhotoPreviewScope(ctx, active)
+    : null
   const currentPrice = label?.priceOre ?? prices[0]?.price_ore ?? null
   const reference = label?.reference ?? `I-${item.id.slice(0, 8).toUpperCase()}`
   // Transfer targets: other stores in the chain where this person is owner or admin,
@@ -288,6 +292,11 @@ export default async function Item({
                 title={label?.title || d.item}
                 write={['owner', 'admin', 'staff'].includes(active.role)}
                 d={all.itemPhotos}
+                preview={
+                  photoScope
+                    ? { scope: photoScope, d: all.shopifyPhotoPreview }
+                    : undefined
+                }
               />
             )}
           </>

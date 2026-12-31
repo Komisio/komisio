@@ -1,4 +1,5 @@
 'use client'
+import { discardPhotoDrafts } from '@/lib/intake/shopify-photo-draft'
 import { useBusyState } from '@/components/platform/work-activity'
 import { useState } from 'react'
 import { useRouter } from '@/components/platform/use-working-router'
@@ -27,6 +28,7 @@ export function SignOut({ d, next }: { d: Dictionary; next?: string }) {
           try {
             const { error } = await browserClient().auth.signOut()
             if (error) throw error
+            discardPhotoDrafts()
             const destination = safeNext(next)
             router.push(
               destination === '/'

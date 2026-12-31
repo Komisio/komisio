@@ -4250,6 +4250,22 @@
       "manual": "Skapa underlag för redovisningsansvarig, som stämmer av och bokför det. Undvik att importera sådant som redan är bokfört."
     }
   },
+  "shopifyPhotoPreview": {
+    "back": "Tillbaka till bilder",
+    "makeCover": "Välj som omslag",
+    "title": "Bildurval för Shopify",
+    "hint": "Välj bilder i den ordning du vill visa dem. Den första blir omslag i förhandsvisningen. Inget skickas till Shopify.",
+    "photo": "Bild {n}",
+    "order": "Valda bilder",
+    "cover": "Omslag",
+    "up": "Flytta upp",
+    "down": "Flytta ned",
+    "remove": "Ta bort från urvalet",
+    "clear": "Rensa urvalet",
+    "empty": "Välj en bild för att börja.",
+    "tab": "Utkastet sparas bara i den här fliken. Varans huvudbild i Komisio ändras inte.",
+    "volatile": "Utkastet kan inte sparas i den här fliken."
+  },
   "itemPhotos": {
     "title": "Bilder",
     "hint": "Välj vilken bild som ska visas i varulistan. Bilderna här ändrar inte säljarens tidigare godkännande.",

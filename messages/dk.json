@@ -4250,6 +4250,22 @@
       "manual": "Opret grundlag, som bogholderen afstemmer og bogfører. Undgå at importere noget, der allerede er bogført."
     }
   },
+  "shopifyPhotoPreview": {
+    "back": "Tilbage til billeder",
+    "makeCover": "Vælg som forside",
+    "title": "Billedvalg til Shopify",
+    "hint": "Vælg billederne i den ønskede rækkefølge. Det første bliver forsidebillede i forhåndsvisningen. Intet sendes til Shopify.",
+    "photo": "Billede {n}",
+    "order": "Valgte billeder",
+    "cover": "Forside",
+    "up": "Flyt op",
+    "down": "Flyt ned",
+    "remove": "Fjern fra valget",
+    "clear": "Ryd valget",
+    "empty": "Vælg et billede for at begynde.",
+    "tab": "Kladden gemmes kun på denne fane. Hovedbilledet i Komisio ændres ikke.",
+    "volatile": "Kladden kunne ikke gemmes på denne fane."
+  },
   "itemPhotos": {
     "title": "Billeder",
     "hint": "Vælg billedet i varelisten. Billederne ændrer ikke sælgerens tidligere godkendelse.",

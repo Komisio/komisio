@@ -4256,6 +4256,22 @@
       "manual": "Prepara documentos para que contabilidad los concilie y registre. Evita importar operaciones ya contabilizadas."
     }
   },
+  "shopifyPhotoPreview": {
+    "back": "Volver a las fotos",
+    "makeCover": "Usar como portada",
+    "title": "Selección de fotos para Shopify",
+    "hint": "Selecciona las fotos en el orden que prefieras. La primera será la portada de la vista previa. No se envía nada a Shopify.",
+    "photo": "Foto {n}",
+    "order": "Fotos seleccionadas",
+    "cover": "Portada",
+    "up": "Subir",
+    "down": "Bajar",
+    "remove": "Quitar de la selección",
+    "clear": "Borrar selección",
+    "empty": "Selecciona una foto para empezar.",
+    "tab": "El borrador solo se guarda en esta pestaña. La foto principal en Komisio no cambia.",
+    "volatile": "No se ha podido guardar el borrador en esta pestaña."
+  },
   "itemPhotos": {
     "title": "Fotos",
     "hint": "Elige la imagen de la lista de artículos. Las fotos no cambian la aprobación anterior del vendedor.",

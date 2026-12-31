@@ -1,7 +1,15 @@
 'use client'
 import { useBusyState } from '@/components/platform/work-activity'
 import Image from 'next/image'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowLeft, Images } from 'lucide-react'
+import { browserClient } from '@/lib/supabase/client'
+import {
+  discardPhotoDrafts,
+  photoDraftKey,
+  readPhotoDraft,
+} from '@/lib/intake/shopify-photo-draft'
+import { ShopifyPhotoPreview } from './shopify-photo-preview'
 import { useRouter } from '@/components/platform/use-working-router'
 import { Button } from '@/components/ui/button'
 import type { Dictionary } from '@/lib/i18n'
@@ -23,15 +31,81 @@ export function ItemPhotoGallery({
   initial,
   title,
   write,
+  preview: configuredPreview,
   d,
 }: {
   tenantId: string
   initial: ItemPhotoState
   title: string
   write: boolean
+  preview?: { scope: string; d: Dictionary['shopifyPhotoPreview'] }
   d: Dictionary['itemPhotos']
 }) {
-  const [state, setState] = useState(initial)
+  const [local, setState] = useState(initial)
+  const state = initial.revision > local.revision ? initial : local
+  const [openScope, setOpenScope] = useState<string | null>(null)
+  const [confirmed, setConfirmed] = useState<string | null>(null)
+  const rendered = configuredPreview?.scope
+  const preview = rendered === confirmed ? configuredPreview : undefined
+  const scope = preview?.scope
+  const showingPreview =
+    !!preview && scope === openScope && state.photos.length > 0
+  useEffect(() => {
+    if (!rendered) {
+      discardPhotoDrafts(tenantId)
+      return
+    }
+    let pending: AbortController | undefined
+    function suspend() {
+      pending?.abort()
+      setConfirmed(null)
+    }
+    // A login in another tab can replace the user without a sign-out.
+    // Always check the current cookie, including after history restoration.
+    async function verify() {
+      suspend()
+      const request = new AbortController()
+      pending = request
+      try {
+        const response = await fetch('/api/items/photo-preview', {
+          cache: 'no-store',
+          signal: request.signal,
+        })
+        const current = response.ok ? (await response.json()).scope : null
+        if (request.signal.aborted) return
+        if (rendered && current === rendered) {
+          discardPhotoDrafts(tenantId, rendered)
+          setConfirmed(rendered)
+        } else {
+          setOpenScope(null)
+          if (response.ok || response.status === 403)
+            discardPhotoDrafts(tenantId)
+        }
+      } catch {
+        // Keep the gallery usable and the preview hidden if verification fails.
+      }
+    }
+    function restore(event: PageTransitionEvent) {
+      if (event.persisted) void verify()
+    }
+    window.addEventListener('pagehide', suspend)
+    window.addEventListener('pageshow', restore)
+    const { data } = browserClient().auth.onAuthStateChange(
+      (event, session) => {
+        if (event === 'SIGNED_OUT' || !session) {
+          suspend()
+          discardPhotoDrafts()
+          setOpenScope(null)
+        } else void verify()
+      },
+    )
+    return () => {
+      pending?.abort()
+      window.removeEventListener('pagehide', suspend)
+      window.removeEventListener('pageshow', restore)
+      data.subscription.unsubscribe()
+    }
+  }, [rendered, tenantId])
   const [busy, setBusy] = useBusyState(false),
     [pending, setPending] = useState<Pending | null>(null)
   const [error, setError] = useState(''),
@@ -39,6 +113,23 @@ export function ItemPhotoGallery({
     [reload, setReload] = useState(false)
   const [failed, setFailed] = useState<string[]>([])
   const [fileName, setFileName] = useState('')
+  useEffect(() => {
+    if (!scope) return
+    const key = photoDraftKey(tenantId, scope, state.itemId)
+    try {
+      const current = sessionStorage.getItem(key)
+      if (!current) return
+      const valid = readPhotoDraft(
+        current,
+        state.photos.map((photo) => photo.id),
+      )
+      if (!valid.length) sessionStorage.removeItem(key)
+      else if (JSON.stringify(valid) !== current)
+        sessionStorage.setItem(key, JSON.stringify(valid))
+    } catch {
+      // The preview also works without storage.
+    }
+  }, [scope, state, tenantId])
   const input = useRef<HTMLInputElement>(null),
     running = useRef(false)
   const router = useRouter()
@@ -124,15 +215,59 @@ export function ItemPhotoGallery({
     })
   }
   const locked = busy || !!pending
+  const heading =
+    preview && state.photos.length > 0 ? (
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2>
+          {showingPreview ? preview.d.title : d.title}
+          {!showingPreview && (
+            <span className="item-photo-count"> {state.photos.length}/20</span>
+          )}
+        </h2>
+        <Button
+          type="button"
+          variant="secondary"
+          disabled={locked}
+          onClick={() => setOpenScope(showingPreview ? null : preview.scope)}
+        >
+          {showingPreview ? (
+            <ArrowLeft size={17} aria-hidden />
+          ) : (
+            <Images size={17} aria-hidden />
+          )}
+          {showingPreview ? preview.d.back : preview.d.title}
+        </Button>
+      </div>
+    ) : (
+      <h2>
+        {d.title}{' '}
+        <span className="item-photo-count">{state.photos.length}/20</span>
+      </h2>
+    )
+  if (preview && showingPreview) {
+    return (
+      <section
+        className="card intake-form item-photo-gallery"
+        aria-label={d.title}
+      >
+        {heading}
+        <ShopifyPhotoPreview
+          key={state.revision}
+          storageKey={photoDraftKey(tenantId, preview.scope, state.itemId)}
+          tenantId={tenantId}
+          itemId={state.itemId}
+          photoIds={state.photos.map((p) => p.id)}
+          d={preview.d}
+        />
+      </section>
+    )
+  }
   return (
     <section
       className="card intake-form item-photo-gallery"
       aria-label={d.title}
     >
-      <h2>
-        {d.title}{' '}
-        <span className="item-photo-count">{state.photos.length}/20</span>
-      </h2>
+      {heading}
       <p>{d.hint}</p>
       {error && <p role="alert">{error}</p>}
       {message && <p role="status">{message}</p>}
@@ -205,7 +340,7 @@ export function ItemPhotoGallery({
         ))}
       </div>
       {write && (
-        <div className="field">
+        <div className="field relative">
           <div className="item-photo-picker">
             <Button
               type="button"

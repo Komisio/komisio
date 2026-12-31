@@ -122,6 +122,7 @@ export async function setProduct(
   existingProductGid: string | null,
   http?: typeof fetch,
   existingVariantGid: string | null = null,
+  draftMarker?: string,
 ): Promise<ProductResult> {
   const variables = productSetInput(
     payload,
@@ -129,6 +130,20 @@ export async function setProduct(
     existingProductGid,
     existingVariantGid,
   )
+  if (draftMarker) {
+    if (existingProductGid || existingVariantGid)
+      throw new Error('SHOPIFY_DRAFT_HELD')
+    variables.input.status = 'DRAFT'
+    variables.input.handle = 'komisio-' + draftMarker
+    variables.input.metafields = [
+      {
+        namespace: 'komisio',
+        key: 'publication',
+        type: 'single_line_text_field',
+        value: draftMarker,
+      },
+    ]
+  }
   const data = await graphql(shop, accessToken, PRODUCT_SET, variables, http)
   const parsed = z
     .object({
@@ -334,6 +349,13 @@ export async function stageImageUpload(
 }
 
 /** Attach one staged image to a product; returns the media id. */
+// Only a definite rejection with no returned media permits another upload.
+export class ShopifyImageRefused extends Error {
+  constructor() {
+    super('SHOPIFY_IMAGE_REJECTED')
+  }
+}
+
 export async function createProductImage(
   shop: string,
   accessToken: string,
@@ -374,6 +396,7 @@ export async function createProductImage(
     })
     .parse(data).productCreateMedia
   const media = parsed.media?.[0]
+  if (parsed.mediaUserErrors.length && !media) throw new ShopifyImageRefused()
   if (parsed.mediaUserErrors.length || !media)
     throw new Error('SHOPIFY_IMAGE_REJECTED')
   return media.id

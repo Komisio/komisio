@@ -1,5 +1,7 @@
 # Technical decisions
 
+- 2026-12-31: #924 creates new reviewed Shopify listings in draft. Journal each uncertain write and verify the exact SKU, selected media, cover and completed ordering before activation. Never adopt a listing by SKU alone or replenish stock on retry.
+
 - 2026-12-31: #946 separates local previews, approvals and reviewed Shopify writes. Fence each store's dispatches by connection and operator event. A pause survives reconnect and requires reconciliation followed by explicit resume. Keep local trading available.
 
 - 2026-12-31: #923 treats single-image records as candidates only. A trusted operator must verify the exact upload before adoption. POS-owned items and conflicting product histories invalidate approvals.

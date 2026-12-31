@@ -735,7 +735,19 @@ export default async function Integrations({
             )}
             {shopifyStatus.connected &&
               (shopifySettings?.settings || shopifySettings?.locked) && (
-                <details className="card integration-details">
+                <details
+                  className="card integration-details"
+                  open={
+                    admin &&
+                    shopifyProducts?.some((p) =>
+                      [
+                        'SHOPIFY_DRAFT_PENDING',
+                        'SHOPIFY_DRAFT_HELD',
+                        'SHOPIFY_MEDIA_CHANGED',
+                      ].includes(p.errorCode ?? ''),
+                    )
+                  }
+                >
                   <summary>Shopify · {all.integrationPage.manage}</summary>
                   {['owner', 'admin'].includes(a.role) &&
                     shopifyCandidates &&

@@ -249,7 +249,7 @@ function setup(
 describe('Shopify dispatch controls', () => {
   it('cannot run the legacy writer with reviewed mode enabled', async () => {
     const s = setup({ reviewed: true })
-    await expect(s.run()).rejects.toThrow('SHOPIFY_PAUSED')
+    await expect(s.run()).rejects.toThrow('SHOPIFY_DRAFT_HELD')
     expect(s.requests).toHaveLength(0)
   })
   it('fences queued writes even if the operator already resumed', async () => {

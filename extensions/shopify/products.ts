@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { graphql } from './auth'
+import { graphql, ShopifyDispatchRefused } from './auth'
 import { shopifySettings } from './settings'
 
 // Admin API 2026-07 calls for products out: the shop's locations, one
@@ -109,7 +109,10 @@ export function productSetInput(
 }
 
 export class ShopifyUserError extends Error {
-  constructor(public readonly detail: string) {
+  constructor(
+    public readonly detail: string,
+    public readonly noProduct = false,
+  ) {
     super('SHOPIFY_PRODUCT_REJECTED')
   }
 }
@@ -178,6 +181,7 @@ export async function setProduct(
         .map((e) => e.message)
         .join('; ')
         .slice(0, 500),
+      parsed.product === null,
     )
   const product = parsed.product
   const variant = product?.variants.nodes[0]
@@ -341,7 +345,8 @@ export async function stageImageUpload(
       redirect: 'error',
       signal: AbortSignal.timeout(20000),
     })
-  } catch {
+  } catch (error) {
+    if (error instanceof ShopifyDispatchRefused) throw error
     throw new Error('SHOPIFY_CONNECTION_FAILED')
   }
   if (!response.ok) throw new Error('SHOPIFY_UPLOAD_FAILED')

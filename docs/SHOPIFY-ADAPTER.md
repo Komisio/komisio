@@ -78,9 +78,15 @@ There is no automatic conversion from a browser preview to approval.
    fresh approval. Identical web copies can resume. Different copies, extra
    media, failed processing, external edits or an unknown reorder job need
    manual reconciliation. Pause the connection and inspect the product and
-   journal before resuming. Never delete or overwrite unrecognized media.
-   Disabling the feature leaves incomplete drafts protected from the legacy
-   exporter. Preserve the credential key needed to interpret receipts.
+   journal. For a confirmed failed attachment, remove only the failed copy
+   from the draft in Shopify. Confirm any other missing known IDs really
+   are absent before attesting reconciliation and resuming. Retry fills
+   those slots with approved copies while retaining the other media.
+   Never assume an upload with no response and no visible marker failed.
+   A known rejection without a product permits a new creation after another
+   SKU check. Never delete or overwrite unrecognized media. Reviewed
+   products remain fenced from the legacy writer even on rollback.
+   Preserve the credential key needed to verify completion receipts.
 5. Activation and channel publication are separate requests. An uncertain
    activation can already be visible. Check Shopify and retry to verify the
    active product and finish channel publication. A pause cannot recall a

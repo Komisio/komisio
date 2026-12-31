@@ -69,8 +69,14 @@ function fixture() {
     stale = false
   const errors: string[] = []
   const ok = (data: unknown) => ({ data, error: null })
+  let reconciled = false,
+    denyStep = 0
   const rpc = async (name: string, args: Record<string, string>) => {
     switch (name) {
+      case 'shopify_draft_proof':
+        return ok(checkpoint)
+      case 'shopify_draft_reconciled':
+        return ok(reconciled)
       case 'integration_sync_preferences':
         return ok([
           {
@@ -97,7 +103,7 @@ function fixture() {
       case 'prepare_shopify_product':
         return ok(exportId)
       case 'shopify_draft_step':
-        if (stale)
+        if (stale || (denyStep === checkpoint.step + 1 && args.p_receipt))
           return { data: null, error: { message: 'SHOPIFY_MEDIA_CHANGED' } }
         if (
           args.p_expected !== null &&
@@ -132,6 +138,15 @@ function fixture() {
     )
   return {
     ...remote,
+    deny: (n: number) => {
+      denyStep = n
+    },
+    reconcile: () => {
+      reconciled = true
+    },
+    forge: () => {
+      complete = remote.product.id
+    },
     run,
     payload,
     errors,
@@ -229,6 +244,61 @@ describe('reviewed Shopify publication', () => {
     await expect(s.run()).rejects.toThrow('SHOPIFY_MEDIA_CHANGED')
     expect(s.media).toHaveLength(1)
     expect(s.events).not.toContain('activate')
+  })
+  it('recovers only the removed failed slot in the same draft', async () => {
+    const s = fixture()
+    s.flags.processing = true
+    await expect(s.run()).rejects.toThrow()
+    s.flags.processing = false
+    s.media[0].status = 'READY'
+    s.media[1].status = 'FAILED'
+    await expect(s.run()).rejects.toThrow('SHOPIFY_DRAFT_HELD')
+    s.media.splice(1, 1)
+    await s.run()
+    expect(s.events.filter((e) => e === 'create')).toHaveLength(1)
+    expect(s.media.map((m) => m.id.split('/').pop())).toEqual(['3', '2'])
+  })
+  it('resolves a missing known ID only after reconciliation', async () => {
+    const s = fixture()
+    s.flags.missing = true
+    await expect(s.run()).rejects.toThrow()
+    s.flags.missing = false
+    await expect(s.run()).rejects.toThrow()
+    expect(s.media).toHaveLength(0)
+    s.reconcile()
+    await s.run()
+    expect(s.media).toHaveLength(2)
+    expect(s.events.filter((e) => e === 'create')).toHaveLength(1)
+  })
+  it.each([1, 3, 9])(
+    'never sends a mutation refused at step %s and permits retry',
+    async (n) => {
+      const s = fixture()
+      s.deny(n)
+      await expect(s.run()).rejects.toThrow('SHOPIFY_MEDIA_CHANGED')
+      expect(s.events).not.toContain(
+        n === 1 ? 'create' : n === 3 ? 'attach' : 'activate',
+      )
+      s.deny(0)
+      await s.run()
+      expect(s.media).toHaveLength(2)
+      expect(s.events.filter((e) => e === 'create')).toHaveLength(1)
+    },
+  )
+  it('holds a forged success without a verified final receipt', async () => {
+    const s = fixture()
+    s.flags.loseUpload = true
+    await expect(s.run()).rejects.toThrow()
+    s.forge()
+    await expect(s.run()).rejects.toThrow('SHOPIFY_DRAFT_HELD')
+  })
+  it('retries a definite create rejection after checking the SKU again', async () => {
+    const s = fixture()
+    s.flags.rejectProduct = true
+    await expect(s.run()).rejects.toThrow()
+    s.flags.rejectProduct = false
+    await s.run()
+    expect(s.media).toHaveLength(2)
   })
   it('holds a foreign SKU without sending a mutation', async () => {
     const s = fixture()

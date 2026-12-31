@@ -15,7 +15,7 @@ import {
 } from '../../extensions/shopify/products'
 import { photoLimit } from '../media/reception-photo'
 import { receptionDerivative } from '../media/reception-image'
-import { publishReviewedDraft } from './shopify-draft'
+import { publishReviewedDraft, verifiedDraftProof } from './shopify-draft'
 import { shopifyAccessToken } from './shopify-connection'
 
 // Products out (step 2): prepare records the payload, the request is made
@@ -76,7 +76,28 @@ export async function readShopifyProductStatus(
   })
   if (r.error?.code === 'PGRST202') return null
   if (r.error) throw new Error('FORBIDDEN')
-  return shopifyProductStatus.parse(r.data)
+  return shopifyProductStatus.parse(r.data).map((product, index) => {
+    const proof = r.data[index]?.proof
+    if (
+      !proof ||
+      verifiedDraftProof(
+        tenantId,
+        product.itemId,
+        product.exportId,
+        product.productGid,
+        proof,
+        process.env,
+      )
+    )
+      return product
+    return {
+      ...product,
+      status: 'unknown' as const,
+      errorCode: 'SHOPIFY_DRAFT_HELD',
+      imageStatus: 'pending' as const,
+      productGid: null,
+    }
+  })
 }
 
 export const exportShopifyItemInput = z.strictObject({
@@ -148,7 +169,26 @@ export async function exportShopifyItem(
         p_error: error,
       })
       if (r.error) throw new Error('SHOPIFY_DRAFT_HELD')
-      return z.string().nullable().parse(r.data)
+      const gid = z.string().nullable().parse(r.data)
+      if (gid) {
+        const proof = await client.rpc('shopify_draft_proof', {
+          p_tenant: c.tenantId,
+          p_export: exportId,
+        })
+        if (
+          proof.error ||
+          !verifiedDraftProof(
+            c.tenantId,
+            c.itemId,
+            exportId,
+            gid,
+            proof.data,
+            source,
+          )
+        )
+          throw new Error('SHOPIFY_DRAFT_HELD')
+      }
+      return gid
     }
     const synced = (productGid: string) => ({
       exportId,
@@ -169,7 +209,7 @@ export async function exportShopifyItem(
         payload,
         row,
         accessToken,
-        dispatch,
+        transport: http ?? fetch,
       })
       await finish('synced', null, ids)
       return synced(ids.productGid)

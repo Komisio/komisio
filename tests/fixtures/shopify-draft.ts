@@ -26,6 +26,7 @@ export function draftShop() {
   const flags = {
     loseUpload: false,
     loseProduct: false,
+    rejectProduct: false,
     loseActivation: false,
     missing: false,
     foreign: false,
@@ -80,6 +81,13 @@ export function draftShop() {
       })
     if (query.includes('productSet(')) {
       events.push('create')
+      if (flags.rejectProduct)
+        return json({
+          productSet: {
+            product: null,
+            userErrors: [{ field: null, message: 'Rejected' }],
+          },
+        })
       product.status = v.input.status
       product.marker.value = v.input.metafields[0].value
       variant.sku = v.input.variants[0].sku
@@ -120,7 +128,9 @@ export function draftShop() {
           },
         })
       const node = {
-        id: 'gid://shopify/MediaImage/' + (media.length + 1),
+        id:
+          'gid://shopify/MediaImage/' +
+          events.filter((e) => e === 'attach').length,
         status: flags.processing ? 'PROCESSING' : 'READY',
         alt: v.media[0].alt,
         mediaContentType: 'IMAGE',

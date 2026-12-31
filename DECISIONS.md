@@ -1,5 +1,7 @@
 # Technical decisions
 
+- 2026-12-31: #924 checks approval when recording intent at dispatch and verifies sealed completion before reporting success. Recover only known missing slots after reconciliation or a removed failed copy. Keep reviewed items off the legacy writer even after rollback.
+
 - 2026-12-31: #924 creates new reviewed Shopify listings in draft. Journal each uncertain write and verify the exact SKU, selected media, cover and completed ordering before activation. Never adopt a listing by SKU alone or replenish stock on retry.
 
 - 2026-12-31: #946 separates local previews, approvals and reviewed Shopify writes. Fence each store's dispatches by connection and operator event. A pause survives reconnect and requires reconciliation followed by explicit resume. Keep local trading available.

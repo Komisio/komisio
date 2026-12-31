@@ -62,11 +62,36 @@ select throws_like($$select shopify_draft_step(gen_random_uuid(),current_setting
 select is(shopify_draft_result(pg_temp.t(),current_setting('test.export')::uuid,'SHOPIFY_DRAFT_PENDING'),null::text,'pending has no active product');
 select is(shopify_product_status(pg_temp.t())#>>'{0,errorCode}','SHOPIFY_DRAFT_PENDING','visible retry from product history');
 select is(shopify_product_status(pg_temp.t())#>>'{0,imageStatus}','pending','reviewed gallery is pending rather than absent');
+savepoint scale;
+do $$
+declare item uuid;
+begin
+ for i in 1..51 loop
+   item:=gen_random_uuid();
+   perform accept_item(pg_temp.t(),item,'purchase',register_purchase(pg_temp.t(),gen_random_uuid(),'Synthetic',15000,'Fixture',true),null,25000);
+   perform prepare_shopify_product(pg_temp.t(),item);
+ end loop;
+end $$;
+select is(jsonb_array_length(shopify_product_status(pg_temp.t())),50,'history is bounded before aggregation');
+select is(shopify_product_status(pg_temp.t())#>>'{0,itemId}',pg_temp.i()::text,'older incomplete draft prioritized');
+rollback to scale;
+select ok(not shopify_draft_reconciled(pg_temp.t(),current_setting('test.export')::uuid,1),'no recovery before operator review');
 savepoint before_activation;
 select finish_shopify_product(pg_temp.t(),current_setting('test.export')::uuid,'synced',null,'gid://shopify/Product/1','gid://shopify/ProductVariant/2','gid://shopify/InventoryItem/3');
-select is(shopify_product_status(pg_temp.t())#>>'{0,imageStatus}','synced','reviewed gallery is visible without a single-image record');
+select is(shopify_product_status(pg_temp.t())#>>'{0,proof,step}','1','the application receives the sealed receipt to verify first');
+select is(shopify_draft_proof(pg_temp.t(),current_setting('test.export')::uuid)->>'step','1','replay also requires verification');
+reset role;
+select komisio_private.control_shopify(pg_temp.t(),current_setting('test.control')::bigint,'disable');
+set local role authenticated;
+select throws_like($$select prepare_shopify_product(pg_temp.t(),pg_temp.i())$$,'%SHOPIFY_DRAFT_HELD%','a legacy success claim cannot lift the fence');
 select is(shopify_draft_result(pg_temp.t(),current_setting('test.export')::uuid,'SHOPIFY_DRAFT_PENDING'),'gid://shopify/Product/1','late failure cannot undo completion');
 rollback to before_activation;
+reset role;
+select set_config('test.control',komisio_private.control_shopify(pg_temp.t(),current_setting('test.control')::bigint,'pause')::text,true);
+select set_config('test.control',komisio_private.control_shopify(pg_temp.t(),current_setting('test.control')::bigint,'reconcile')::text,true);
+select set_config('test.control',komisio_private.control_shopify(pg_temp.t(),current_setting('test.control')::bigint,'resume')::text,true);
+set local role authenticated;
+select ok(shopify_draft_reconciled(pg_temp.t(),current_setting('test.export')::uuid,1),'recovery only after explicit reconciliation and resume');
 select approve_shopify_media(pg_temp.t(),pg_temp.i(),gen_random_uuid(),pg_temp.ctx(),pg_temp.links());
 select throws_like($$select pg_temp.step(1)$$,'%SHOPIFY_MEDIA_CHANGED%','changed approval cancels stale work');
 reset role;

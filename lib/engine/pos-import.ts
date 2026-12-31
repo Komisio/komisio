@@ -160,6 +160,7 @@ export async function runPosImport(
     }
   }
   let fresh
+  let fence: { p_revision: string; p_control: string } | undefined
   if (snapshot.provider === 'paypal') {
     const credentials = await paypalEnvironment(client, c.tenantId, env)
     if (
@@ -183,11 +184,15 @@ export async function runPosImport(
       snapshot.product.variantId,
       credentials.dispatch,
     )
-    await credentials.check()
+    fence = {
+      p_revision: credentials.row.revision,
+      p_control: credentials.row.control,
+    }
   }
   if (!isDeepStrictEqual(fresh, snapshot.product))
     throw new Error('POS_REVIEW_EXPIRED')
   const r = await client.rpc('commit_pos_import', {
+    ...fence,
     p_tenant: c.tenantId,
     p_request: c.requestId,
     p_provider: snapshot.provider,

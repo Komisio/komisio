@@ -32,7 +32,11 @@ select seq, action, recorded_at from komisio_private.shopify_controls
 select komisio_private.control_shopify(:tenant, :expected_seq, :action);
 ```
 
-- Use `enable` only with the media pilot and a compatible reviewed writer.
+- For `enable`, start a transaction and lock the tenant first with
+  `select id from public.tenants where id = :tenant for update`. Check the
+  connected domain and installation ID again in that transaction. Commit
+  only after enabling the intended installation. Require the media pilot
+  and a compatible reviewed writer.
   If that writer is unavailable, product export stops. A replacement
   connection requires an explicit grant. Refreshing a token preserves it.
 - Use `pause` immediately on suspected errors. Stop retries and let in-flight

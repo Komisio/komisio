@@ -256,6 +256,10 @@ describe('Shopify dispatch controls', () => {
     const s = setup({ pauseAfterLookup: true })
     await expect(s.run()).rejects.toThrow()
     expect(s.requests).toHaveLength(2)
+    expect(s.outcomes.at(-1)).toMatchObject({
+      p_status: 'failed',
+      p_error: 'SHOPIFY_CONNECTION_CHANGED',
+    })
     expect(s.requests.some((r) => r.body.includes('productSet('))).toBe(false)
   })
 })

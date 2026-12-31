@@ -223,6 +223,7 @@ export async function shopifyAccessToken(
   tenantId: string,
   source: Record<string, string | undefined>,
   http?: typeof fetch,
+  reservation?: { control: string; revision: string },
 ) {
   await requireOwner(client, tenantId)
   const env = ready(tenantId, source)
@@ -233,6 +234,12 @@ export async function shopifyAccessToken(
     )
   if (!r.data) throw new Error('SHOPIFY_NOT_CONNECTED')
   const row = stored.parse(r.data)
+  if (
+    reservation &&
+    (row.control !== reservation.control ||
+      row.revision !== reservation.revision)
+  )
+    throw new Error('SHOPIFY_CONNECTION_CHANGED')
 
   // Recheck the grant and the operator fence on every outbound request,
   // including multi-step uploads, pagination and the token exchange.

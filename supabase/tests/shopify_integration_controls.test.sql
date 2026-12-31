@@ -50,6 +50,11 @@ select throws_like($$select pg_temp.act('disable')$$,'%SHOPIFY_PAUSED%','cannot 
 select pg_temp.act('reconcile');
 select throws_like($$select read_shopify_connection(pg_temp.t())$$,'%SHOPIFY_PAUSED%','reconciliation does not resume');
 select pg_temp.act('resume');
+select set_config('test.rev',read_shopify_connection(pg_temp.t())->>'revision',true);
+select throws_like($$select record_shopify_order_page(pg_temp.t(),gen_random_uuid(),null,null,'[]',false,current_setting('test.pending'),current_setting('test.rev'))$$,'%SHOPIFY_CONNECTION_CHANGED%','stale page refused even after resume');
+select throws_like($$select commit_pos_import(pg_temp.t(),gen_random_uuid(),'shopify',null,null,null,null,null,null,false,current_setting('test.pending'),current_setting('test.rev'))$$,'%SHOPIFY_CONNECTION_CHANGED%','stale POS commit refused');
+select throws_like($$select prepare_shopify_sync_image(pg_temp.t(),gen_random_uuid(),pg_temp.i(),current_setting('test.pending'),current_setting('test.rev'))$$,'%SHOPIFY_CONNECTION_CHANGED%','stale image cannot consume an intent');
+select throws_like($$select prepare_shopify_sync_image(pg_temp.t(),gen_random_uuid(),pg_temp.i(),read_shopify_connection(pg_temp.t())->>'control','0')$$,'%SHOPIFY_CONNECTION_CHANGED%','old credentials refused');
 select isnt(read_shopify_connection(pg_temp.t())->>'control',current_setting('test.pending'),'previous jobs remain fenced after resume');
 select is((select count(*)::int from komisio_private.shopify_controls where tenant_id=pg_temp.t()),4,'one immutable event per transition');
 select throws_like($$delete from komisio_private.shopify_controls where tenant_id=pg_temp.t()$$,'%','audit protected');

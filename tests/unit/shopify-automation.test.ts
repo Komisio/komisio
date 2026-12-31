@@ -31,6 +31,7 @@ const request = () =>
 function runFixture(
   options: {
     paused?: boolean
+    stale?: boolean
     orders?: number
     prepared?: boolean
     fail?: boolean
@@ -46,7 +47,15 @@ function runFixture(
     calls.push([name, args])
     if (name === 'prepare_shopify_automatic_pull')
       return {
-        data: options.prepared === false ? null : { id: runId, cursor: since },
+        data:
+          options.prepared === false
+            ? null
+            : {
+                id: runId,
+                cursor: since,
+                control: options.stale ? '2' : '0',
+                revision: '1',
+              },
         error: null,
       }
     if (name === 'tenant_role') return { data: 'automation', error: null }
@@ -126,6 +135,19 @@ function runFixture(
 }
 
 describe('automatic Shopify pull', () => {
+  it('rejects a reservation superseded before the first credential read', async () => {
+    const f = runFixture({ stale: true })
+    await expect(
+      runAutomaticShopifyPull(
+        f.client,
+        tenantId,
+        env,
+        f.http as unknown as typeof fetch,
+      ),
+    ).rejects.toThrow('SHOPIFY_AUTOMATION_FAILED')
+    expect(f.http).not.toHaveBeenCalled()
+    expect(f.calls.some(([n]) => n === 'shopify_order_cursor')).toBe(false)
+  })
   it('stops a reserved pull paused between cursor lookup and dispatch', async () => {
     const f = runFixture({ paused: true })
     await expect(

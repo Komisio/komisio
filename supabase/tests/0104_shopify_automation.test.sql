@@ -21,9 +21,18 @@ set local "request.jwt.claims"='{"sub":"f0000000-0000-4000-8000-000000000997","r
 select store_shopify_connection(current_setting('test.tenant')::uuid,'komisio-test.myshopify.com','Komisio Test','SEK','{"iv":"aWl2","tag":"dGFn","data":"ZGF0YQ=="}'::jsonb,'read_orders',now()+interval '1 hour');
 set local "request.jwt.claims"='{"sub":"f0000000-0000-4000-8000-000000000998","role":"authenticated"}';
 select is(jsonb_array_length(shopify_automation_tenants()),1,'connected store with an accepted grant is scheduled');
+reset role;
+select set_config('test.stop',komisio_private.control_shopify(current_setting('test.tenant')::uuid,0,'pause')::text,true);
+set local role authenticated;
+select is(prepare_shopify_automatic_pull(current_setting('test.tenant')::uuid),null::jsonb,'paused worker skips the run without reserving it');
+reset role;
+select set_config('test.checked',komisio_private.control_shopify(current_setting('test.tenant')::uuid,current_setting('test.stop')::bigint,'reconcile')::text,true);
+select set_config('test.restart',komisio_private.control_shopify(current_setting('test.tenant')::uuid,current_setting('test.checked')::bigint,'resume')::text,true);
+set local role authenticated;
 select set_config('test.job',prepare_shopify_automatic_pull(current_setting('test.tenant')::uuid)::text,true);
 select ok((current_setting('test.job')::jsonb->>'id') is not null,'a run is reserved');
 select matches(current_setting('test.job')::jsonb->>'cursor','^[0-9]{4}-','the run carries the watermark');
+select is(current_setting('test.job')::jsonb->>'control',current_setting('test.restart'),'job bound to the operator sequence');
 select is(prepare_shopify_automatic_pull(current_setting('test.tenant')::uuid),null::jsonb,'duplicate delivery reserves nothing');
 select throws_ok($$select prepare_shopify_automatic_pull(gen_random_uuid())$$,'42501',null,'another tenant is denied');
 select lives_ok($$select read_shopify_connection(current_setting('test.tenant')::uuid)$$,'the scope opens the sealed connection');

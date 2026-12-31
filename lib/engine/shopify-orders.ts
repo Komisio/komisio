@@ -64,6 +64,7 @@ export async function pullShopifyOrders(
   input: unknown,
   source: Record<string, string | undefined>,
   http?: typeof fetch,
+  reservation?: { control: string; revision: string },
 ) {
   const c = pullShopifyOrdersInput.parse(input)
   const prior = await client
@@ -89,6 +90,7 @@ export async function pullShopifyOrders(
     c.tenantId,
     source,
     http,
+    reservation,
   )
   const cursor = await client.rpc('shopify_order_cursor', {
     p_tenant: c.tenantId,
@@ -108,6 +110,8 @@ export async function pullShopifyOrders(
     p_orders: orders,
     // A pilot on a development shop only ever sees test orders; a deployment
     // says so explicitly. The evidence still records that they are test orders.
+    p_control: row.control,
+    p_revision: row.revision,
     p_accept_test: source.SHOPIFY_ACCEPT_TEST_ORDERS === 'true',
   })
   if (result.error) throw new Error(result.error.message)

@@ -94,11 +94,15 @@ export async function exportShopifyItem(
   const preferences = await readSyncPreferences(client, c.tenantId)
   const includeImage =
     preferences?.find((p) => p.provider === 'shopify')?.images ?? false
+  let sent = false
   const { accessToken, row, dispatch } = await shopifyAccessToken(
     client,
     c.tenantId,
     source,
-    http,
+    async (input, init) => {
+      sent = true
+      return (http ?? fetch)(input, init)
+    },
   )
   if (row.reviewed) throw new Error('SHOPIFY_PAUSED')
   const prepared = await client.rpc('prepare_shopify_product', {
@@ -166,6 +170,9 @@ export async function exportShopifyItem(
     await finish('failed', code)
     throw new Error(code)
   }
+  // The token guard runs before the transport. A refusal here cannot
+  // have created a remote product.
+  sent = false
   try {
     const result = await setProduct(
       row.shopDomain,
@@ -198,6 +205,7 @@ export async function exportShopifyItem(
           row.shopDomain,
           accessToken,
           payload.title,
+          row,
           dispatch,
         )
       : ('none' as const)
@@ -209,6 +217,10 @@ export async function exportShopifyItem(
       image,
     }
   } catch (e) {
+    if (!sent) {
+      await finish('failed', 'SHOPIFY_CONNECTION_CHANGED')
+      throw new Error('SHOPIFY_CONNECTION_CHANGED')
+    }
     if (e instanceof ShopifyUserError) {
       // Shopify answered and refused: nothing was created.
       await finish('failed', 'SHOPIFY_PRODUCT_REJECTED')
@@ -251,9 +263,16 @@ async function attachImage(
   shop: string,
   accessToken: string,
   title: string,
+  fence: { control: string; revision: string },
   http?: typeof fetch,
 ): Promise<'synced' | 'none' | 'failed'> {
-  const parameters = { p_tenant: tenantId, p_id: randomUUID(), p_item: itemId }
+  const parameters = {
+    p_tenant: tenantId,
+    p_id: randomUUID(),
+    p_item: itemId,
+    p_control: fence.control,
+    p_revision: fence.revision,
+  }
   const prepared = await client.rpc('prepare_shopify_sync_image', parameters)
   if (prepared.error) return 'failed'
   if (prepared.data === null) return 'none'

@@ -37,6 +37,7 @@ const json = (body: unknown, status = 200) =>
 async function setup(
   options: {
     images?: boolean
+    paused?: boolean
     photo?: 'none' | 'fresh' | 'synced' | 'unknown'
     uploadFails?: boolean
     mediaRejected?: boolean
@@ -87,6 +88,13 @@ async function setup(
       return { data: exportId, error: null }
     if (name === 'finish_shopify_product')
       return { data: exportId, error: null }
+    if (
+      name === 'prepare_shopify_sync_image' &&
+      options.paused &&
+      args.p_control === '0' &&
+      args.p_revision === '1'
+    )
+      return { data: null, error: { message: 'SHOPIFY_PAUSED' } }
     if (name === 'prepare_shopify_sync_image')
       return {
         data:
@@ -231,6 +239,17 @@ async function setup(
 }
 
 describe('product image after export', () => {
+  it('does not consume a new image after a pause during product creation', async () => {
+    const s = await setup({ paused: true })
+    await expect(s.run()).resolves.toMatchObject({
+      status: 'synced',
+      image: 'failed',
+    })
+    expect(s.download).not.toHaveBeenCalled()
+    expect(s.calls.some(([n]) => n === 'record_shopify_image_result')).toBe(
+      false,
+    )
+  })
   it('does not download or upload images when disabled for this connection', async () => {
     const s = await setup({ images: false })
     expect((await s.run()).image).toBe('none')

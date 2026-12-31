@@ -120,10 +120,10 @@ function reject(message: string): never {
 
 export async function readShopifyMedia(
   client: SupabaseClient,
-  tenantId: string,
-  itemId: string,
+  tenant: string,
+  item: string,
 ) {
-  target.parse({ tenantId, itemId })
+  const { tenantId, itemId } = target.parse({ tenantId: tenant, itemId: item })
   const response = await client.rpc('shopify_media_state', {
     p_tenant: tenantId,
     p_item: itemId,

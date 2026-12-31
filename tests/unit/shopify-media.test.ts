@@ -239,7 +239,13 @@ describe('Shopify image approval', () => {
     const result = await approveShopifyMedia(client, request)
     expect(await approveShopifyMedia(client, request)).toEqual(result)
     expect(
-      (await readShopifyMedia(client, tenantId, itemId)).approved?.requestId,
+      (
+        await readShopifyMedia(
+          client,
+          tenantId.toUpperCase(),
+          itemId.toUpperCase(),
+        )
+      ).approved?.requestId,
     ).toBe(legacy)
     expect(
       await readApprovedShopifyWebCopy(client, {

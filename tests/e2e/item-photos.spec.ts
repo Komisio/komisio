@@ -504,3 +504,161 @@ test.describe('Opt-in Shopify preview', () => {
     }
   })
 })
+
+test('Storefront drafts isolate public copy across desktop and mobile edits', async ({
+  page,
+}) => {
+  test.setTimeout(180000)
+  const { email } = await photoAccount(page)
+  const f = await p2Fixture(email)
+  const copy = d.storefront
+  const desktop = { width: 1366, height: 960 }
+  const phone = { width: 375, height: 812 }
+  try {
+    const item = await f.item('Internal fixture')
+    await f.commit()
+    await page.setViewportSize(desktop)
+    const address = '/intake/items/' + item + '#item-storefront'
+    await page.goto(address)
+    const tab = page.getByRole('tab', { name: copy.tab, exact: true })
+    await expect(tab).toHaveCount(0)
+    await page.goto('/intake/items/' + item + '#item-photos')
+    const gallery = page.getByRole('region', {
+      name: d.itemPhotos.title,
+      exact: true,
+    })
+    const buffer = await sharp({
+      create: { width: 80, height: 120, channels: 3, background: '#557e7c' },
+    })
+      .png()
+      .toBuffer()
+    await gallery
+      .getByLabel(d.itemPhotos.add)
+      .setInputFiles({ name: 'sample.png', mimeType: 'image/png', buffer })
+    await expect(gallery.locator('figure')).toHaveCount(1)
+    await f.db.query(
+      'insert into komisio_private.storefront_pilots(tenant_id) values($1)',
+      [f.tenant],
+    )
+    await page.goto(address)
+    await page.reload()
+    await expect(tab).toHaveAttribute('aria-selected', 'true')
+    const editor = page.getByRole('region', { name: copy.heading, exact: true })
+    const title = editor.getByLabel(copy.title, { exact: true })
+    const language = editor.getByRole('combobox', { name: copy.language })
+    const save = editor.getByRole('button', { name: copy.save, exact: true })
+    const preview = editor.getByRole('complementary', { name: copy.preview })
+    await expect(title).toHaveValue('')
+    await expect(preview).not.toContainText('Internal fixture')
+    await title.fill('Ullkappa')
+    await editor.getByLabel(copy.brand, { exact: true }).fill('Synthetic')
+    await editor.getByLabel(copy.tags, { exact: true }).fill('ull, ull')
+    await save.click()
+    await expect(editor.getByRole('alert')).toHaveText(copy.invalid)
+    await editor.getByLabel(copy.tags, { exact: true }).fill('ull, vinter')
+    await expect(preview).toContainText('Ullkappa')
+    await language.selectOption('de')
+    await expect(title).toHaveAttribute('placeholder', 'Ullkappa')
+    await title.fill('Wollmantel')
+    await editor
+      .getByLabel(copy.alt + ' 1', { exact: true })
+      .fill('Mantel von vorne')
+    await expect(
+      preview.getByRole('img', { name: 'Mantel von vorne' }),
+    ).toBeVisible()
+    await editor
+      .getByLabel(copy.description, { exact: true })
+      .fill('Mit zwei Taschen.')
+    await editor
+      .getByRole('button', { name: copy.clear + ' · ' + copy.brand })
+      .click()
+    await expect(preview).not.toContainText('Synthetic')
+    await editor
+      .getByLabel(copy.seoTitle, { exact: true })
+      .fill('Mantel aus Wolle')
+    await expect(preview).toContainText('Mantel aus Wolle')
+    await page.route(
+      '**/api/items/*/storefront',
+      async (route) => {
+        await route.fetch()
+        await route.abort('failed')
+      },
+      { times: 1 },
+    )
+    await save.click()
+    await expect(editor.getByRole('alert')).toHaveText(copy.failure)
+    await editor.getByRole('button', { name: copy.retry, exact: true }).click()
+    await expect(editor.getByRole('status')).toContainText(copy.saved)
+    await page.reload()
+    await expect(title).toHaveValue('Ullkappa')
+    await expect(
+      editor.getByText(copy.version + ' 1', { exact: true }),
+    ).toBeVisible()
+    await expect(
+      preview.getByRole('img', { name: 'Mantel von vorne' }),
+    ).toBeVisible()
+    await expect(preview).toContainText('Wollmantel')
+    await expect(preview).not.toContainText('Synthetic')
+    const other = await page.context().newPage()
+    await other.setViewportSize(phone)
+    await other.goto(address)
+    const mobile = other.getByRole('region', {
+      name: copy.heading,
+      exact: true,
+    })
+    await mobile
+      .getByRole('combobox', { name: copy.language })
+      .selectOption('de')
+    const mobileTitle = mobile.getByLabel(copy.title, { exact: true })
+    await expect(mobileTitle).toHaveValue('Wollmantel')
+    await mobile
+      .getByRole('button', { name: copy.inherit + ' · ' + copy.brand })
+      .click()
+    await mobileTitle.fill('Wollmantel in Blau')
+    const footer = await mobile.locator('footer').boundingBox()
+    const navigation = await other.locator('.mobile-nav').boundingBox()
+    expect(
+      footer && navigation && footer.y + footer.height <= navigation.y,
+    ).toBe(true)
+    await mobile.getByRole('button', { name: copy.look }).click()
+    await expect(mobile.getByRole('complementary')).toContainText(
+      'Wollmantel in Blau',
+    )
+    await expect(mobile.getByRole('complementary')).toContainText('Synthetic')
+    expect(
+      await other.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true)
+    await mobile.getByRole('button', { name: copy.save, exact: true }).click()
+    await expect(mobile.getByRole('status')).toContainText(copy.saved)
+    await title.fill('Osparad text')
+    await save.click()
+    await expect(editor.getByRole('alert')).toHaveText(copy.conflict)
+    await expect(title).toHaveValue('Osparad text')
+    await other.reload()
+    await mobile
+      .getByRole('combobox', { name: copy.language })
+      .selectOption('de')
+    await expect(mobileTitle).toHaveValue('Wollmantel in Blau')
+    await expect(
+      mobile.getByLabel(copy.alt + ' 1', { exact: true }),
+    ).toHaveValue('Mantel von vorne')
+    expect(
+      await other.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true)
+    await f.db.query(
+      'delete from komisio_private.storefront_pilots where tenant_id=$1',
+      [f.tenant],
+    )
+    await other.reload()
+    await expect(
+      other.getByRole('tab', { name: copy.tab, exact: true }),
+    ).toHaveCount(0)
+    await other.close()
+  } finally {
+    await f.close()
+  }
+})

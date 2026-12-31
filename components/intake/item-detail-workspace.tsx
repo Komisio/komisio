@@ -32,6 +32,7 @@ export function ItemDetailWorkspace({
   price,
   metadata,
   photos,
+  storefront,
   sync,
   history,
   terms,
@@ -51,6 +52,7 @@ export function ItemDetailWorkspace({
   reference: string
   price: ReactNode
   metadata: ReactNode
+  storefront?: ReactNode
   photos: ReactNode
   sync: ReactNode
   history: ReactNode
@@ -271,6 +273,15 @@ export function ItemDetailWorkspace({
             label: `${d.itemPhotos.title} (${item.photoCount})`,
             content: photos,
           },
+          ...(storefront
+            ? [
+                {
+                  id: 'storefront',
+                  label: d.storefront.tab,
+                  content: storefront,
+                },
+              ]
+            : []),
           {
             id: 'sync',
             label: t.sync,

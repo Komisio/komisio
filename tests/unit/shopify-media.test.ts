@@ -56,7 +56,7 @@ async function fixture() {
     const saved = {
       context: { ...context, version: 1 },
       approved: {
-        requestId,
+        requestId: p.p_request,
         version: 1,
         images: (p.p_images as object[]).map((link) => ({
           ...link,
@@ -233,13 +233,9 @@ describe('Shopify image approval', () => {
     )
   })
   it('accepts a legacy PostgreSQL request identifier without RFC version bits', async () => {
-    const { client, state } = await fixture()
-    const saved = await approveShopifyMedia(client, input)
-    const legacy = 'ffffffff-ffff-ffff-ffff-ffffffffffff'
-    state.mockReturnValue({
-      ...saved,
-      approved: { ...saved.approved, requestId: legacy },
-    })
+    const { client } = await fixture()
+    const legacy = 'aaaaaaaa-aaaa-0aaa-1aaa-aaaaaaaaaaaa'
+    await approveShopifyMedia(client, { ...input, requestId: legacy })
     expect(
       (await readShopifyMedia(client, tenantId, itemId)).approved?.requestId,
     ).toBe(legacy)

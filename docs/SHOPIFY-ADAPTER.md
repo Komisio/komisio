@@ -113,7 +113,15 @@ and self-hosted installations.
    then run `insert into komisio_private.shopify_published_pilots (tenant_id) values (:tenant)`.
    No migration enrolls a store or requests more Shopify access.
 2. Use a completed draft with a verified receipt and matching publication
-   marker, or an explicitly attested legacy link. Require a working image
+   marker, or an explicitly attested legacy link. A new draft records
+   the media versions at activation. For older receipts with IDs only,
+   review returns `verificationRequired` and a fingerprint (`pin`).
+   A trusted operator must compare every listed ID and the actual image
+   with the original approved copy before adding the pin to the server's
+   comma-separated `KOMISIO_SHOPIFY_VERIFIED_GALLERIES` setting and
+   restarting. Never accept pins automatically. Review again. The first
+   saved checkpoint binds the versions and the pin can then be removed.
+   Require a working image
    cover and at most 100 total media entries, including new uploads. Stop
    on an incomplete page or uncertain ownership. Obtain fresh approval
    with `approveShopifyMedia` against the published product binding.
@@ -156,7 +164,9 @@ and self-hosted installations.
   have an authorized operator confirm and remove only that failed attachment
   in Shopify. Only attest reconciliation and resume once all outstanding
   work for the store has been checked. Obtain a fresh review. A retry of an
-  unchanged gallery can now repeat the missing step. Keep the connection
+  unchanged gallery can now repeat the missing step. An explicit resume
+  and fresh review can also acknowledge unrelated manual edits or drop a
+  confirmed missing attachment from a revised selection. Keep the connection
   paused and escalate if a managed file was replaced or ownership is unclear.
 - To disable this path, pause, reconcile and remove the tenant from
   `komisio_private.shopify_published_pilots`. Retain the events. Verify

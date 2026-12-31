@@ -168,3 +168,44 @@ export function reconcile(
   }
   return null
 }
+
+// Only after the operator has drained every outstanding request and the
+// caller has reviewed the new snapshot. Never reclassify manual images.
+export function afterReconciliation(s: PublishedState, nodes: PublishedNode[]) {
+  const op = s.pending
+  const prior = s.before
+  const now = snapshot(nodes)
+  if (op?.kind === 'detach' && !now.some((n) => n.id === op.id)) {
+    s.managed = s.managed.filter((m) => m.id !== op.id)
+  }
+  checkManaged(s, nodes)
+  s.pending = null
+  s.before = now
+  if (op?.kind === 'attach') {
+    const matches = nodes.filter((n) => n.alt === op.marker)
+    if (matches.length > 1) hold()
+    const candidate = matches[0]
+    if (candidate) {
+      if (
+        (op.id && candidate.id !== op.id) ||
+        prior.some((m) => m.id === candidate.id) ||
+        nodes[0].id === candidate.id
+      )
+        hold()
+      // Use the ordinary attach reconciler next, including the marker,
+      // readiness, returned ID and existing cover checks.
+      s.before = now.filter((n) => n.id !== candidate.id)
+      s.pending = op
+    } else if (op.id && nodes.some((n) => n.id === op.id)) hold()
+  }
+  if (op?.kind === 'label') {
+    const candidate = nodes.find((n) => n.id === op.id)
+    if (candidate) {
+      if (!ready(candidate) || digest(candidate.image?.url) !== op.file) hold()
+      if (candidate.alt === op.marker) return op
+      if (candidate.alt) changed()
+      s.managed.push({ id: op.id, key: op.key })
+    }
+  }
+  return undefined
+}

@@ -19,6 +19,7 @@ import { readApprovedShopifyWebCopy, readShopifyMedia } from './shopify-media'
 import {
   changed,
   checkManaged,
+  afterReconciliation,
   digest,
   hold,
   mediaId,
@@ -173,6 +174,7 @@ export async function publishedShopifyMedia(
       confirmation: null,
       complete: true,
     }
+    let pins: string[] | undefined
     if (start.draft) {
       const proof = verifiedDraftProof(
         tenantId,
@@ -183,6 +185,7 @@ export async function publishedShopifyMedia(
         source,
       )
       if (!proof) return hold()
+      pins = proof.fingerprints
       state = publishedState.parse({
         ...seed,
         marker: proof.marker,
@@ -199,6 +202,34 @@ export async function publishedShopifyMedia(
         managed: [{ id: legacy.mediaGid, key }],
       })
     } else return hold()
+    // Shopify can replace the content of a file without changing its ID.
+    // An older ID-only receipt needs out-of-band verification before use.
+    const current = state.managed.map(
+      (m) => before.find((n) => n.id === m.id)?.hash ?? changed(),
+    )
+    if (pins) {
+      if (
+        pins.length !== current.length ||
+        pins.some((pin, i) => pin !== current[i])
+      )
+        changed()
+    } else {
+      const pin = digest([purpose(0), state.managed, current])
+      if (
+        !source.KOMISIO_SHOPIFY_VERIFIED_GALLERIES?.split(',').some(
+          (v) => v.trim() === pin,
+        )
+      ) {
+        if (cmd.action === 'review')
+          return {
+            verificationRequired: true,
+            pin,
+            product,
+            managed: state.managed.map((m) => m.id),
+          }
+        return hold()
+      }
+    }
   }
   if (remote.marker !== state.marker || !ready(nodes[0])) hold()
   const link = (image: (typeof images)[number]) =>
@@ -237,26 +268,52 @@ export async function publishedShopifyMedia(
     state.selection === selection &&
     state.confirmation === confirmation
   if (cmd.review !== review && !sameRequest) changed()
-  if (
-    !state.complete &&
-    (state.selection !== selection || state.confirmation !== confirmation)
-  )
-    hold()
-  // A missing response may mean a request is still in flight. To repeat a
-  // write with no visible effect require a fresh remote review and a later
-  // operator resume. An ordinary retry only reconciles existing effects.
+  // The pending receipt normally requires the original selection. After an
+  // explicit operator resume, allow a fresh review to acknowledge manual
+  // changes or an attachment confirmed absent. No old command can do this.
   let retryLabel: Extract<Intent, { kind: 'label' }> | undefined
-  if (state.pending && cmd.review === review && same(state.before, before)) {
+  let reconciled = false
+  if (!state.complete && cmd.review === review) {
     const recovery = await client.rpc('shopify_published_reconciled', {
       p_tenant: tenantId,
       p_item: itemId,
       p_step: step,
     })
     if (!recovery.error && recovery.data === true) {
-      if (state.pending.kind === 'label') retryLabel = state.pending
-      state.pending = null
+      const op = state.pending
+      if (
+        op?.kind === 'order' &&
+        op.job &&
+        !(await draftApi(shop, token, http).done(op.job))
+      )
+        pending()
+      if (confirmation && state.confirmation !== confirmation) hold()
+      if (
+        op?.kind === 'detach' &&
+        confirmation &&
+        !nodes.some((n) => n.id === op.id)
+      ) {
+        // The operator also reviewed any manual changes since the detach.
+        // Its result can be acknowledged without another removal request.
+        afterReconciliation(state, nodes)
+        if (!inOrder()) hold()
+        state.complete = true
+        state.review = cmd.review
+        state.authority = authority
+        state.selection = selection
+        await save()
+        return { status: 'synced', retained: obsolete() }
+      }
+      retryLabel = afterReconciliation(state, nodes)
+      reconciled = true
     }
   }
+  if (
+    !state.complete &&
+    !reconciled &&
+    (state.selection !== selection || state.confirmation !== confirmation)
+  )
+    hold()
   if (!state.pending) {
     if ((!state.complete || sameRequest) && !same(state.before, before))
       changed()
@@ -308,6 +365,9 @@ export async function publishedShopifyMedia(
         ])
       } else {
         state.pending = null
+        // A lost final read must not leave a confirmed, now absent
+        // removal target permanently required by a later retry.
+        if (op.kind === 'detach') state.complete = true
         await save()
       }
     }

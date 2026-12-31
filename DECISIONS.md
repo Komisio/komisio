@@ -1,5 +1,7 @@
 # Technical decisions
 
+- 2026-12-31: #925 binds the first managed gallery to the media fingerprints at activation or a verified operator pin. Only a fresh review after explicit reconciliation can acknowledge intervening manual edits or abandon confirmed missing work.
+
 - 2026-12-31: #925 edits published Shopify galleries only on explicit opt-in. Match verified media receipts and a fresh review. Keep a working cover until replacements are ready, preserve manual media and require exact confirmation per detached link. Never delete files or update stock or prices.
 
 - 2026-12-31: #924 checks approval when recording intent at dispatch and verifies sealed completion before reporting success. Recover only known missing slots after reconciliation or a removed failed copy. Keep reviewed items off the legacy writer even after rollback.

@@ -6,6 +6,7 @@ import {
   publishedShopifyMedia,
   publishedCommand,
 } from '../../lib/engine/shopify-published'
+import { snapshot } from '../../lib/engine/shopify-published-state'
 import { seal } from '../../lib/platform/credentials'
 
 vi.mock('../../lib/engine/shopify-media', () => ({
@@ -26,6 +27,7 @@ function fixture(number = 1) {
     exportId = randomUUID(),
     marker = randomUUID()
   const source = {
+    KOMISIO_SHOPIFY_VERIFIED_GALLERIES: '',
     KOMISIO_CREDENTIAL_KEY: 'ba'.repeat(32),
     SHOPIFY_CLIENT_ID: 'synthetic',
     SHOPIFY_CLIENT_SECRET: 'fixture',
@@ -52,6 +54,7 @@ function fixture(number = 1) {
     fail: false,
     loseOrder: false,
     loseDetach: false,
+    loseFinalRead: false,
     deny: false,
   }
   const original = [photo(), photo(), photo()]
@@ -74,6 +77,14 @@ function fixture(number = 1) {
     variantGid: s.variant.id,
     inventoryItemGid: s.variant.inventoryItem.id,
   }
+  const img = (id: number) => ({
+    id: mid(id),
+    mediaContentType: 'IMAGE',
+    updatedAt: 'initial',
+    alt: 'Photo ' + id,
+    status: 'READY',
+    image: { url: 'https://images.example/' + id + '.jpg' },
+  })
   const proof = seal(
     ['shopify-draft', tenantId, itemId, exportId, 1].join('/'),
     {
@@ -85,6 +96,7 @@ function fixture(number = 1) {
       reorder: null,
       activating: true,
       completed: true,
+      fingerprints: snapshot([img(11), img(12), img(13)]).map((m) => m.hash),
     },
     source,
   )
@@ -138,14 +150,6 @@ function fixture(number = 1) {
     rpc,
     media: { context, approved },
   } as unknown as SupabaseClient
-  const img = (id: number) => ({
-    id: mid(id),
-    mediaContentType: 'IMAGE',
-    updatedAt: 'initial',
-    alt: 'Photo ' + id,
-    status: 'READY',
-    image: { url: 'https://images.example/' + id + '.jpg' },
-  })
   const manual = img(99)
   s.media.push(img(11), manual, img(12), img(13))
   s.product.id = product
@@ -157,6 +161,14 @@ function fixture(number = 1) {
     const { query, variables: v } = JSON.parse(String(init?.body))
     const json = (data: unknown) => Response.json({ data })
     if (query.includes('PublishedGallery')) {
+      if (
+        state.loseFinalRead &&
+        mutations.includes('detach') &&
+        saved.step === 3
+      ) {
+        state.loseFinalRead = false
+        throw new Error('Dropped final verification')
+      }
       expect(v.id).toBe(product)
       return json({
         product: {
@@ -247,6 +259,7 @@ function fixture(number = 1) {
     context,
     s,
     saved,
+    source,
     state,
     manual,
     review,
@@ -436,6 +449,64 @@ describe('Published product media', () => {
     await f.call(cmd)
     expect(f.s.uploads).toHaveLength(1)
   })
+  it('holds a replacement made under the same media ID before first review', async () => {
+    const f = fixture()
+    f.s.media[3].image!.url = 'https://images.example/new.jpg'
+    f.s.media[3].updatedAt = 'later'
+    await expect(f.review()).rejects.toThrow('SHOPIFY_MEDIA_CHANGED')
+    expect(f.mutations).toEqual([])
+  })
+  it('can acknowledge a manual edit after a lost attachment without duplicating', async () => {
+    const f = fixture()
+    f.approved.images.unshift(photo())
+    f.state.lost = true
+    await expect(f.call(await f.review())).rejects.toThrow(
+      'SHOPIFY_CONNECTION_FAILED',
+    )
+    f.manual.alt = 'Changed by hand'
+    await expect(f.call(await f.review())).rejects.toThrow(
+      'SHOPIFY_MEDIA_CHANGED',
+    )
+    f.reconnect()
+    f.state.control = '4'
+    f.state.reconciled = true
+    await f.call(await f.review())
+    expect(f.manual.alt).toBe('Changed by hand')
+    expect(f.mutations).toEqual(['attach', 'label', 'order'])
+  })
+  it('allows a new approval after a reconciled failed attachment is removed', async () => {
+    const f = fixture()
+    f.approved.images.unshift(photo())
+    f.state.fail = true
+    await expect(f.call(await f.review())).rejects.toThrow(
+      'SHOPIFY_MEDIA_REVIEW',
+    )
+    f.s.media.pop()
+    f.approved.images.shift()
+    f.reconnect()
+    await expect(f.call(await f.review())).rejects.toThrow(
+      'SHOPIFY_MEDIA_REVIEW',
+    )
+    f.state.reconciled = true
+    f.state.control = '4'
+    await f.call(await f.review())
+    expect(f.order()).toEqual([mid(12), mid(11), mid(99), mid(13)])
+    expect(f.mutations).toEqual(['attach', 'order'])
+  })
+  it('acknowledges a completed detach when the final read failed', async () => {
+    const f = fixture()
+    f.approved.images = [f.original[0]]
+    await f.call(await f.review())
+    const cmd = {
+      ...(await f.review()),
+      action: 'detach',
+      confirmRemoval: mid(13),
+    }
+    f.state.loseFinalRead = true
+    await expect(f.call(cmd)).rejects.toThrow('SHOPIFY_CONNECTION_FAILED')
+    await f.call(cmd)
+    expect(f.mutations).toEqual(['detach'])
+  })
   it('reuses attested legacy links and leaves unrelated media alone', async () => {
     const f = fixture()
     f.context.legacy = {
@@ -445,6 +516,10 @@ describe('Published product media', () => {
     }
     f.original[0].mediaGid = mid(11)
     f.approved.images = [f.original[0]]
+    const pending = await f.call({ action: 'review' })
+    if (!('pin' in pending) || !pending.pin)
+      throw new Error('Operator verification missing')
+    f.source.KOMISIO_SHOPIFY_VERIFIED_GALLERIES = pending.pin
     await f.call(await f.review())
     expect(f.mutations).toEqual([])
     expect(f.order()).toEqual([mid(11), mid(99), mid(12), mid(13)])

@@ -126,6 +126,28 @@ test('Shopify setup selects POS or both, persists per tenant and locks after syn
     await expect(
       region.getByRole('button', { name: d.shopify.setup.configure }),
     ).toHaveCount(0)
+    // An interrupted publication stays visible after reload and the
+    // store can retry the same item from the existing export action.
+    await f.asActor(f.actor, async () => {
+      const item = await f.item('Synthetic draft')
+      await f.db.query(
+        "select shopify_draft_result($1,prepare_shopify_product($1,$2),'SHOPIFY_DRAFT_PENDING')",
+        [f.tenant, item],
+      )
+    })
+    await page.reload()
+    const products = page.getByRole('region', {
+      name: d.shopify.productsTitle,
+      exact: true,
+    })
+    await expect(
+      products.getByText(d.shopify.errors.SHOPIFY_DRAFT_PENDING, {
+        exact: false,
+      }),
+    ).toBeVisible()
+    await expect(
+      products.getByRole('button', { name: d.shopify.exportItem, exact: true }),
+    ).toBeEnabled()
   } finally {
     await f.close()
   }

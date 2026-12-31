@@ -219,6 +219,9 @@ export class ShopifyQueryCostExceeded extends Error {
   }
 }
 
+// Local authorization failures occur before the transport is called.
+export class ShopifyDispatchRefused extends Error {}
+
 export async function graphql(
   shop: string,
   accessToken: string,
@@ -246,7 +249,8 @@ export async function graphql(
         signal: AbortSignal.timeout(15000),
       },
     )
-  } catch {
+  } catch (error) {
+    if (error instanceof ShopifyDispatchRefused) throw error
     throw new Error('SHOPIFY_CONNECTION_FAILED')
   }
   if (response.status === 429) throw new Error('SHOPIFY_RATE_LIMITED')

@@ -51,6 +51,55 @@ select komisio_private.control_shopify(:tenant, :expected_seq, :action);
   legacy writer before removing pilot membership. Pause again if necessary.
   Retain the audit trail. No command changes Shopify listings by itself.
 
+## Publish an approved gallery on a new product
+
+This is an opt-in engine path behind the existing Shopify export action.
+The preview stays local. It never grants approval. A server caller must
+explicitly approve an ordered selection using the media commands below.
+There is no automatic conversion from a browser preview to approval.
+
+1. Apply the migrations and deploy matching workers. Enable image sync,
+   allow media approval and grant reviewed writes for a verified development
+   installation using the controls above. Check the shop, location and
+   configured sales channels before the first export. Never test on live stock.
+2. Start with a new item, approve the gallery and export. The first call
+   creates a draft with a single tracked variant. Each subsequent step
+   checks the store, grant, approval, active price and item. Only approved
+   JPEG copies leave storage. Temporary upload markers become the product
+   title before activation. A completed reorder job still requires a fresh
+   read of the entire ordered gallery, SKU and tracked quantity.
+3. On a pending result, use the same export action. The journal binds each
+   sealed receipt to its store, item, export and step. If a response was
+   lost, the writer looks for its own marker before proceeding. A definitive
+   rejection without media allows another upload. A pending processing job
+   stays in draft and is polled again. Retrying a completed export returns
+   the existing product. No retry sets inventory quantities.
+4. If the selection or credentials changed, stop the old request and obtain
+   fresh approval. Identical web copies can resume. Different copies, extra
+   media, failed processing, external edits or an unknown reorder job need
+   manual reconciliation. Pause the connection and inspect the product and
+   journal. For a confirmed failed attachment, remove only the failed copy
+   from the draft in Shopify. Confirm any other missing known IDs really
+   are absent before attesting reconciliation and resuming. Retry fills
+   those slots with approved copies while retaining the other media.
+   Never assume an upload with no response and no visible marker failed.
+   A known rejection without a product permits a new creation after another
+   SKU check. Never delete or overwrite unrecognized media. Reviewed
+   products remain fenced from the legacy writer even on rollback.
+   Preserve the credential key needed to verify completion receipts.
+5. Activation and channel publication are separate requests. An uncertain
+   activation can already be visible. Check Shopify and retry to verify the
+   active product and finish channel publication. A pause cannot recall a
+   request already sent. No automatic unpublish or inventory reset occurs.
+
+For release verification, select a subset of three distinct synthetic
+photos with the last one as cover. Inspect the Shopify development store
+before and after processing. Check draft visibility, the exact cover and
+order, one SKU and the original tracked quantity after two retries.
+Check each intended channel and archive the fixture. Verify POS visibility
+on a device separately. Provider processing times and sales channel behavior
+are outside the local fixtures.
+
 ## Optional photo selection preview
 
 The item photo tab can show an ordered preview before publishing is available.

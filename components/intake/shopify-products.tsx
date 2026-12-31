@@ -152,6 +152,16 @@ export function ShopifyProducts({
                   </td>
                   <td>
                     {statuses[p.status] ?? p.status}
+                    {p.errorCode === 'SHOPIFY_DRAFT_PENDING' &&
+                      !candidates.some((c) => c.itemId === p.itemId) && (
+                        <Button
+                          variant="secondary"
+                          disabled={busy !== null}
+                          onClick={() => exportItem(p.itemId)}
+                        >
+                          {busy === p.itemId ? d.exporting : d.exportItem}
+                        </Button>
+                      )}
                     {p.errorCode
                       ? ` · ${errors[p.errorCode] ?? p.errorCode}`
                       : ''}

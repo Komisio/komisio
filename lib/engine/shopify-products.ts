@@ -15,6 +15,7 @@ import {
 } from '../../extensions/shopify/products'
 import { photoLimit } from '../media/reception-photo'
 import { receptionDerivative } from '../media/reception-image'
+import { publishReviewedDraft, verifiedDraftProof } from './shopify-draft'
 import { shopifyAccessToken } from './shopify-connection'
 
 // Products out (step 2): prepare records the payload, the request is made
@@ -75,7 +76,28 @@ export async function readShopifyProductStatus(
   })
   if (r.error?.code === 'PGRST202') return null
   if (r.error) throw new Error('FORBIDDEN')
-  return shopifyProductStatus.parse(r.data)
+  return shopifyProductStatus.parse(r.data).map((product, index) => {
+    const proof = r.data[index]?.proof
+    if (
+      !proof ||
+      verifiedDraftProof(
+        tenantId,
+        product.itemId,
+        product.exportId,
+        product.productGid,
+        proof,
+        process.env,
+      )
+    )
+      return product
+    return {
+      ...product,
+      status: 'unknown' as const,
+      errorCode: 'SHOPIFY_DRAFT_HELD',
+      imageStatus: 'pending' as const,
+      productGid: null,
+    }
+  })
 }
 
 export const exportShopifyItemInput = z.strictObject({
@@ -104,7 +126,7 @@ export async function exportShopifyItem(
       return (http ?? fetch)(input, init)
     },
   )
-  if (row.reviewed) throw new Error('SHOPIFY_PAUSED')
+  if (row.reviewed && !includeImage) throw new Error('SHOPIFY_DRAFT_HELD')
   const prepared = await client.rpc('prepare_shopify_product', {
     p_tenant: c.tenantId,
     p_item: c.itemId,
@@ -138,6 +160,72 @@ export async function exportShopifyItem(
       p_inventory_item_gid: ids?.inventoryItemGid ?? null,
     })
     if (r.error) throw new Error('SHOPIFY_OUTCOME_FAILED')
+  }
+  if (row.reviewed) {
+    async function completion(error: string | null) {
+      const r = await client.rpc('shopify_draft_result', {
+        p_tenant: c.tenantId,
+        p_export: exportId,
+        p_error: error,
+      })
+      if (r.error) throw new Error('SHOPIFY_DRAFT_HELD')
+      const gid = z.string().nullable().parse(r.data)
+      if (gid) {
+        const proof = await client.rpc('shopify_draft_proof', {
+          p_tenant: c.tenantId,
+          p_export: exportId,
+        })
+        if (
+          proof.error ||
+          !verifiedDraftProof(
+            c.tenantId,
+            c.itemId,
+            exportId,
+            gid,
+            proof.data,
+            source,
+          )
+        )
+          throw new Error('SHOPIFY_DRAFT_HELD')
+      }
+      return gid
+    }
+    const synced = (productGid: string) => ({
+      exportId,
+      productGid,
+      status: 'synced' as const,
+      updated: false,
+      image: 'synced' as const,
+    })
+    const done = await completion(null)
+    if (done) return synced(done)
+    try {
+      const ids = await publishReviewedDraft({
+        client,
+        source,
+        tenantId: c.tenantId.toLowerCase(),
+        itemId: c.itemId.toLowerCase(),
+        exportId,
+        payload,
+        row,
+        accessToken,
+        transport: http ?? fetch,
+      })
+      await finish('synced', null, ids)
+      return synced(ids.productGid)
+    } catch (e) {
+      const code = safeCode(e)
+      if (code === 'SHOPIFY_DRAFT_BUSY' || code === 'SHOPIFY_PAUSED')
+        throw new Error(code)
+      const error = ['SHOPIFY_DRAFT_HELD', 'SHOPIFY_MEDIA_CHANGED'].includes(
+        code,
+      )
+        ? code
+        : 'SHOPIFY_DRAFT_PENDING'
+      const complete = await completion(error)
+      if (complete) return synced(complete)
+      throw new Error(error)
+    }
   }
   // Preflight: a location to hold the unit, and whether the sku already exists
   // (an earlier unknown outcome, or a product created by hand in the shop).

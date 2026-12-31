@@ -25,6 +25,7 @@ const product = z.object({
           alt: z.string().nullable(),
           status: z.string(),
           mediaContentType: z.literal('IMAGE'),
+          updatedAt: z.string().min(1),
           image: z.object({ url: z.string().min(1) }).nullable(),
         }),
       )
@@ -39,7 +40,7 @@ const read = `query ReadDraft($identifier:ProductIdentifierInput!){
     id status marker:metafield(namespace:"komisio",key:"publication"){value}
     variants(first:2){nodes{id sku inventoryQuantity inventoryItem{id tracked}}}
     media(first:21,sortKey:POSITION){
-      nodes{id alt status mediaContentType ... on MediaImage{image{url}}}
+      nodes{id alt status mediaContentType ... on MediaImage{updatedAt image{url}}}
       pageInfo{hasNextPage}
     }
   }

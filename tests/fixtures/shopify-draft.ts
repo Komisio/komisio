@@ -8,6 +8,7 @@ export function draftShop() {
     alt: string
     status: string
     mediaContentType: string
+    updatedAt?: string
     image: { url: string } | null
   }[] = []
   const variant = {
@@ -134,6 +135,7 @@ export function draftShop() {
         status: flags.processing ? 'PROCESSING' : 'READY',
         alt: v.media[0].alt,
         mediaContentType: 'IMAGE',
+        updatedAt: 'initial',
         image: { url: 'https://images.example/file.jpg' },
       }
       if (!flags.missing) media.unshift(node)

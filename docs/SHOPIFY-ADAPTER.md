@@ -100,6 +100,90 @@ Check each intended channel and archive the fixture. Verify POS visibility
 on a device separately. Provider processing times and sales channel behavior
 are outside the local fixtures.
 
+## Change images on an active product
+
+This optional server path has no automatic trigger or gallery editor. The
+existing export action and local preview are unchanged. Apply both published
+media migrations and update all instances. Use the same procedure for hosted
+and self-hosted installations.
+
+1. Verify the store, connection and operator controls above. Require the
+   media pilot, reviewed writes and image synchronization. In a trusted
+   operator transaction lock the tenant, check the intended installation,
+   then run `insert into komisio_private.shopify_published_pilots (tenant_id) values (:tenant)`.
+   No migration enrolls a store or requests more Shopify access.
+2. Use a completed draft with a verified receipt and matching publication
+   marker, or an explicitly attested legacy link. A new draft records
+   the media versions at activation. For older receipts with IDs only,
+   review returns `verificationRequired` and a fingerprint (`pin`).
+   A trusted operator must compare every listed ID and the actual image
+   with the original approved copy before adding the pin to the server's
+   comma-separated `KOMISIO_SHOPIFY_VERIFIED_GALLERIES` setting and
+   restarting. Never accept pins automatically. Review again. The first
+   saved checkpoint binds the versions and the pin can then be removed.
+   If Shopify reports a modification between file creation and the
+   first ready read, the same operator check is required for that upload.
+   This can also happen during provider processing. Verify the bytes and
+   source before accepting a new pin. Require a working image
+   cover and at most 100 total media entries, including new uploads. Stop
+   on an incomplete page or uncertain ownership. Obtain fresh approval
+   with `approveShopifyMedia` against the published product binding.
+3. An owner or admin uses same-origin JSON POST requests to
+   `/api/integrations/shopify/media`. Include `tenantId`, `itemId` and
+   `action` in every request. Start with `review`. Inspect the current
+   `order` and `desired` IDs. Null slots need a new copy. Check
+   `remoteChanged` and any pending work before continuing.
+4. Send `sync` with the returned `approvalId` and `review`. Only new
+   approved JPEGs are uploaded. An attachment carries a temporary random
+   label until processing finishes and the writer clears it. Retry pending
+   work promptly. The writer checks existing files around each change,
+   moves only ready managed images to the front, then checks the cover
+   and entire order. Other media stay in relative order. An unselected
+   copy stays linked. No price, SKU, product or inventory command runs.
+5. For optional removal, review again. Show the exact obsolete image to
+   the operator and obtain confirmation. Send `detach` with that review,
+   approval ID and a single `confirmRemoval` from `removable`. A pending
+   removal is identified by `pendingRemoval`. Never loop over the list.
+   The adapter requires an existing `write_files` grant and file editing
+   permission for this action. Otherwise keep the link. It uses
+   [fileUpdate](https://shopify.dev/docs/api/admin-graphql/2026-07/mutations/fileUpdate)
+   with [referencesToRemove](https://shopify.dev/docs/api/admin-graphql/2026-07/input-objects/FileUpdateInput)
+   for this product alone. It never deletes a file.
+
+### Interruptions and rollback
+
+- After a lost reply repeat the same request. The sealed journal compares
+  each result with the prior snapshot. It tracks new IDs, temporary labels,
+  the ordering job and confirmed removals. Further retries read the result.
+  After reconnect, check the grant, approve the identical selection against
+  the new revision and obtain a fresh review. Never copy a receipt between
+  stores. Keep the credential key.
+- On changed or unverified media stop and compare the listing in Shopify.
+  Resolve any interrupted selection before approving a different one.
+  Remote edits can still race an external API call. Stop other writers
+  during recovery. Never overwrite manual content to force a match.
+- For an uncertain write with no visible effect, pause and drain all pending
+  requests and jobs. Inspect the exact files and journal. If an upload failed,
+  have an authorized operator confirm and remove only that failed attachment
+  in Shopify. Only attest reconciliation and resume once all outstanding
+  work for the store has been checked. Obtain a fresh review. A retry of an
+  unchanged gallery can now repeat the missing step. An explicit resume
+  and fresh review can also acknowledge unrelated manual edits or drop a
+  confirmed missing attachment from a revised selection. Keep the connection
+  paused and escalate if a managed file was replaced or ownership is unclear.
+- To disable this path, pause, reconcile and remove the tenant from
+  `komisio_private.shopify_published_pilots`. Retain the events. Verify
+  the gallery before resuming other operations. This stops further edits
+  and leaves remote content in place. To restore an earlier order, approve
+  that order again and verify it before disabling the path.
+
+The automated suite exercises ten synthetic listings, reconnect, rollback,
+concurrent edits, dropped replies and tenant isolation. Before live rollout,
+use a development store to check actual attachment placement, processing,
+label clearing, ordering jobs, file permissions, single-link removal and
+channel visibility. Confirm the price, tracked quantity and product ID
+before and after each edit. Check POS visibility on a device separately.
+
 ## Optional photo selection preview
 
 The item photo tab can show an ordered preview before publishing is available.

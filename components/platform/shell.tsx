@@ -1,4 +1,5 @@
 'use client'
+import { discardPhotoDrafts } from '@/lib/intake/shopify-photo-draft'
 import { ReturnScroll } from './return-scroll'
 import { useBusyState } from './work-activity'
 import { can } from '@/lib/platform/permissions'
@@ -131,6 +132,7 @@ export function Shell({
     setSigningOut(true)
     try {
       await browserClient().auth.signOut()
+      discardPhotoDrafts()
       router.push('/login')
       router.refresh()
     } finally {

@@ -1,5 +1,31 @@
 # Shopify adapter
 
+## Optional photo selection preview
+
+The item photo tab can show an ordered preview before publishing is available.
+Set the server-only `KOMISIO_SHOPIFY_PHOTO_PREVIEW_TENANTS` to a comma-separated
+list of exact store UUIDs. Missing, empty or malformed lists disable it, and
+there is no wildcard. Restart the server or redeploy with the updated environment.
+Remove a store and restart or redeploy to stop offering it on the next page load.
+The active store must be on the list and the signed-in member must be its owner
+or admin. Support sessions are excluded.
+
+Open the photo tab and choose the Shopify preview. Each selection adds a
+photo to the end of the list. The first photo is the cover. The draft
+starts empty, even if the gallery has a main photo. Only the ordered
+photo IDs are saved in this tab, separately for each login, role, store
+and item. Signing out clears drafts. A new login cannot resume a previous
+session. Role changes take effect on the next authenticated page load.
+
+Only photos still in the gallery can be restored. To recover from a stale
+draft, clear the selection and select the photos again. With browser
+storage blocked, the preview works in memory while it is open.
+
+Hosted and self-hosted installations use the same switch. The preview
+does not upload media or change the main photo, Shopify sync, permissions,
+inventory or published products. Do not use this switch to authorize
+publication.
+
 ## Privacy request queue
 
 The three mandatory compliance topics have separate POST endpoints under

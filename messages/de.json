@@ -4256,6 +4256,22 @@
       "manual": "Erstellen Sie Unterlagen zur Abstimmung und Buchung durch Ihre Buchhaltung. Bereits gebuchte Vorgänge dürfen nicht erneut importiert werden."
     }
   },
+  "shopifyPhotoPreview": {
+    "back": "Zurück zu den Bildern",
+    "makeCover": "Als Titelbild wählen",
+    "title": "Bildauswahl für Shopify",
+    "hint": "Wählen Sie die Bilder in der gewünschten Reihenfolge aus. Das erste wird zum Titelbild der Vorschau. Es wird nichts an Shopify gesendet.",
+    "photo": "Bild {n}",
+    "order": "Ausgewählte Bilder",
+    "cover": "Titelbild",
+    "up": "Nach oben",
+    "down": "Nach unten",
+    "remove": "Aus Auswahl entfernen",
+    "clear": "Auswahl löschen",
+    "empty": "Wählen Sie zuerst ein Bild aus.",
+    "tab": "Der Entwurf wird nur in diesem Tab gespeichert. Das Hauptbild in Komisio bleibt unverändert.",
+    "volatile": "Der Entwurf konnte in diesem Tab nicht gespeichert werden."
+  },
   "itemPhotos": {
     "title": "Bilder",
     "hint": "Wählen Sie das Bild für die Artikelliste. Die frühere Zustimmung des Verkäufers bleibt unverändert.",

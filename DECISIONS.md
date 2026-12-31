@@ -1,5 +1,7 @@
 # Technical decisions
 
+- 2026-12-31: #922 limits the optional Shopify photo preview to enabled stores and their owners or admins outside support sessions. Only current photo IDs may be selected in this tab, scoped to the login, role, store and item. The draft cannot publish or change the gallery.
+
 - 2026-12-29: #916 allows operators to supply trusted, server-only subscription notice templates with HTML, text and inline images. Default mail, recipients, consent, billing state, due dates and delivery keys remain unchanged.
 
 - 2026-12-28: #908 keeps price entry available during photo processing. The store-day browser check waits for Save and next to become enabled before pressing Enter, preserving the guard against saving without a pending photo.

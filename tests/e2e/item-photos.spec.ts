@@ -1,17 +1,26 @@
-import { test, expect } from '@playwright/test'
+import { spawn } from 'node:child_process'
+import { once } from 'node:events'
+import { existsSync } from 'node:fs'
+import { createServer } from 'node:net'
+import { test, expect, type Page, type Request } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 import sharp from 'sharp'
 import { createRequire } from 'node:module'
 const { Client } = createRequire(import.meta.url)('pg')
 import { register } from '../helpers/account'
 import { p2Fixture } from '../helpers/p2-fixture'
+import de from '../../messages/de.json' with { type: 'json' }
 import d from '../../messages/sv.json' with { type: 'json' }
 
-test('item gallery keeps retries and concurrent defaults safe; compact list previews the selected image', async ({
-  page,
-}, testInfo) => {
+async function photoAccount(page: Page) {
   const email = `item-photos-${randomUUID()}@example.test`
-  await register(page, email, `Test!${randomUUID()}`)
+  const password = 'Test!' + randomUUID()
+  await register(page, email, password)
+  return { email, password }
+}
+
+test('gallery retries, defaults and previews', async ({ page }, testInfo) => {
+  const { email } = await photoAccount(page)
   const f = await p2Fixture(email)
   try {
     // Persisted PostgreSQL identifiers can predate RFC-shaped derived IDs.
@@ -58,6 +67,16 @@ test('item gallery keeps retries and concurrent defaults safe; compact list prev
       buffer: await file('red'),
     })
     await expect(gallery.locator('figure')).toHaveCount(2)
+    // The visually hidden file input must stay within its own field.
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true)
+    // An ordinary store keeps the existing gallery even with multiple photos.
+    await expect(
+      page.getByText(d.shopifyPhotoPreview.title, { exact: true }),
+    ).toHaveCount(0)
     await gallery
       .getByRole('button', { name: d.itemPhotos.setDefault, exact: true })
       .click()
@@ -195,4 +214,247 @@ test('item gallery keeps retries and concurrent defaults safe; compact list prev
   } finally {
     await f.close()
   }
+})
+
+// Use a second loopback server with a real, newly allocated tenant ID.
+// The normal application keeps the feature disabled throughout the suite.
+async function startPhotoPreview(tenant: string) {
+  const listener = createServer().listen(0, '127.0.0.1')
+  await once(listener, 'listening')
+  const address = listener.address()
+  listener.close()
+  if (!address || typeof address === 'string') throw new Error('No test port')
+  const origin = 'http://127.0.0.1:' + address.port
+  const server = spawn(process.execPath, ['scripts/start.mjs'], {
+    env: {
+      ...process.env,
+      KOMISIO_HOSTNAME: '127.0.0.1',
+      PORT: String(address.port),
+      NEXT_PUBLIC_APP_URL: origin,
+      KOMISIO_INTAKE_ENABLED: 'true',
+      KOMISIO_SHOPIFY_PHOTO_PREVIEW_TENANTS: tenant,
+    },
+    stdio: 'inherit',
+  })
+  return { origin, server }
+}
+
+test.describe('Opt-in Shopify preview', () => {
+  test.use({ hasTouch: true })
+  test('orders a subset locally and isolates each store, item and login', async ({
+    page,
+  }, testInfo) => {
+    test.skip(
+      !process.env.CI && !existsSync('.next/standalone/server.js'),
+      'Build the standalone app for the isolated preview server',
+    )
+    const { email, password } = await photoAccount(page)
+    const f = await p2Fixture(email)
+    const { origin, server } = await startPhotoPreview(f.tenant)
+    try {
+      const item = await f.item('Synthetic scarf')
+      const other = await f.item('Synthetic accessory')
+      await f.commit()
+      await expect
+        .poll(() =>
+          fetch(origin + '/login')
+            .then((r) => r.ok)
+            .catch(() => false),
+        )
+        .toBe(true)
+      // Gallery writes must stay on the original build's configured origin.
+      const photoTab = (id: string) => '/intake/items/' + id + '#item-photos'
+      const visit = (id: string) => page.goto(origin + photoTab(id))
+      const gallery = page.getByRole('region', {
+        name: d.itemPhotos.title,
+        exact: true,
+      })
+      const button = (name: string) =>
+        gallery.getByRole('button', { name, exact: true })
+      const t = d.shopifyPhotoPreview
+      const open = button(t.title)
+      const name = (n: number) => t.photo.replace('{n}', String(n))
+      const ordered = gallery
+        .getByRole('list', { name: t.order })
+        .getByRole('listitem')
+      const upload = async (color: string, count: number) => {
+        const input = gallery.getByLabel(d.itemPhotos.add)
+        await expect(input).toBeEnabled()
+        await input.setInputFiles({
+          name: 'sample.png',
+          mimeType: 'image/png',
+          buffer: await sharp({
+            create: { width: 96, height: 128, channels: 3, background: color },
+          })
+            .png()
+            .toBuffer(),
+        })
+        await expect(gallery.locator('figure')).toHaveCount(count)
+      }
+      await visit(item)
+      await expect(gallery).toBeVisible()
+      await expect(open).toHaveCount(0)
+      await page.goto(photoTab(item))
+      for (const [i, color] of [
+        '#802d3c',
+        '#e3c5a0',
+        '#315558',
+        '#6f7362',
+        '#de9671',
+        '#2c3457',
+      ].entries())
+        await upload(color, i + 1)
+      const saved = () =>
+        f.asActor(
+          f.actor,
+          async () =>
+            (
+              await f.db.query('select item_photo_state($1,$2) as states', [
+                f.tenant,
+                [item],
+              ])
+            ).rows[0].states[0],
+        )
+      const before = await saved()
+      await visit(item)
+      await expect(open).toBeVisible()
+      const writes: string[] = []
+      const observe = (r: Request) => {
+        if (
+          !['GET', 'HEAD'].includes(r.method()) ||
+          new URL(r.url()).origin !== origin
+        )
+          writes.push(r.method())
+      }
+      page.on('request', observe)
+      await open.click()
+      await expect(
+        gallery.locator('p').filter({ hasText: t.empty }),
+      ).toBeVisible()
+      for (const n of [1, 3, 4, 6]) await button(name(n)).click()
+      await button(t.up + ' · ' + name(3)).press('Enter')
+      await expect(ordered).toContainText([3, 1, 4, 6].map(name))
+      await button(t.down + ' · ' + name(3)).press('Space')
+      await button(t.makeCover + ' · ' + name(6)).click()
+      await expect(ordered).toContainText([6, 1, 3, 4].map(name))
+      await expect(ordered.first()).toContainText(t.cover)
+      await gallery.screenshot({
+        path: testInfo.outputPath('preview-wide.png'),
+      })
+      await page.reload()
+      await page.setViewportSize({ width: 375, height: 812 })
+      await open.tap()
+      await expect(ordered).toContainText([6, 1, 3, 4].map(name))
+      await button(t.up + ' · ' + name(4)).tap()
+      await expect(ordered).toContainText([6, 1, 4, 3].map(name))
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true)
+      // A viewport taller than the panel lets Chromium capture fixed UI correctly.
+      await page.setViewportSize({ width: 375, height: 1100 })
+      await gallery.screenshot({
+        path: testInfo.outputPath('preview-narrow.png'),
+      })
+      await button(t.remove + ' · ' + name(6)).tap()
+      await expect(ordered).toContainText([1, 4, 3].map(name))
+      page.off('request', observe)
+      expect(writes).toEqual([])
+      expect(await saved()).toEqual(before)
+      // A language switch must keep the selection and fit long button labels.
+      const locale = (value: string) =>
+        page
+          .context()
+          .addCookies([{ name: 'komisio-locale', value, url: origin }])
+      await locale('de')
+      await page.reload()
+      const german = page.getByRole('region', {
+        name: de.itemPhotos.title,
+        exact: true,
+      })
+      await german
+        .getByRole('button', {
+          name: de.shopifyPhotoPreview.title,
+          exact: true,
+        })
+        .tap()
+      await expect(german.getByRole('listitem')).toHaveCount(3)
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true)
+      await german.screenshot({ path: testInfo.outputPath('preview-de.png') })
+      await locale('sv')
+      await page.setViewportSize({ width: 1280, height: 850 })
+      await page.goto(photoTab(other))
+      await upload('#8d795c', 1)
+      await visit(other)
+      await open.click()
+      await expect(ordered).toHaveCount(0)
+      await button(name(1)).click()
+      await page.goto(photoTab(item))
+      await gallery
+        .locator('figure')
+        .nth(2)
+        .getByRole('button', { name: d.itemPhotos.remove, exact: true })
+        .click()
+      await expect(gallery.locator('figure')).toHaveCount(5)
+      await visit(item)
+      await open.click()
+      await expect(ordered).toContainText([1, 3].map(name))
+      await button(t.clear).click()
+      await expect(ordered).toHaveCount(0)
+      await button(name(1)).click()
+      await button(t.back).click()
+      const draftKeys = () =>
+        page.evaluate(() =>
+          Object.keys(sessionStorage).filter((k) =>
+            k.startsWith('shopify-photo-draft-'),
+          ),
+        )
+      expect(await draftKeys()).toHaveLength(2)
+      await page.getByRole('button', { name: d.logout, exact: true }).click()
+      await expect(page).toHaveURL(origin + '/login')
+      expect(await draftKeys()).toHaveLength(0)
+      await page.goto('/login')
+      await page.getByLabel(d.email, { exact: true }).fill(email)
+      await page.getByLabel(d.password, { exact: true }).fill(password)
+      await page.getByRole('button', { name: d.login, exact: true }).click()
+      await page.waitForURL((url) => url.pathname !== '/login')
+      await visit(item)
+      await open.click()
+      await expect(ordered).toHaveCount(0)
+      // Storage can be denied on shared devices. The open preview still works.
+      await button(t.back).click()
+      await page.evaluate(() => {
+        Object.defineProperty(window, 'sessionStorage', {
+          get() {
+            throw new DOMException('Storage denied', 'SecurityError')
+          },
+        })
+      })
+      await open.click()
+      await button(name(2)).click()
+      await expect(ordered).toHaveCount(1)
+      await expect(gallery.getByRole('alert')).toHaveText(t.volatile)
+      const second = await p2Fixture(email)
+      try {
+        const secondItem = await second.item('Synthetic belt')
+        await second.db.query('select set_active_tenant($1)', [second.tenant])
+        await second.commit()
+        await page.goto(photoTab(secondItem))
+        await upload('#9c6755', 1)
+        await visit(secondItem)
+        await expect(gallery.locator('figure')).toHaveCount(1)
+        await expect(open).toHaveCount(0)
+      } finally {
+        await second.close()
+      }
+    } finally {
+      server.kill()
+      await f.close()
+    }
+  })
 })

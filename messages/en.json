@@ -4250,6 +4250,22 @@
       "manual": "Prepare documents for your accountant to reconcile and post. Avoid importing anything already posted."
     }
   },
+  "shopifyPhotoPreview": {
+    "back": "Back to photos",
+    "makeCover": "Set as cover",
+    "title": "Shopify photo selection",
+    "hint": "Select photos in display order. The first is the preview cover. Nothing is sent to Shopify.",
+    "photo": "Photo {n}",
+    "order": "Selected photos",
+    "cover": "Cover",
+    "up": "Move up",
+    "down": "Move down",
+    "remove": "Remove from selection",
+    "clear": "Clear selection",
+    "empty": "Select a photo to begin.",
+    "tab": "The draft is saved only in this tab. The main photo in Komisio stays the same.",
+    "volatile": "The draft could not be saved in this tab."
+  },
   "itemPhotos": {
     "title": "Photos",
     "hint": "Choose the image shown in item lists. These photos do not change the seller’s earlier approval.",

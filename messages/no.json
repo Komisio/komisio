@@ -4250,6 +4250,22 @@
       "manual": "Opprett grunnlag som regnskapsfører avstemmer og bokfører. Unngå å importere noe som allerede er bokført."
     }
   },
+  "shopifyPhotoPreview": {
+    "back": "Tilbake til bildene",
+    "makeCover": "Velg som forside",
+    "title": "Bildevalg for Shopify",
+    "hint": "Velg bildene i ønsket rekkefølge. Det første blir forsidebilde i forhåndsvisningen. Ingenting sendes til Shopify.",
+    "photo": "Bilde {n}",
+    "order": "Valgte bilder",
+    "cover": "Forside",
+    "up": "Flytt opp",
+    "down": "Flytt ned",
+    "remove": "Fjern fra utvalget",
+    "clear": "Tøm utvalget",
+    "empty": "Velg et bilde for å begynne.",
+    "tab": "Utkastet lagres bare i denne fanen. Hovedbildet i Komisio forblir uendret.",
+    "volatile": "Utkastet kunne ikke lagres i denne fanen."
+  },
   "itemPhotos": {
     "title": "Bilder",
     "hint": "Velg bildet som vises i varelisten. Bildene endrer ikke selgerens tidligere godkjenning.",

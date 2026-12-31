@@ -4256,6 +4256,22 @@
       "manual": "Luo aineisto kirjanpitäjän täsmäytettäväksi ja kirjattavaksi. Älä tuo jo kirjattuja tapahtumia uudelleen."
     }
   },
+  "shopifyPhotoPreview": {
+    "back": "Takaisin kuviin",
+    "makeCover": "Valitse kansikuvaksi",
+    "title": "Shopify-kuvien valinta",
+    "hint": "Valitse kuvat haluamassasi järjestyksessä. Ensimmäinen on esikatselun kansikuva. Shopifyhin ei lähetetä mitään.",
+    "photo": "Kuva {n}",
+    "order": "Valitut kuvat",
+    "cover": "Kansikuva",
+    "up": "Siirrä ylös",
+    "down": "Siirrä alas",
+    "remove": "Poista valinnasta",
+    "clear": "Tyhjennä valinta",
+    "empty": "Valitse ensin kuva.",
+    "tab": "Luonnos tallentuu vain tälle välilehdelle. Komision pääkuva ei muutu.",
+    "volatile": "Luonnosta ei voitu tallentaa tälle välilehdelle."
+  },
   "itemPhotos": {
     "title": "Kuvat",
     "hint": "Valitse tuoteluettelossa näytettävä kuva. Kuvat eivät muuta myyjän aiempaa hyväksyntää.",

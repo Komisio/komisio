@@ -4250,6 +4250,22 @@
       "manual": "Prepara i documenti per la riconciliazione e la registrazione da parte della contabilità. Evita di importare operazioni già contabilizzate."
     }
   },
+  "shopifyPhotoPreview": {
+    "back": "Torna alle foto",
+    "makeCover": "Usa come copertina",
+    "title": "Selezione foto per Shopify",
+    "hint": "Seleziona le foto in ordine di visualizzazione. La prima sarà la copertina dell’anteprima. Non viene inviato nulla a Shopify.",
+    "photo": "Foto {n}",
+    "order": "Foto selezionate",
+    "cover": "Copertina",
+    "up": "Sposta su",
+    "down": "Sposta giù",
+    "remove": "Rimuovi dalla selezione",
+    "clear": "Cancella selezione",
+    "empty": "Scegli una foto per iniziare.",
+    "tab": "La bozza viene salvata solo in questa scheda. La foto principale in Komisio rimane invariata.",
+    "volatile": "Impossibile salvare la bozza in questa scheda."
+  },
   "itemPhotos": {
     "title": "Foto",
     "hint": "Scegli l’immagine per l’elenco degli articoli. Le foto non modificano l’approvazione precedente del venditore.",

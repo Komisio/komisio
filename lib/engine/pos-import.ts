@@ -60,6 +60,7 @@ export async function runPosImport(
         credentials.row.shopDomain,
         credentials.accessToken,
         cursor,
+        credentials.dispatch,
       )),
     }
   }
@@ -180,7 +181,9 @@ export async function runPosImport(
       snapshot.account,
       credentials.accessToken,
       snapshot.product.variantId,
+      credentials.dispatch,
     )
+    await credentials.check()
   }
   if (!isDeepStrictEqual(fresh, snapshot.product))
     throw new Error('POS_REVIEW_EXPIRED')

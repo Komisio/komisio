@@ -94,12 +94,13 @@ export async function exportShopifyItem(
   const preferences = await readSyncPreferences(client, c.tenantId)
   const includeImage =
     preferences?.find((p) => p.provider === 'shopify')?.images ?? false
-  const { accessToken, row } = await shopifyAccessToken(
+  const { accessToken, row, dispatch } = await shopifyAccessToken(
     client,
     c.tenantId,
     source,
     http,
   )
+  if (row.reviewed) throw new Error('SHOPIFY_PAUSED')
   const prepared = await client.rpc('prepare_shopify_product', {
     p_tenant: c.tenantId,
     p_item: c.itemId,
@@ -140,7 +141,7 @@ export async function exportShopifyItem(
   let variantId: string | null = null
   let locationId: string
   try {
-    const places = await listLocations(row.shopDomain, accessToken, http)
+    const places = await listLocations(row.shopDomain, accessToken, dispatch)
     const place = payload.syncSettings
       ? places.find(
           (l) => l.id === payload.syncSettings!.locationId && l.isActive,
@@ -152,7 +153,7 @@ export async function exportShopifyItem(
       row.shopDomain,
       accessToken,
       payload.sku,
-      http,
+      dispatch,
     )
     if (existing && (!found || found.productGid !== existing))
       throw new Error('SHOPIFY_SKU_AMBIGUOUS')
@@ -172,7 +173,7 @@ export async function exportShopifyItem(
       payload,
       locationId,
       existing,
-      http,
+      dispatch,
       variantId,
     )
     if (payload.syncSettings) {
@@ -185,7 +186,7 @@ export async function exportShopifyItem(
         accessToken,
         result.productGid,
         publications,
-        http,
+        dispatch,
       )
     }
     await finish('synced', null, result)
@@ -197,7 +198,7 @@ export async function exportShopifyItem(
           row.shopDomain,
           accessToken,
           payload.title,
-          http,
+          dispatch,
         )
       : ('none' as const)
     return {

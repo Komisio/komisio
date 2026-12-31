@@ -364,6 +364,8 @@ function setup(
           scope: 'read_orders',
           expiresAt: null,
           revision: '1',
+          control: '0',
+          reviewed: false,
         },
         error: null,
       }

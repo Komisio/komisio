@@ -35,6 +35,8 @@ function setup(role = 'owner') {
           scope: 'read_publications',
           expiresAt: null,
           revision: '1',
+          control: '0',
+          reviewed: false,
         },
         error: null,
       }

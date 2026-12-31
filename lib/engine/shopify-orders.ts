@@ -84,7 +84,7 @@ export async function pullShopifyOrders(
     if (replay.error) throw new Error(replay.error.message)
     return { id: c.requestId, replayed: true as const }
   }
-  const { accessToken, row } = await shopifyAccessToken(
+  const { accessToken, row, dispatch, check } = await shopifyAccessToken(
     client,
     c.tenantId,
     source,
@@ -96,8 +96,9 @@ export async function pullShopifyOrders(
   if (cursor.error) throw new Error('FORBIDDEN')
   const since = z.iso.datetime().parse(cursor.data)
   const orders = (
-    await listPaidOrders(row.shopDomain, accessToken, since, http)
+    await listPaidOrders(row.shopDomain, accessToken, since, dispatch)
   ).map(orderToEvidence)
+  await check()
   const after = nextCursor(orders, since)
   const result = await client.rpc('record_shopify_order_page', {
     p_tenant: c.tenantId,

@@ -78,6 +78,8 @@ async function setup(
           scope: 'write_products',
           expiresAt: null,
           revision: '1',
+          control: '0',
+          reviewed: false,
         },
         error: null,
       }

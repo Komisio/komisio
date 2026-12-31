@@ -29,7 +29,12 @@ const request = () =>
   })
 
 function runFixture(
-  options: { orders?: number; prepared?: boolean; fail?: boolean } = {},
+  options: {
+    paused?: boolean
+    orders?: number
+    prepared?: boolean
+    fail?: boolean
+  } = {},
 ) {
   const cipher = seal(
     'shopify-connection',
@@ -45,6 +50,12 @@ function runFixture(
         error: null,
       }
     if (name === 'tenant_role') return { data: 'automation', error: null }
+    if (
+      name === 'read_shopify_connection' &&
+      options.paused &&
+      calls.some(([n]) => n === 'shopify_order_cursor')
+    )
+      return { data: null, error: { message: 'SHOPIFY_PAUSED' } }
     if (name === 'read_shopify_connection')
       return {
         data: {
@@ -55,6 +66,8 @@ function runFixture(
           scope: 'read_orders',
           expiresAt: null,
           revision: '1',
+          control: '0',
+          reviewed: false,
         },
         error: null,
       }
@@ -113,6 +126,20 @@ function runFixture(
 }
 
 describe('automatic Shopify pull', () => {
+  it('stops a reserved pull paused between cursor lookup and dispatch', async () => {
+    const f = runFixture({ paused: true })
+    await expect(
+      runAutomaticShopifyPull(
+        f.client,
+        tenantId,
+        env,
+        f.http as unknown as typeof fetch,
+      ),
+    ).rejects.toThrow('SHOPIFY_AUTOMATION_FAILED')
+    expect(f.http).not.toHaveBeenCalled()
+    expect(f.calls.some(([n]) => n === 'record_shopify_order_page')).toBe(false)
+    expect(f.calls.at(-1)?.[1]).toMatchObject({ p_outcome: 'failed' })
+  })
   it('pulls one page under the reserved run id and records the received outcome', async () => {
     const f = runFixture({ orders: 2 })
     await runAutomaticShopifyPull(

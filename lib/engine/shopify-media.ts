@@ -15,8 +15,8 @@ const derivative = z.strictObject({
   sha256: z.string().regex(/^[0-9a-f]{64}$/),
 })
 const binding = z.strictObject({
-  tenantId: z.uuid(),
-  itemId: z.guid(),
+  tenantId: z.uuid().toLowerCase(),
+  itemId: z.guid().toLowerCase(),
   connectionRevision: z.string().regex(/^[1-9]\d*$/),
   galleryRevision: z.number().int().nonnegative(),
   productGid: z
@@ -30,7 +30,7 @@ const binding = z.strictObject({
     z.strictObject({ status: z.literal('review') }),
     z.strictObject({
       status: z.literal('managed'),
-      photoId: z.guid(),
+      photoId: z.guid().toLowerCase(),
       mediaGid,
     }),
   ]),
@@ -40,11 +40,11 @@ const stateSchema = z.strictObject({
   approved: z
     .strictObject({
       version: z.number().int().positive(),
-      requestId: z.guid(),
+      requestId: z.guid().toLowerCase(),
       images: z
         .array(
           z.strictObject({
-            photoId: z.guid(),
+            photoId: z.guid().toLowerCase(),
             derivative,
             mediaGid: mediaGid.nullable(),
           }),
@@ -55,12 +55,15 @@ const stateSchema = z.strictObject({
     .nullable(),
 })
 type Binding = z.infer<typeof binding>
-const target = z.strictObject({ tenantId: z.uuid(), itemId: z.guid() })
+const target = z.strictObject({
+  tenantId: z.uuid().toLowerCase(),
+  itemId: z.guid().toLowerCase(),
+})
 const command = target.extend({
-  requestId: z.guid(),
+  requestId: z.guid().toLowerCase(),
   expected: binding,
   photoIds: z
-    .array(z.guid())
+    .array(z.guid().toLowerCase())
     .min(1)
     .max(20)
     .refine((ids) => new Set(ids).size === ids.length),
@@ -241,8 +244,8 @@ export async function readApprovedShopifyWebCopy(
   const { tenantId, itemId, version, photoId, requestId } = target
     .extend({
       version: z.number().int().positive(),
-      photoId: z.guid(),
-      requestId: z.guid(),
+      photoId: z.guid().toLowerCase(),
+      requestId: z.guid().toLowerCase(),
     })
     .parse(input)
   const { approved, context } = await readShopifyMedia(client, tenantId, itemId)

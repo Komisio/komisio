@@ -235,14 +235,16 @@ describe('Shopify image approval', () => {
   it('accepts a legacy PostgreSQL request identifier without RFC version bits', async () => {
     const { client } = await fixture()
     const legacy = 'aaaaaaaa-aaaa-0aaa-1aaa-aaaaaaaaaaaa'
-    await approveShopifyMedia(client, { ...input, requestId: legacy })
+    const request = { ...input, requestId: legacy.toUpperCase() }
+    const result = await approveShopifyMedia(client, request)
+    expect(await approveShopifyMedia(client, request)).toEqual(result)
     expect(
       (await readShopifyMedia(client, tenantId, itemId)).approved?.requestId,
     ).toBe(legacy)
     expect(
       await readApprovedShopifyWebCopy(client, {
         ...readInput,
-        requestId: legacy,
+        requestId: legacy.toUpperCase(),
       }),
     ).toBeDefined()
   })

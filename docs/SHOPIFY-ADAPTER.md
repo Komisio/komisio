@@ -121,7 +121,10 @@ and self-hosted installations.
    comma-separated `KOMISIO_SHOPIFY_VERIFIED_GALLERIES` setting and
    restarting. Never accept pins automatically. Review again. The first
    saved checkpoint binds the versions and the pin can then be removed.
-   Require a working image
+   If Shopify reports a modification between file creation and the
+   first ready read, the same operator check is required for that upload.
+   This can also happen during provider processing. Verify the bytes and
+   source before accepting a new pin. Require a working image
    cover and at most 100 total media entries, including new uploads. Stop
    on an incomplete page or uncertain ownership. Obtain fresh approval
    with `approveShopifyMedia` against the published product binding.

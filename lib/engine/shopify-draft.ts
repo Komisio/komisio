@@ -403,24 +403,25 @@ export async function publishReviewedDraft(w: Writer) {
       p.media.nodes.some((m) => m.alt !== payload.title)
     )
       return null
+    if (
+      state.fingerprints &&
+      !equal(
+        state.fingerprints,
+        snapshot(p.media.nodes).map((m) => m.hash),
+      )
+    )
+      return hold()
     return p
   }
   listing = await waitFor(verified)
   if (listing.status === 'DRAFT') {
-    state.fingerprints = snapshot(listing.media.nodes).map((m) => m.hash)
+    if (state.activating && !state.fingerprints) return hold()
+    state.fingerprints ??= snapshot(listing.media.nodes).map((m) => m.hash)
     state.activating = true
     await draftApi(shop, token, write).activate(ids.productGid)
     listing = await waitFor(verified)
   }
   if (listing.status !== 'ACTIVE') return pending()
-  if (
-    state.fingerprints &&
-    !equal(
-      state.fingerprints,
-      snapshot(listing.media.nodes).map((m) => m.hash),
-    )
-  )
-    return hold()
   const cfg = payload.syncSettings
   if (cfg) {
     const channels = [cfg.webPublicationId, cfg.posPublicationId].filter(

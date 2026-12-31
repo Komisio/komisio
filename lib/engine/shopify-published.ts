@@ -135,6 +135,10 @@ export async function publishedShopifyMedia(
   const purpose = (n: number) =>
     ['shopify-published', tenantId, itemId, shop, product, n].join('/')
   const authority = digest([revision, control, approvalId])
+  const verifiedPin = (pin: string) =>
+    source.KOMISIO_SHOPIFY_VERIFIED_GALLERIES?.split(',').some(
+      (v) => v.trim() === pin,
+    )
   let step = start.step
   let state: PublishedState
   const save = async () => {
@@ -215,11 +219,7 @@ export async function publishedShopifyMedia(
         changed()
     } else {
       const pin = digest([purpose(0), state.managed, current])
-      if (
-        !source.KOMISIO_SHOPIFY_VERIFIED_GALLERIES?.split(',').some(
-          (v) => v.trim() === pin,
-        )
-      ) {
+      if (!verifiedPin(pin)) {
         if (cmd.action === 'review')
           return {
             verificationRequired: true,
@@ -246,7 +246,33 @@ export async function publishedShopifyMedia(
     selection,
     before,
   ])
+  // The marker identifies an upload, but can survive a file replacement.
+  // Never automatically adopt a new version that predates our first read.
+  const unverifiedUpload = () => {
+    const op = state.pending
+    if (op?.kind !== 'attach') return
+    const candidate = nodes.find((n) => n.alt === op.marker)
+    if (
+      !candidate ||
+      !ready(candidate) ||
+      candidate.createdAt === candidate.updatedAt
+    )
+      return
+    const pin = digest([purpose(step), op.marker, snapshot([candidate])])
+    if (!verifiedPin(pin))
+      return {
+        verificationRequired: true,
+        pin,
+        product,
+        managed: [candidate.id],
+      }
+  }
   if (!state.pending) checkManaged(state, nodes)
+  const unverified = unverifiedUpload()
+  if (unverified) {
+    if (cmd.action === 'review') return unverified
+    return hold()
+  }
   if (cmd.action === 'review') {
     return {
       approvalId,
@@ -356,6 +382,7 @@ export async function publishedShopifyMedia(
         }
       }
       await refresh()
+      if (unverifiedUpload()) hold()
       const label = reconcile(state, nodes)
       state.before = snapshot(nodes)
       if (label?.kind === 'label') {

@@ -6,6 +6,7 @@ const node = z.object({
   status: z.string(),
   alt: z.string().nullable(),
   mediaContentType: z.string(),
+  createdAt: z.string().min(1).optional(),
   updatedAt: z.string().min(1).optional(),
   image: z
     .object({ url: z.string().min(1) })
@@ -42,6 +43,7 @@ export async function publishedGallery(
               alt
               mediaContentType
               ... on MediaImage {
+                createdAt
                 updatedAt
                 image {
                   url
@@ -79,7 +81,9 @@ export async function publishedGallery(
     nodes.some(
       (n) =>
         n.mediaContentType === 'IMAGE' &&
-        (!n.updatedAt || !/^gid:\/\/shopify\/MediaImage\/[1-9]\d*$/.test(n.id)),
+        (!n.createdAt ||
+          !n.updatedAt ||
+          !/^gid:\/\/shopify\/MediaImage\/[1-9]\d*$/.test(n.id)),
     )
   )
     throw new Error('SHOPIFY_MEDIA_REVIEW')

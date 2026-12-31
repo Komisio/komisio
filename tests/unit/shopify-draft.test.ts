@@ -156,6 +156,18 @@ function fixture() {
   }
 }
 describe('reviewed Shopify publication', () => {
+  it('holds a replacement made before retrying an interrupted activation', async () => {
+    const s = fixture()
+    s.flags.loseActivation = true
+    await expect(s.run()).rejects.toThrow('SHOPIFY_DRAFT_PENDING')
+    s.product.status = 'DRAFT'
+    s.flags.loseActivation = false
+    s.media[0].updatedAt = 'later'
+    s.media[0].image!.url = 'https://images.example/new.jpg'
+    await expect(s.run()).rejects.toThrow('SHOPIFY_DRAFT_HELD')
+    expect(s.product.status).toBe('DRAFT')
+    expect(s.events.filter((e) => e === 'activate')).toHaveLength(1)
+  })
   it('reconciles an accepted upload with a lost response and two retries', async () => {
     const s = fixture()
     s.flags.loseUpload = true

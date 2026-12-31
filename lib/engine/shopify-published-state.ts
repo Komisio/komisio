@@ -196,7 +196,15 @@ export function afterReconciliation(s: PublishedState, nodes: PublishedNode[]) {
       // readiness, returned ID and existing cover checks.
       s.before = now.filter((n) => n.id !== candidate.id)
       s.pending = op
-    } else if (op.id && nodes.some((n) => n.id === op.id)) hold()
+    } else if (
+      op.id
+        ? nodes.some((n) => n.id === op.id)
+        : nodes.some((n) => !prior.some((p) => p.id === n.id))
+    ) {
+      // An unknown ID might be the accepted upload with an edited label.
+      // A store-wide resume alone cannot resolve this file's identity.
+      hold()
+    }
   }
   if (op?.kind === 'label') {
     const candidate = nodes.find((n) => n.id === op.id)

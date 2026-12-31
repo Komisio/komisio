@@ -80,6 +80,7 @@ function fixture(number = 1) {
   const img = (id: number) => ({
     id: mid(id),
     mediaContentType: 'IMAGE',
+    createdAt: 'initial',
     updatedAt: 'initial',
     alt: 'Photo ' + id,
     status: 'READY',
@@ -473,6 +474,38 @@ describe('Published product media', () => {
     await f.call(await f.review())
     expect(f.manual.alt).toBe('Changed by hand')
     expect(f.mutations).toEqual(['attach', 'label', 'order'])
+  })
+  it('holds a changed file even when it still carries our temporary marker', async () => {
+    const f = fixture()
+    f.approved.images.unshift(photo())
+    f.state.lost = true
+    const cmd = await f.review()
+    await expect(f.call(cmd)).rejects.toThrow('SHOPIFY_CONNECTION_FAILED')
+    f.s.media.at(-1)!.image!.url = 'https://images.example/replaced.jpg'
+    f.s.media.at(-1)!.updatedAt = 'later'
+    await expect(f.call(cmd)).rejects.toThrow('SHOPIFY_MEDIA_REVIEW')
+    expect(await f.call({ action: 'review' })).toMatchObject({
+      verificationRequired: true,
+      managed: [mid(51)],
+    })
+    expect(f.mutations).toEqual(['attach'])
+    expect(f.order()[0]).toBe(mid(11))
+  })
+  it('holds a new unidentified image if a lost upload marker was edited', async () => {
+    const f = fixture()
+    f.approved.images.unshift(photo())
+    f.state.lost = true
+    await expect(f.call(await f.review())).rejects.toThrow(
+      'SHOPIFY_CONNECTION_FAILED',
+    )
+    f.s.media.at(-1)!.alt = 'Edited after attachment'
+    f.state.control = '4'
+    f.state.reconciled = true
+    await expect(f.call(await f.review())).rejects.toThrow(
+      'SHOPIFY_MEDIA_REVIEW',
+    )
+    expect(f.mutations).toEqual(['attach'])
+    expect(f.s.uploads).toHaveLength(1)
   })
   it('allows a new approval after a reconciled failed attachment is removed', async () => {
     const f = fixture()

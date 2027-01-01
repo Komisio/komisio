@@ -713,7 +713,8 @@ describe('approved listing queue', () => {
   })
   it('holds a new gallery order and incomplete drafts', async () => {
     const q = queued()
-    q.f.local.description = ''
+    // Saved storefront documents omit incomplete fields. Empty strings are invalid.
+    Reflect.deleteProperty(q.f.local, 'description')
     expect(await q.command('compare')).toMatchObject({ error: 'incomplete' })
     q.f.local.description = 'Text'
     await q.approve()

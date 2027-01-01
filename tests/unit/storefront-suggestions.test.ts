@@ -82,7 +82,7 @@ const send = vi.fn()
 const receipt = vi.fn()
 let blocked = ''
 let reserved = false
-const rpc = vi.fn((name: string, p: Record<string, unknown>) => {
+const rpc = vi.fn((name: string, p: Record<string, unknown>): unknown => {
   if (name === 'ai_connection_cipher') return { data: null }
   if (name === 'storefront_draft') return { data: state }
   return {

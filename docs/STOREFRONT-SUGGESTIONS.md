@@ -39,7 +39,7 @@ transfer. No standing permission, export or publish action is created.
 
 Hosted and self-hosted operators follow the same steps.
 
-1. Apply the storefront migrations through `20270101123000` and install
+1. Apply the storefront migrations through `20270101125000` and install
    the matching app. Verify manual editing first. Suggestions default to off.
 2. Use the existing reception provider switch `KOMISIO_RECEPTION_AI_PROVIDER`
    set to `openai`, a compatible vision model and the existing store key or

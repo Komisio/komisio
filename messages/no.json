@@ -5510,6 +5510,11 @@
   },
   "saleSummary": {
     "mail": {
+      "report": {
+        "sent": "Rapportert som sendt",
+        "failed": "Rapportert som mislykket",
+        "unconfirmed": "Ubekreftet utsending"
+      },
       "title": "Send salgsoversikt på e-post",
       "recipient": "Kundens e-postadresse",
       "privacy": "Kontroller adressen før du sender. Komisio lagrer den ikke. E-posttjenesten kan lagre meldingen og vedlegget.",

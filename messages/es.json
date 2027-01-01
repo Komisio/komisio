@@ -5516,6 +5516,11 @@
   },
   "saleSummary": {
     "mail": {
+      "report": {
+        "sent": "Registrado como enviado",
+        "failed": "Registrado como fallido",
+        "unconfirmed": "Envío sin confirmar"
+      },
       "title": "Enviar resumen de venta por correo",
       "recipient": "Correo del cliente",
       "privacy": "Comprueba la dirección antes de enviar. Komisio no la guarda. El proveedor de correo puede conservar el mensaje y el archivo adjunto.",

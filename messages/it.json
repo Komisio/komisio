@@ -5510,6 +5510,11 @@
   },
   "saleSummary": {
     "mail": {
+      "report": {
+        "sent": "Segnalato come inviato",
+        "failed": "Segnalato come non riuscito",
+        "unconfirmed": "Invio non confermato"
+      },
       "title": "Invia il riepilogo della vendita via email",
       "recipient": "Indirizzo email del cliente",
       "privacy": "Controlla l’indirizzo prima di inviare. Komisio non lo salva. Il servizio email può conservare il messaggio e l’allegato.",

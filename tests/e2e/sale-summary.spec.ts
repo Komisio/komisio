@@ -55,15 +55,69 @@ test('downloads a private sale summary and leaves financial facts unchanged', as
     await expect(link).toBeVisible()
     const history = page.getByText(d.saleSummary.mail.history, { exact: false })
     await history.click()
+    await expect(
+      page.getByText(d.saleSummary.mail.sent, { exact: true }),
+    ).toHaveCount(0)
     const record = page
       .getByRole('listitem')
-      .filter({ hasText: d.saleSummary.mail.sent })
+      .filter({ hasText: d.saleSummary.mail.report.sent })
     await expect(record).toContainText(f.actor.slice(0, 8))
+    await expect(record).not.toContainText(d.saleSummary.mail.sent)
     await expect(record.locator('time')).toHaveAttribute('datetime', /.+/)
     if (process.env.KOMISIO_SALE_SUMMARY_EMAIL_ENABLED !== 'true') {
       await expect(
         page.getByText(d.saleSummary.mail.title, { exact: true }),
       ).toHaveCount(0)
+    } else {
+      // Only run with a synthetic sender configuration. Intercept the request
+      // before it reaches the transport, including the lost-response case.
+      const mail = d.saleSummary.mail
+      const form = page.getByText(mail.title, { exact: true })
+      const address = page.getByLabel(mail.recipient)
+      const recipient = [randomUUID(), 'example.test'].join('@')
+      const button = page.getByRole('button', { name: mail.send })
+      let attempts = 0
+      let release!: () => void
+      const pending = new Promise<void>((resolve) => {
+        release = resolve
+      })
+      await page.route('**/api/sales/summary', async (route) => {
+        const req = route.request()
+        expect(req.method()).toBe('POST')
+        expect(req.postDataJSON()).toMatchObject({
+          tenant: f.tenant,
+          sale,
+          recipient,
+        })
+        attempts++
+        if (attempts === 1) {
+          await pending
+          await route.fulfill({ json: { status: 'sent' } })
+        } else {
+          await route.abort('timedout')
+        }
+      })
+      await form.click()
+      await address.fill(recipient)
+      await form.click()
+      await form.click()
+      await expect(address).toHaveValue('')
+      await address.fill(recipient)
+      await button.dblclick()
+      await expect(address).toBeDisabled()
+      await expect(address).toHaveValue('')
+      release()
+      await expect(page.getByText(mail.sent, { exact: true })).toBeVisible()
+      expect(attempts).toBe(1)
+      await address.fill(recipient)
+      await button.click()
+      await expect(
+        page.getByText(mail.unconfirmed, { exact: true }),
+      ).toBeVisible()
+      await expect(address).toHaveValue('')
+      expect(page.url()).not.toContain(recipient)
+      expect(attempts).toBe(2)
+      await page.unroute('**/api/sales/summary')
     }
     const path = await link.getAttribute('href')
     const event = page.waitForEvent('download')

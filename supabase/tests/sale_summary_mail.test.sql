@@ -39,6 +39,16 @@ select is(sale_summary_mail_history(:'store',:'sale')->0->>'status','sent','repo
 select ok(sale_summary_mail_history(:'store',:'sale')->0->>'at' is not null,'timestamp on sale');
 select is(sale_summary_mail_history(:'store',:'sale')->0->>'actor',left(:'staff_id',8),'stable actor fallback without email');
 select is(sale_summary_mail_history(:'store',:'reversed')::text,'[]','isolated history per sale');
+select save_profile('Synthetic role','en');
+select is(sale_summary_mail_history(:'store',:'sale')->0->>'actor','Synthetic role ('||left(:'staff_id',8)||')','current members have both a label and a stable reference');
+reset role;
+delete from public.tenant_members where tenant_id=:'store' and user_id=:'staff_id';
+insert into public.tenant_members(tenant_id,user_id,role) values (:'other',:'staff_id','staff');
+set local role authenticated;
+select save_profile('Changed elsewhere','en');
+select throws_like(format('select sale_summary_mail_history(%L,%L)',:'store',:'sale'),'%FORBIDDEN%','former staff cannot read sale history');
+select set_config('request.jwt.claims',json_build_object('sub',:'owner_id','role','authenticated')::text,true);
+select is(sale_summary_mail_history(:'store',:'sale')->0->>'actor',left(:'staff_id',8),'later profile changes in another store stay private');
 reset role;
 select is((select count(*)::int from komisio_private.sale_summary_attempts where tenant_id=:'store'),1,'no extra attempt');
 select is((select total_ore from public.sales where id=:'sale'),100::bigint,'amount unchanged');

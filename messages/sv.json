@@ -5510,6 +5510,11 @@
   },
   "saleSummary": {
     "mail": {
+      "report": {
+        "sent": "Rapporterat som skickat",
+        "failed": "Rapporterat som misslyckat",
+        "unconfirmed": "Utskicket är obekräftat"
+      },
       "title": "Mejla försäljningssammanställning",
       "recipient": "Kundens mejladress",
       "privacy": "Kontrollera adressen innan du skickar. Komisio sparar den inte. Mejltjänsten kan behålla mejlet och bilagan.",

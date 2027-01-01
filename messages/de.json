@@ -5516,6 +5516,11 @@
   },
   "saleSummary": {
     "mail": {
+      "report": {
+        "sent": "Als gesendet gemeldet",
+        "failed": "Als fehlgeschlagen gemeldet",
+        "unconfirmed": "Versand unbestätigt"
+      },
       "title": "Verkaufsübersicht per E-Mail senden",
       "recipient": "E-Mail-Adresse des Kunden",
       "privacy": "Bitte prüfen Sie die Adresse vor dem Versand. Komisio speichert sie nicht. Der E-Mail-Dienst kann Nachricht und Anhang aufbewahren.",

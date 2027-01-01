@@ -5510,6 +5510,11 @@
   },
   "saleSummary": {
     "mail": {
+      "report": {
+        "sent": "Rapporteret som sendt",
+        "failed": "Rapporteret som mislykket",
+        "unconfirmed": "Afsendelse ikke bekræftet"
+      },
       "title": "Send salgsoversigt via e-mail",
       "recipient": "Kundens e-mailadresse",
       "privacy": "Tjek adressen før afsendelse. Komisio gemmer den ikke. Mailtjenesten kan gemme beskeden og bilaget.",

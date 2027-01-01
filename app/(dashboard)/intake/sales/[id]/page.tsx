@@ -112,7 +112,7 @@ export default async function Sale({
                 {history.map((entry, i) => (
                   <li key={entry.at + i}>
                     <time dateTime={entry.at}>{when(entry.at)}</time> ·{' '}
-                    {entry.actor} · {mail[entry.status]}
+                    {entry.actor} · {mail.report[entry.status]}
                   </li>
                 ))}
               </ul>

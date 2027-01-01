@@ -21,9 +21,16 @@ calculation or financial write.
 Komisio uses the recipient for one request. Keep request bodies out of logs.
 Review the mail provider's handling of recipients and attachments before enabling
 delivery. The sale records the staff account, time and result reported by that
-session. Acceptance does not confirm delivery. Check the provider before retrying
+session. The report comes from an authenticated staff session and can be
+submitted independently of the provider. Only the immediate send response
+indicates provider acceptance. Acceptance does not confirm delivery. Check the provider before retrying
 an uncertain send. Requests count against a separate rolling 24-hour allowance
 using the host's new and established store email limits.
+
+For browser regression tests, run `npm run test:e2e -- tests/e2e/sale-summary.spec.ts`
+once with the flag off and once with the flag on and synthetic sender settings.
+The enabled form test intercepts the POST in the browser, checks duplicate
+clicks, clears the address, and simulates a lost response.
 
 To pause, remove the opt-in flag and restart the app. Allow pending requests to
 finish and keep the history when rolling back.

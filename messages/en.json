@@ -5510,6 +5510,11 @@
   },
   "saleSummary": {
     "mail": {
+      "report": {
+        "sent": "Reported as sent",
+        "failed": "Reported as failed",
+        "unconfirmed": "Send unconfirmed"
+      },
       "title": "Email sales summary",
       "recipient": "Customer email address",
       "privacy": "Check the address before sending. Komisio does not save it. The email provider may retain the message and attachment.",

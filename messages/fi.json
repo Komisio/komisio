@@ -5516,6 +5516,11 @@
   },
   "saleSummary": {
     "mail": {
+      "report": {
+        "sent": "Ilmoitettu lähetetyksi",
+        "failed": "Ilmoitettu epäonnistuneeksi",
+        "unconfirmed": "Lähetystä ei ole vahvistettu"
+      },
       "title": "Lähetä myyntiyhteenveto sähköpostitse",
       "recipient": "Asiakkaan sähköpostiosoite",
       "privacy": "Tarkista osoite ennen lähetystä. Komisio ei tallenna sitä. Sähköpostipalvelu voi säilyttää viestin ja liitteen.",

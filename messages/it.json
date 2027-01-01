@@ -5509,6 +5509,24 @@
     "saved": "Il prezzo è stato salvato."
   },
   "saleSummary": {
+    "mail": {
+      "report": {
+        "sent": "Segnalato come inviato",
+        "failed": "Segnalato come non riuscito",
+        "unconfirmed": "Invio non confermato"
+      },
+      "title": "Invia il riepilogo della vendita via email",
+      "recipient": "Indirizzo email del cliente",
+      "privacy": "Controlla l’indirizzo prima di inviare. Komisio non lo salva. Il servizio email può conservare il messaggio e l’allegato.",
+      "send": "Invia PDF",
+      "body": "In allegato trovi il riepilogo dell’acquisto in formato PDF.",
+      "history": "Cronologia degli invii",
+      "sent": "Il servizio email ha accettato il messaggio.",
+      "failed": "Email non inviata. Controlla l’indirizzo o scarica il PDF.",
+      "unconfirmed": "Invio non confermato. Controlla prima di inviare di nuovo.",
+      "limit": "Il negozio ha raggiunto il limite di invii. Scarica il PDF.",
+      "unavailable": "La cronologia degli invii non è al momento disponibile."
+    },
     "title": "Riepilogo della vendita",
     "download": "Scarica riepilogo della vendita (PDF)",
     "saleDate": "Data di vendita",

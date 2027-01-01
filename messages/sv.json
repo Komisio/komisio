@@ -5509,6 +5509,24 @@
     "saved": "Priset har sparats."
   },
   "saleSummary": {
+    "mail": {
+      "report": {
+        "sent": "Rapporterat som skickat",
+        "failed": "Rapporterat som misslyckat",
+        "unconfirmed": "Utskicket är obekräftat"
+      },
+      "title": "Mejla försäljningssammanställning",
+      "recipient": "Kundens mejladress",
+      "privacy": "Kontrollera adressen innan du skickar. Komisio sparar den inte. Mejltjänsten kan behålla mejlet och bilagan.",
+      "send": "Skicka PDF",
+      "body": "Din försäljningssammanställning finns i den bifogade PDF-filen.",
+      "history": "Utskick",
+      "sent": "Mejltjänsten har tagit emot mejlet.",
+      "failed": "Mejlet skickades inte. Kontrollera adressen eller ladda ner PDF-filen.",
+      "unconfirmed": "Oklart om mejlet skickades. Kontrollera utskicket innan du försöker igen.",
+      "limit": "Butiken har nått sin gräns för utskick. Ladda ner PDF-filen i stället.",
+      "unavailable": "Det går inte att läsa utskickshistoriken just nu."
+    },
     "title": "Försäljningssammanställning",
     "download": "Ladda ner försäljningssammanställning (PDF)",
     "saleDate": "Försäljningsdatum",

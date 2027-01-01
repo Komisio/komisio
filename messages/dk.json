@@ -5509,6 +5509,24 @@
     "saved": "Prisen er gemt."
   },
   "saleSummary": {
+    "mail": {
+      "report": {
+        "sent": "Rapporteret som sendt",
+        "failed": "Rapporteret som mislykket",
+        "unconfirmed": "Afsendelse ikke bekræftet"
+      },
+      "title": "Send salgsoversigt via e-mail",
+      "recipient": "Kundens e-mailadresse",
+      "privacy": "Tjek adressen før afsendelse. Komisio gemmer den ikke. Mailtjenesten kan gemme beskeden og bilaget.",
+      "send": "Send PDF",
+      "body": "Din salgsoversigt er vedhæftet som PDF.",
+      "history": "Afsendelser",
+      "sent": "Mailtjenesten har modtaget beskeden.",
+      "failed": "E-mailen blev ikke sendt. Tjek adressen eller download PDF-filen.",
+      "unconfirmed": "Afsendelsen er ikke bekræftet. Tjek før du sender igen.",
+      "limit": "Butikken har nået grænsen for afsendelser. Download PDF-filen i stedet.",
+      "unavailable": "Historikken er midlertidigt utilgængelig."
+    },
     "title": "Salgsoversigt",
     "download": "Download salgsoversigt (PDF)",
     "saleDate": "Salgsdato",

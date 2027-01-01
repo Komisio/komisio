@@ -12,6 +12,9 @@ import { dictionary, intlLocale } from '@/lib/i18n'
 import { readStoreCurrency } from '@/lib/engine/money'
 import { readSale, formatOre } from '@/lib/engine/sales'
 import { readReturnsForLines } from '@/lib/engine/returns'
+import { saleSummaryMailHistory } from '@/lib/engine/sale-summary-mail'
+import { saleSummaryMailAvailable } from '@/lib/platform/seller-email'
+import { SaleSummaryEmail } from '@/components/intake/sale-summary-email'
 import { ReturnForm } from '@/components/intake/return-form'
 
 export default async function Sale({
@@ -40,6 +43,14 @@ export default async function Sale({
   const search = receiptSearch.safeParse(await searchParams)
   const back = `/intake/sales${search.success ? receiptSearchQuery(search.data) : ''}`
   const write = active.role !== 'readonly'
+  const staff =
+    !ctx.support && ['owner', 'admin', 'staff'].includes(active.role)
+  const history = staff
+    ? await saleSummaryMailHistory(ctx.client, active.id, sale.id).catch(
+        () => null,
+      )
+    : []
+  const mail = all.saleSummary.mail
   const when = (iso: string) =>
     new Date(iso).toLocaleString(intlLocale(ctx.locale), {
       timeZone: 'Europe/Stockholm',
@@ -77,6 +88,37 @@ export default async function Sale({
         >
           {all.saleSummary.download}
         </a>
+        {staff &&
+          history &&
+          sale.status === 'completed' &&
+          saleSummaryMailAvailable() && (
+            <SaleSummaryEmail
+              key={sale.id}
+              tenant={active.id}
+              sale={sale.id}
+              d={mail}
+              busyLabel={all.intake.busy}
+            />
+          )}
+        {history === null ? (
+          <p role="status">{mail.unavailable}</p>
+        ) : (
+          history.length > 0 && (
+            <details className="sale-reference">
+              <summary>
+                {mail.history} ({history.length})
+              </summary>
+              <ul>
+                {history.map((entry, i) => (
+                  <li key={entry.at + i}>
+                    <time dateTime={entry.at}>{when(entry.at)}</time> ·{' '}
+                    {entry.actor} · {mail.report[entry.status]}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )
+        )}
       </div>
       <section className="card sales-register">
         <h2>{d.lines}</h2>

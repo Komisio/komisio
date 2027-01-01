@@ -28,7 +28,15 @@ select begin_economic_send(current_setting('test.tenant')::uuid,current_setting(
 select is(economic_reconciliation(current_setting('test.tenant')::uuid,'2026-10-01','2026-10-01')->'days'->0->>'status','send_pending','pending send shown');
 select complete_economic_send(current_setting('test.tenant')::uuid,current_setting('test.send')::uuid,'failed',null,'ECONOMIC_OUTCOME_UNKNOWN','ECONOMIC_CONNECTION_FAILED',null);
 select is(economic_reconciliation(current_setting('test.tenant')::uuid,'2026-10-01','2026-10-01')->'days'->0->>'status','send_failed','held send shown');
+reset role;
+select ok(pending_count=1 and unresolved_count=1 and last_success_at is null,'unknown voucher outcome needs reconciliation')
+from komisio_private.integration_health(current_setting('test.tenant')::uuid) where integration='economic';
+set local role authenticated;
 select confirm_economic_send(current_setting('test.tenant')::uuid,current_setting('test.send')::uuid,1,42,'All synthetic lines verified');
+reset role;
+select ok(pending_count=0 and unresolved_count=0 and last_success_at is not null,'confirmation clears the exception')
+from komisio_private.integration_health(current_setting('test.tenant')::uuid) where integration='economic';
+set local role authenticated;
 select is(economic_reconciliation(current_setting('test.tenant')::uuid,'2026-10-01','2026-10-01')->'days'->0->>'status','sent','append-only confirmation completes reconciliation');
 select is((select status from economic_sends where id=current_setting('test.send')::uuid),'failed','confirmation preserves the original outcome');
 select publish_economic_map(current_setting('test.tenant')::uuid,gen_random_uuid(),current_setting('test.map')::uuid,123456,1,current_economic_map(current_setting('test.tenant')::uuid)->'map');

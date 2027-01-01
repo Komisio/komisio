@@ -56,13 +56,25 @@ set local "request.jwt.claims"='{"sub":"f0000000-0000-4000-8000-000000000831","r
 select accept_automation_grants();
 select is(jsonb_array_length(fortnox_automation_tenants()),1,'accepted scope lists its store');
 select set_config('test.run',gen_random_uuid()::text,true);
+reset role;
+select ok(pending_count=1 and oldest_pending_at is not null and unresolved_count=0,'scheduled export visible before the worker starts')
+from komisio_private.integration_health(current_setting('test.tenant')::uuid) where integration='fortnox';
+set local role authenticated;
 select ok(begin_fortnox_automatic_run(current_setting('test.tenant')::uuid,current_setting('test.run')::uuid),'daily run claimed');
 select is(jsonb_array_length(fortnox_automatic_exports(current_setting('test.tenant')::uuid)),1,'export recorded before cutoff eligible');
+reset role;
+select ok(pending_count=1 and oldest_pending_at is not null and unresolved_count=0,'frozen cutoff excludes later exports even if the worker stops')
+from komisio_private.integration_health(current_setting('test.tenant')::uuid) where integration='fortnox';
+set local role authenticated;
 select throws_like($$select begin_fortnox_send(current_setting('test.tenant')::uuid,gen_random_uuid(),current_setting('test.late_export')::uuid)$$,'%FORTNOX_RUN_NOT_ACTIVE%','fresh export after cutoff cannot be dispatched directly');
 select record_fortnox_check(current_setting('test.tenant')::uuid,'refused','{"reason":"save_failed"}');
 select set_config('test.send',gen_random_uuid()::text,true);
 select is((begin_fortnox_send(current_setting('test.tenant')::uuid,current_setting('test.send')::uuid,current_setting('test.export')::uuid)->>'dispatchAllowed')::boolean,true,'worker obtains fresh dispatch');
 select is(jsonb_array_length(fortnox_automatic_exports(current_setting('test.tenant')::uuid)),0,'pending excluded');
+reset role;
+select ok(pending_count=1 and oldest_pending_at is not null and unresolved_count=0,'one pending send replaces its scheduled work')
+from komisio_private.integration_health(current_setting('test.tenant')::uuid) where integration='fortnox';
+set local role authenticated;
 select is((begin_fortnox_send(current_setting('test.tenant')::uuid,current_setting('test.send')::uuid,current_setting('test.export')::uuid)->>'dispatchAllowed')::boolean,false,'worker replay cannot POST');
 select complete_fortnox_send(current_setting('test.tenant')::uuid,current_setting('test.send')::uuid,'failed','',null,null,'FORTNOX_PREFLIGHT_FAILED','');
 select is(jsonb_array_length(fortnox_automatic_exports(current_setting('test.tenant')::uuid)),1,'proven preflight failure eligible');

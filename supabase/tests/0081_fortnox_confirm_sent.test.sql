@@ -45,7 +45,15 @@ set local role authenticated;
 select throws_ok($$select reconcile_fortnox_send(current_setting('test.tenant')::uuid,current_setting('test.send')::uuid,'confirmed_sent','A',42,2026,'Checked')$$,'42501',null,'staff cannot reconcile');
 set local "request.jwt.claims"='{"sub":"f0000000-0000-4000-8000-000000000411","role":"authenticated"}';
 select complete_fortnox_send(current_setting('test.tenant')::uuid,current_setting('test.send')::uuid,'failed','',null,null,'FORTNOX_OUTCOME_UNKNOWN','');
+reset role;
+select ok(pending_count=1 and unresolved_count=1 and last_success_at is null,'unknown voucher outcome needs reconciliation')
+from komisio_private.integration_health(current_setting('test.tenant')::uuid) where integration='fortnox';
+set local role authenticated;
 select is(reconcile_fortnox_send(current_setting('test.tenant')::uuid,current_setting('test.send')::uuid,'confirmed_sent','A',42,2026,'Owner compared date and lines')->>'status','sent','unknown becomes confirmed sent');
+reset role;
+select ok(pending_count=0 and unresolved_count=0 and last_success_at is not null,'confirmation clears the exception')
+from komisio_private.integration_health(current_setting('test.tenant')::uuid) where integration='fortnox';
+set local role authenticated;
 select is(reconcile_fortnox_send(current_setting('test.tenant')::uuid,current_setting('test.send')::uuid,'confirmed_sent','A',42,2026,'Owner compared date and lines')->>'status','sent','exact replay succeeds');
 select throws_like($$select reconcile_fortnox_send(current_setting('test.tenant')::uuid,current_setting('test.send')::uuid,'confirmed_sent','A',43,2026,'Owner compared date and lines')$$,'%REQUEST_CONFLICT%','different voucher cannot replace evidence');
 select throws_like($$select reconcile_fortnox_send(current_setting('test.tenant')::uuid,current_setting('test.send')::uuid,'confirmed_sent','A',42,2026,'Changed evidence')$$,'%REQUEST_CONFLICT%','evidence immutable on replay');

@@ -1,8 +1,9 @@
+import { createHash } from 'node:crypto'
 import { z } from 'zod'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { readStoreProfile } from './store-profile'
 import { creditPriceForCountry, creditPackOre } from '../platform/credit-prices'
-import { open, seal } from '../platform/credentials'
+import { open, seal, sealedBox } from '../platform/credentials'
 import {
   createCreditsCheckoutSession,
   stripeCreditsConfigured,
@@ -74,6 +75,14 @@ export async function readOwnKeyConfig(
   tenant: string,
   env: Record<string, string | undefined> = process.env,
 ): Promise<{ key: string; model: string } | null> {
+  const current = await readOwnKeySnapshot(client, tenant, env)
+  return current ? { key: current.key, model: current.model } : null
+}
+export async function readOwnKeySnapshot(
+  client: SupabaseClient,
+  tenant: string,
+  env: Record<string, string | undefined> = process.env,
+) {
   const r = await client.rpc('ai_connection_cipher', {
     p_tenant: z.uuid().parse(tenant),
   })
@@ -82,13 +91,17 @@ export async function readOwnKeyConfig(
     .object({
       provider: z.literal('openai'),
       model: z.string(),
-      cipher: z.unknown(),
+      cipher: sealedBox,
     })
     .parse(r.data)
   const secret = z
     .object({ key: z.string().min(1) })
     .parse(open(PURPOSE, row.cipher, env))
-  return { key: secret.key, model: row.model }
+  const { iv, tag, data } = row.cipher
+  const revision = createHash('sha256')
+    .update([iv, tag, data].join(':'))
+    .digest('hex')
+  return { key: secret.key, model: row.model, revision }
 }
 
 /** After the model answered: the reservation becomes the actual token cost. Zero tokens releases it. */

@@ -18,6 +18,7 @@ import {
   type Updates,
 } from '@/lib/engine/storefront-types'
 import { itemPhotoUrl } from './item-photo-preview'
+import { StorefrontSuggestions } from './storefront-suggestions'
 import './storefront-editor.css'
 
 type Copy = Dictionary['storefront']
@@ -34,6 +35,7 @@ export function StorefrontEditor({
   itemId,
   initial,
   d,
+  suggestions,
   german,
   languages,
   locale,
@@ -42,6 +44,7 @@ export function StorefrontEditor({
   itemId: string
   initial: StorefrontState
   d: Copy
+  suggestions: Dictionary['suggestions']
   german: Copy
   languages: Record<Locale, string>
   locale: Locale
@@ -289,6 +292,34 @@ export function StorefrontEditor({
       </div>
       <div className="sf-grid">
         <div className="sf-copy">
+          {saved.suggestions &&
+            !!photoIds.length &&
+            !blocked &&
+            (dirty ? (
+              <small>{suggestions.save}</small>
+            ) : (
+              <StorefrontSuggestions
+                key={[
+                  tenantId,
+                  itemId,
+                  saved.version,
+                  saved.activation,
+                  saved.galleryRevision,
+                  language,
+                ].join('/')}
+                tenantId={tenantId}
+                itemId={itemId}
+                state={saved}
+                language={language}
+                copy={suggestions}
+                d={d}
+                onApply={(fields) => {
+                  setInputs({ [language]: fields })
+                  setStatus('idle')
+                  setRetryId(null)
+                }}
+              />
+            ))}
           {field('title', d.title)}
           {field('description', d.description)}
           <div className="sf-details">

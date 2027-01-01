@@ -298,6 +298,7 @@ export default async function Item({
               locale={ctx.locale}
               initial={storefront}
               languages={localeNames}
+              suggestions={all.suggestions}
               d={all.storefront}
               german={dictionary('de').storefront}
             />

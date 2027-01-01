@@ -1,3 +1,5 @@
+import { suggestStorefront } from '@/lib/assistance/storefront-suggestions'
+import { suggestionCommand } from '@/lib/engine/storefront-suggestion-types'
 import { platformContext } from '@/lib/platform/context'
 import { boundedJson } from '@/lib/http/bounded-json'
 import { saveStorefront } from '@/lib/engine/storefront'
@@ -33,13 +35,44 @@ export async function POST(
     )
       return reply({ error: 'FORBIDDEN' }, 403)
     const { id } = await params
-    const cmd = storefrontCommand.safeParse(
-      await boundedJson(request, 524288).catch(() => null),
-    )
+    const cmd = storefrontCommand
+      .or(suggestionCommand)
+      .safeParse(await boundedJson(request, 524288).catch(() => null))
     if (!cmd.success || cmd.data.itemId !== id)
       return reply({ error: 'INVALID_INPUT' }, 400)
     if (cmd.data.tenantId !== ctx.active.id)
       return reply({ error: 'TENANT_CHANGED' }, 409)
+    if ('operation' in cmd.data) {
+      try {
+        return reply(
+          await suggestStorefront(
+            ctx.client,
+            cmd.data,
+            AbortSignal.any([request.signal, AbortSignal.timeout(30000)]),
+          ),
+        )
+      } catch (err) {
+        const problem = err instanceof Error ? err.message : ''
+        if (
+          [
+            'ASSISTANCE_DISABLED',
+            'AI_CREDITS_EXHAUSTED',
+            'USAGE_QUOTA_EXCEEDED',
+            'AI_CAP_REACHED',
+            'ASSISTANCE_LIMIT',
+            'ASSISTANCE_ALREADY_ATTEMPTED',
+          ].includes(problem)
+        )
+          return reply({ error: problem }, 409)
+        if (
+          ['FORBIDDEN', 'REQUEST_CONFLICT', 'STOREFRONT_CHANGED'].includes(
+            problem,
+          )
+        )
+          throw err
+        return reply({ error: 'ASSISTANCE_UNAVAILABLE' }, 503)
+      }
+    }
     return reply(await saveStorefront(ctx.client, cmd.data))
   } catch (err) {
     const code = err instanceof Error ? err.message : ''

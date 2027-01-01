@@ -700,3 +700,146 @@ test('Storefront drafts isolate public copy across desktop and mobile edits', as
     await f.close()
   }
 })
+
+test('Storefront suggestions require a current selection and manual approval', async ({
+  page,
+}) => {
+  test.setTimeout(180000)
+  const { email } = await photoAccount(page)
+  const f = await p2Fixture(email)
+  const copy = d.storefront
+  const desktop = { width: 1366, height: 960 }
+  const phone = { width: 375, height: 812 }
+  try {
+    const item = await f.item('Internal fixture')
+    await f.commit()
+    await page.setViewportSize(desktop)
+    const address = '/intake/items/' + item + '#item-storefront'
+    await page.goto(address)
+    const tab = page.getByRole('tab', { name: copy.tab, exact: true })
+    await expect(tab).toHaveCount(0)
+    await page.goto('/intake/items/' + item + '#item-photos')
+    const gallery = page.getByRole('region', {
+      name: d.itemPhotos.title,
+      exact: true,
+    })
+    const buffer = await sharp({
+      create: { width: 80, height: 120, channels: 3, background: '#557e7c' },
+    })
+      .png()
+      .toBuffer()
+    await gallery
+      .getByLabel(d.itemPhotos.add)
+      .setInputFiles({ name: 'sample.png', mimeType: 'image/png', buffer })
+    await expect(gallery.locator('figure')).toHaveCount(1)
+    await f.db.query(
+      'insert into komisio_private.storefront_pilots(tenant_id) values($1)',
+      [f.tenant],
+    )
+    await page.goto(address)
+    await page.reload()
+    await expect(tab).toHaveAttribute('aria-selected', 'true')
+    const ui = d.suggestions
+    const editor = page.getByRole('region', { name: copy.heading, exact: true })
+    const open = editor.getByText(ui.heading, { exact: true })
+    await expect(open).toHaveCount(0)
+    await f.db.query(
+      'update komisio_private.storefront_pilots set suggestions=true where tenant_id=$1',
+      [f.tenant],
+    )
+    await page.reload()
+    await open.click()
+    const title = editor.getByLabel(copy.title, { exact: true })
+    const photo = editor.getByRole('checkbox', { name: copy.photos + ' 1' })
+    const generate = editor.getByRole('button', { name: ui.generate })
+    const apply = editor.getByRole('button', { name: ui.apply })
+    const omit = editor.getByLabel(ui.omit)
+    await expect(generate).toBeDisabled()
+    let calls = 0
+    let checks = 0
+    let latest = ''
+    await page.route('**/api/items/*/storefront', async (route) => {
+      const cmd = route.request().postDataJSON()
+      if (!cmd.operation) return route.continue()
+      expect(cmd.selection.photoIds).toHaveLength(1)
+      expect(cmd.selection.facts).toEqual([])
+      const requestId = cmd.requestId
+      if (cmd.operation === 'check') {
+        expect(requestId).toBe(latest)
+        checks++
+        if (checks === 1)
+          return route.fulfill({
+            status: 409,
+            json: { error: 'STOREFRONT_CHANGED' },
+          })
+        return route.fulfill({ json: { requestId } })
+      }
+      calls++
+      latest = requestId
+      if (calls === 1)
+        return route.fulfill({
+          status: 409,
+          json: { error: 'AI_CREDITS_EXHAUSTED' },
+        })
+      return route.fulfill({
+        json: {
+          requestId,
+          proposal: {
+            needsMaterial: true,
+            fields: { title: 'Kappa', description: 'Blå' },
+            issues: [
+              { key: 'color', values: ['Blå', 'Grön'] },
+              { key: 'pattern', values: [] },
+            ],
+          },
+        },
+      })
+    })
+    await photo.check()
+    await generate.click()
+    await expect(editor.getByRole('alert')).toHaveText(ui.credits)
+    await expect(title).toBeEditable()
+    await generate.click()
+    await expect(editor).toContainText(ui.uncertain)
+    await expect(editor).toContainText(ui.conflict)
+    await expect(apply).toBeDisabled()
+    await expect(title).toHaveValue('')
+    await omit.check()
+    await expect(apply).toBeEnabled()
+    await photo.uncheck()
+    await expect(apply).toHaveCount(0)
+    await photo.check()
+    await generate.click()
+    await expect(omit).not.toBeChecked()
+    await omit.check()
+    await apply.click()
+    await expect(editor.getByRole('alert')).toHaveText(ui.changed)
+    await expect(title).toHaveValue('')
+    await page.setViewportSize(phone)
+    await generate.click()
+    await omit.check()
+    await editor
+      .getByRole('checkbox', { name: copy.description + ' Blå' })
+      .uncheck()
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true)
+    await apply.click()
+    await expect(title).toHaveValue('Kappa')
+    await expect(
+      editor.getByLabel(copy.description, { exact: true }),
+    ).toHaveValue('')
+    await expect(editor.getByRole('status')).toContainText(copy.dirty)
+    await title.fill('Kappa i blått')
+    await editor.getByRole('button', { name: copy.save, exact: true }).click()
+    await expect(editor.getByRole('status')).toContainText(copy.saved)
+    await page.reload()
+    await expect(title).toHaveValue('Kappa i blått')
+    expect(calls).toBe(4)
+    expect(checks).toBe(2)
+  } finally {
+    await f.close()
+  }
+})

@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import type { Locale } from '../i18n'
 
-const language = z.enum([
+export const language = z.enum([
   'sv',
   'en',
   'de',
@@ -91,6 +91,7 @@ const changes = z
 const revision = z.number().int().min(0).max(2147483646)
 export const storefrontState = z.strictObject({
   activation: z.uuid(),
+  suggestions: z.literal(true).optional(),
   version: revision,
   documents: z.partialRecord(language, fields),
   fallback: language,

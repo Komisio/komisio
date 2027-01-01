@@ -120,7 +120,8 @@ export async function queuePage(
           }
         }
       })
-    for (const [index, row] of rows.entries()) {
+    // Reserve the last row of a full response for lookahead.
+    for (const [index, row] of rows.slice(0, 20).entries()) {
       if (filter === 'all' || row.state === filter) result.push(row)
       cursor = row.itemId
       if (result.length === 20)

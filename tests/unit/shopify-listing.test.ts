@@ -1,4 +1,8 @@
-import { shopifyQueue, StaleQueueClaim } from '../../lib/engine/shopify-queue'
+import {
+  shopifyQueue,
+  StaleQueueClaim,
+  queuePage,
+} from '../../lib/engine/shopify-queue'
 import * as published from '../../lib/engine/shopify-published'
 import { randomUUID } from 'node:crypto'
 import { describe, it, expect, vi, afterEach } from 'vitest'
@@ -787,6 +791,30 @@ describe('approved listing queue', () => {
     q.flags.replace = true
     expect(await q.command('run')).toMatchObject({ state: 'held' })
     expect(q.f.writes).toHaveLength(0)
+  })
+  it('does not consume the lookahead when the held filter skips one item', async () => {
+    const rows = Array.from({ length: 22 }, (_, index) => ({
+      itemId: randomUUID(),
+      step: 0,
+      version: 1,
+      title: null,
+      mine: false,
+      reason: index ? 'incomplete' : null,
+      state: index ? 'held' : 'waiting',
+    }))
+    const client = {
+      rpc: async (_: string, { p_after }: { p_after: string | null }) => {
+        const at = rows.findIndex((r) => r.itemId === p_after) + 1
+        return { data: rows.slice(at, at + 21) }
+      },
+    } as unknown as SupabaseClient
+    const tenant = randomUUID()
+    const first = await queuePage(client, tenant, null, 'held')
+    expect(first?.rows.length).toBeLessThanOrEqual(20)
+    expect(first?.next).toBeTruthy()
+    const second = await queuePage(client, tenant, first!.next, 'held')
+    expect([...first!.rows, ...second!.rows]).toEqual(rows.slice(1))
+    expect(second?.next).toBeNull()
   })
   it('never retries a lost reply as a throttle', async () => {
     const q = queued()

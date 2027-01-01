@@ -81,8 +81,13 @@ from sampled where stream='orders';
 select is((select count(*) from public.sales where tenant_id=pg_temp.t()),1::bigint,'exactly one sale after replay');
 insert into public.shopify_order_outcomes(tenant_id,order_id,error_code,created_by)
 values(pg_temp.t(),current_setting('test.order')::uuid,'SHOPIFY_ORDER_CHANGED',pg_temp.actor());
-select ok(unresolved_count=1 and retry_count=1 and last_success_at is not null,
- 'a later change is an exception, not another attempt') from health where stream='orders';
+select ok(unresolved_count=1 and retry_count=1 and last_success_at is not null and oldest_pending_at=now(),
+ 'a later change starts its own wait without adding an attempt') from health where stream='orders';
+
+set local role authenticated;
+select reconcile_shopify_order(pg_temp.t(),current_setting('test.order')::uuid);
+reset role;
+select is(unresolved_count,1::bigint,'replaying old facts does not resolve a provider change') from health where stream='orders';
 
 -- Separate return lines must not collapse into the latest outcome for the entire refund.
 insert into public.shopify_refunds(tenant_id,order_id,refund_gid,occurred_at,amount_ore,lines,created_by)
@@ -103,16 +108,20 @@ select is(unresolved_count,1::bigint,'empty refund cannot silently disappear') f
 insert into komisio_private.shopify_queue_events(tenant_id,item_id,step,actor_id,state,stamp,receipt,recorded_at)
 select pg_temp.t(),pg_temp.item(),n,pg_temp.actor(),s,'{"opaque":"private-marker"}','{"sealed":"private-marker"}',now()-age
 from (values (1,'approved',interval '2 hours'),(2,'running',interval '90 minutes'),(3,'retry',interval '1 hour')) as states(n,s,age);
-select ok(retry_count=1 and pending_count=1 and oldest_pending_at=now()-interval '2 hours' and unresolved_count=0,
+select ok(retry_count=1 and unverified_count=1 and pending_count=1 and oldest_pending_at=now()-interval '2 hours' and unresolved_count=0,
  'throttling preserves original queue age') from health where stream='listings';
 insert into komisio_private.shopify_queue_events(tenant_id,item_id,step,actor_id,state,stamp,recorded_at)
 values(pg_temp.t(),pg_temp.item(),4,pg_temp.actor(),'running','{}',now()-interval '11 minutes');
 select ok(pending_count=1 and unresolved_count=1,'abandoned listing claim needs review') from health where stream='listings';
 insert into komisio_private.shopify_queue_events(tenant_id,item_id,step,actor_id,state,stamp,recorded_at)
 select pg_temp.t(),pg_temp.item(),n,pg_temp.actor(),s,'{}',now()
-from (values (5,'held'),(6,'approved'),(7,'running'),(8,'done'),(9,'approved')) as states(n,s);
-select ok(last_success_at=now() and pending_count=1 and unresolved_count=0 and oldest_pending_at=now() and retry_count=1,
- 'new approval starts a new wait without hiding earlier success') from health where stream='listings';
+from (values (5,'held'),(6,'approved'),(7,'running'),(8,'done')) as states(n,s);
+select ok(last_success_at is null and unverified_count=1,
+ 'raw completion is not proof even if the journal says done') from health where stream='listings';
+insert into komisio_private.shopify_queue_events(tenant_id,item_id,step,actor_id,state,stamp,recorded_at)
+values(pg_temp.t(),pg_temp.item(),9,pg_temp.actor(),'approved','{}',now());
+select ok(last_success_at is null and unverified_count=1 and pending_count=1 and unresolved_count=0 and oldest_pending_at=now() and retry_count=1,
+ 'new approval starts a new wait and still needs verification') from health where stream='listings';
 
 insert into public.zettle_imports(tenant_id,external_id,occurred_at,currency,amount_ore,lines,created_by)
 values(pg_temp.t(),gen_random_uuid(),now(),'SEK',-500,'[]',pg_temp.actor());
@@ -126,10 +135,10 @@ select ok(pending_count=0 and retry_count=1 and unresolved_count=0 and last_succ
  'completed returns also resolve receipt exceptions') from health where integration='zettle';
 
 select ok(bool_and(last_success_at is null and last_pull_at is null and retry_count=0 and unresolved_count=0)
- and sum(pending_count)=1 and min(oldest_pending_at)=now()-interval '2 days',
+ and sum(unverified_count)=0 and sum(pending_count)=1 and min(oldest_pending_at)=now()-interval '2 days',
  'second store has only its own original order') from komisio_private.integration_health(pg_temp.other());
 select is((select array_agg(attname::text order by attnum) from pg_attribute where attrelid='health'::regclass and attnum>0),
- array['integration','stream','last_pull_at','last_success_at','oldest_pending_at','pending_count','retry_count','unresolved_count','missing_count'],
+ array['integration','stream','last_pull_at','last_success_at','oldest_pending_at','pending_count','retry_count','unresolved_count','missing_count','unverified_count'],
  'strict output allowlist');
 select ok(jsonb_agg(to_jsonb(s))::text !~ 'private-marker|gid://|[0-9a-f]{8}-[0-9a-f]{4}-',
  'no identifiers, receipt or payload content in output') from sampled s;

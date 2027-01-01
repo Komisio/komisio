@@ -20,6 +20,13 @@ set local role authenticated;
 select set_config('test.export1',export_economic_day_close(current_setting('test.tenant')::uuid,gen_random_uuid(),'f0000000-0000-4000-8000-000000005642')::text,true);
 select set_config('test.stale',export_economic_day_close(current_setting('test.tenant')::uuid,gen_random_uuid(),'f0000000-0000-4000-8000-000000005643')::text,true);
 select set_config('test.send1',gen_random_uuid()::text,true);
+select set_config('test.preflight',gen_random_uuid()::text,true);
+select begin_economic_send(current_setting('test.tenant')::uuid,current_setting('test.preflight')::uuid,current_setting('test.stale')::uuid);
+select complete_economic_send(current_setting('test.tenant')::uuid,current_setting('test.preflight')::uuid,'failed',null,'ECONOMIC_PREFLIGHT_FAILED','ECONOMIC_CONNECTION_FAILED',null);
+reset role;
+select is(unresolved_count,1::bigint,'preflight failure remains visible before replacement')
+from komisio_private.integration_health(current_setting('test.tenant')::uuid) where integration='economic';
+set local role authenticated;
 select begin_economic_send(current_setting('test.tenant')::uuid,current_setting('test.send1')::uuid,current_setting('test.export1')::uuid);
 select throws_like($$select begin_economic_send(current_setting('test.tenant')::uuid,gen_random_uuid(),current_setting('test.stale')::uuid)$$,'%ECONOMIC_DAY_UNRESOLVED%','pending earlier version blocks another export');
 select complete_economic_send(current_setting('test.tenant')::uuid,current_setting('test.send1')::uuid,'failed',null,'ECONOMIC_OUTCOME_UNKNOWN','ECONOMIC_UNVERIFIED_ENTRIES',null);
@@ -35,6 +42,10 @@ select is((select baseline_export_id from economic_exports where id=current_sett
 select set_config('test.send2',gen_random_uuid()::text,true);
 select begin_economic_send(current_setting('test.tenant')::uuid,current_setting('test.send2')::uuid,current_setting('test.export2')::uuid);
 select complete_economic_send(current_setting('test.tenant')::uuid,current_setting('test.send2')::uuid,'sent',43,'','',null);
+reset role;
+select ok(pending_count=0 and unresolved_count=0,'successful replacement clears superseded preflight failure')
+from komisio_private.integration_health(current_setting('test.tenant')::uuid) where integration='economic';
+set local role authenticated;
 select is(preview_economic_voucher(current_setting('test.tenant')::uuid,'f0000000-0000-4000-8000-000000005644')->>'debitOre','5000','lower target produces a 50 reversal, not another full snapshot');
 select is((select l->>'side' from jsonb_array_elements(preview_economic_voucher(current_setting('test.tenant')::uuid,'f0000000-0000-4000-8000-000000005644')->'lines') l where l->>'key'='grossOre'),'credit','negative difference reverses debit to credit');
 select set_config('test.export3',export_economic_day_close(current_setting('test.tenant')::uuid,gen_random_uuid(),'f0000000-0000-4000-8000-000000005644')::text,true);

@@ -7,7 +7,7 @@ database snapshot. It makes no provider requests and starts no recovery work.
 ## Access and activation
 
 Hosted and self-hosted installations use the same procedure. Apply the additive
-migration `20270101161000` after the publishing queue migrations. Existing
+migrations through `20270101201000` after the publishing queue migrations. Existing
 application versions need no changes. Before the migration, the function is
 unavailable. Afterwards it remains idle until called. No vendor, scheduler,
 new environment variable or store enrollment is required.
@@ -56,6 +56,7 @@ does not indicate a configured connection. Use UTC for comparisons.
 | `oldest_pending_at`, `pending_count` | Oldest local start and number of unfinished units, including holds. Time is null when none remain.                                                                           |
 | `retry_count`                        | Cumulative recorded retries or retry requests as defined below. Compare changes between observations. Identical replays without new evidence do not increase it.             |
 | `unresolved_count`                   | Subset of pending work with a recorded exception or expired publishing claim. Do not add it to pending.                                                                      |
+| `unverified_count`                   | Current listing states that need server-side receipt verification. Can overlap pending. Zero on other streams.                                                               |
 | `missing_count`                      | Distinct expected Shopify orders absent from this store. Null without a sample and for every other stream. Missing orders have no local start and are separate from pending. |
 
 ### What counts
@@ -63,22 +64,31 @@ does not indicate a configured connection. Use UTC for comparisons.
 - **Shopify orders** use the latest outcome per order. A sale is success.
   An order without an outcome waits from local intake. A hold (including
   excluded test or channel orders) or latest error needs review. Later
-  change notices count as exceptions and are excluded from attempt totals.
+  change notices reopen a completed sale at the first notice, and are excluded
+  from attempt totals. Replaying the original stored order cannot prove the
+  provider change was handled. Keep those notices visible for manual review.
 - **Shopify refunds** use the latest outcome per refund line. A recorded
   return is success. A missing outcome waits from receipt, a failed one
   needs review. A refund without lines contributes one exception.
-- **Shopify listings** use the last published queue state per item. A new
-  approval starts the wait. Done records success and cancellation ends the
-  wait. Count explicit retry requests. Held items and claims running for
-  over ten minutes require review. Approvals can wait for a person. The
-  query does not validate sealed receipts or check current remote content.
+- **Shopify listings** use the last queue state per item. A new approval
+  starts the wait. Done or cancelled ends that wait. Approved, retry and
+  done states count as unverified. Only the server can check their sealed
+  evidence, so listing success time is always null. Verify them in the
+  [publishing queue](SHOPIFY-LISTING-QUEUE.md) before drawing conclusions.
+  Count explicit retry requests. Held items and claims running for over
+  ten minutes require review. Approvals can wait for a person.
 - **Zettle receipts** use the latest outcome per import. A recorded sale or
   return completes the receipt. An error or blocked import without an outcome
   needs review. Pull time excludes fixture-only sync runs.
 - **Fortnox and e-conomic vouchers** count one export from its first send.
   Delivery or confirmed reconciliation resolves it. A pending send waits.
   Only failed sends with no later resolution or pending attempt count as
-  exceptions. An unattempted export has no send evidence.
+  exceptions. A confirmed replacement can retire covered preflight failures.
+  With an active automation grant, Fortnox also counts eligible unsent
+  exports from today's scheduled cutoff, including a stalled run's frozen
+  cutoff. The first send replaces this wait. This is a daily snapshot,
+  not a history of missed schedules. Check earlier runs before today's cutoff.
+  Unattempted manual exports have no send evidence.
 
 For orders, refund lines, receipts and vouchers, attempts after the first
 per unit count as retries. This is a history of persisted evidence. Transport
@@ -89,7 +99,7 @@ that a cursor advanced or that provider and local values agree.
 ## Diagnosis and recovery
 
 1. **Empty healthy queue.** Check the configured cadence and connection.
-   A recent page with zero pending, zero exceptions and no known gap is
+   A recent page with zero pending, zero exceptions, no unverified work and no known gap is
    consistent with an idle store. A null pull time means no pull evidence.
 2. **Stalled worker.** Compare two readings across an expected run. An old
    pull or aging pending work despite fresh pages warrants inspection. Check

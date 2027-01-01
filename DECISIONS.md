@@ -1,5 +1,7 @@
 # Technical decisions
 
+- 2027-01-01: #948 reports sealed publishing states separately as unverified. Only the server can verify their receipts. Include eligible scheduled Fortnox exports even if a run stopped before the first send.
+
 - 2027-01-01: #948 limits health reads to the database operator and one store. Separate page commits from completed business work. Count missing Shopify orders only against an explicit private sample. Never infer completeness from a quiet queue or grant application access.
 
 - 2027-01-01: #929 checks the queue and media approval in the transaction recording intent. Verify sealed status evidence before display. A stale row before dispatch holds only that item. Compare the displayed version and require a refresh when it changes.

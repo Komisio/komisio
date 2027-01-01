@@ -32,6 +32,11 @@ select is((select count(*) from sales),0::bigint,'unmatched receipt remains held
 select throws_like($$select record_zettle_pull_page(current_setting('test.tenant')::uuid,gen_random_uuid(),current_setting('test.window')::uuid,null,'hash-2','[]')$$,'%ZETTLE_CURSOR_CHANGED%','stale concurrent page rejected');
 select throws_like($$select record_zettle_pull_page(current_setting('test.tenant')::uuid,gen_random_uuid(),current_setting('test.window')::uuid,'hash-1','hash-2',jsonb_build_array((select p from pull_receipt)||jsonb_build_object('occurredAt','2000-01-01T00:00:00Z')))$$,'%ZETTLE_WINDOW_INVALID%','provider cannot escape selected interval');
 select lives_ok($$select record_zettle_pull_page(current_setting('test.tenant')::uuid,gen_random_uuid(),current_setting('test.window')::uuid,'hash-1','hash-1','[]')$$,'empty page completes interval');
+reset role;
+select ok(last_pull_at is not null and last_success_at is null and pending_count=1 and unresolved_count=1,
+ 'a completed Zettle window still exposes its unmatched receipt')
+from komisio_private.integration_health(current_setting('test.tenant')::uuid) where stream='receipts';
+set local role authenticated;
 select throws_like($$select record_zettle_pull_page(current_setting('test.tenant')::uuid,gen_random_uuid(),current_setting('test.window')::uuid,'hash-1','hash-1','[]')$$,'%ZETTLE_WINDOW_COMPLETE%','completed interval cannot append');
 select set_config('test.next_window',open_zettle_pull_window(current_setting('test.tenant')::uuid,current_setting('test.merchant')::uuid)::text,true);
 select ok(current_setting('test.next_window')::uuid<>current_setting('test.window')::uuid,'completed window advances');

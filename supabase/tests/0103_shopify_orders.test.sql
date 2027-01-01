@@ -43,6 +43,11 @@ select throws_like($$select record_shopify_order_page(current_setting('test.tena
 select is(record_shopify_order_page(current_setting('test.tenant')::uuid,current_setting('test.page1')::uuid,current_setting('test.c0'),'2026-09-15T00:00:00Z',(select p from page1)),current_setting('test.page1')::uuid,'first page recorded');
 select is(shopify_order_cursor(current_setting('test.tenant')::uuid),'2026-09-15T00:00:00Z','watermark moved');
 select is((shopify_order_status(current_setting('test.tenant')::uuid)->>'held')::int,5,'five orders held');
+reset role;
+select ok(last_pull_at is not null and last_success_at is not null and pending_count=5 and unresolved_count=5,
+ 'Shopify page progress is separate from holds and completed sales')
+from komisio_private.integration_health(current_setting('test.tenant')::uuid) where stream='orders';
+set local role authenticated;
 select is(jsonb_array_length(shopify_order_status(current_setting('test.tenant')::uuid)->'orders'),6,'six orders listed');
 select is((select count(*) from sales where tenant_id=current_setting('test.tenant')::uuid and provider='shopify'),1::bigint,'one sale recorded');
 select is((select external_id from sales where tenant_id=current_setting('test.tenant')::uuid and provider='shopify'),'gid://shopify/Order/1','the order id is the external id');

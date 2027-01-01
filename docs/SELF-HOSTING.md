@@ -1,5 +1,8 @@
 # Running the platform yourself
 
+For read-only checks of delayed imports, publishing and voucher delivery,
+see [Integration health for operators](INTEGRATION-HEALTH.md).
+
 ## Optional hosted subscriptions
 
 Self-hosting requires no subscription, Stripe keys or plan worker. Installing

@@ -28,7 +28,7 @@ export async function suggestionRequest(
   client: SupabaseClient,
   c: SuggestionCommand,
   model: string,
-  own: boolean,
+  revision: string | null,
   check: boolean,
 ) {
   const { data, error } = await client
@@ -38,7 +38,8 @@ export async function suggestionRequest(
       p_item: c.itemId,
       p_selection: c.selection,
       p_model: model,
-      p_own: own,
+      p_own: revision !== null,
+      p_revision: revision,
       p_check: check,
     })
     .setHeader('x-komisio-seller-ai', guestPhotoServerKey())

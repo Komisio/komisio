@@ -57,6 +57,7 @@ export async function POST(
           [
             'ASSISTANCE_DISABLED',
             'AI_CREDITS_EXHAUSTED',
+            'USAGE_QUOTA_EXCEEDED',
             'AI_CAP_REACHED',
             'ASSISTANCE_LIMIT',
             'ASSISTANCE_ALREADY_ATTEMPTED',

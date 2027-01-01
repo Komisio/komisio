@@ -246,14 +246,36 @@ describe('Local listing suggestions', () => {
     await expect(run()).rejects.toThrow('ASSISTANCE_DISABLED')
     expect(send).not.toHaveBeenCalled()
   })
-  it.each(['AI_CREDITS_EXHAUSTED', 'ASSISTANCE_LIMIT', 'AI_CAP_REACHED'])(
-    'never sends images on %s',
-    async (reason) => {
-      blocked = reason
-      await expect(run()).rejects.toThrow(reason)
-      expect(send).not.toHaveBeenCalled()
-    },
-  )
+  it.each([
+    'USAGE_QUOTA_EXCEEDED',
+    'AI_CREDITS_EXHAUSTED',
+    'ASSISTANCE_LIMIT',
+    'AI_CAP_REACHED',
+  ])('never sends images on %s', async (reason) => {
+    blocked = reason
+    await expect(run()).rejects.toThrow(reason)
+    expect(send).not.toHaveBeenCalled()
+  })
+  it('binds own credentials to the reservation and stops if they changed during photo processing', async () => {
+    const { seal } = await import('../../lib/platform/credentials')
+    vi.stubEnv('KOMISIO_CREDENTIAL_KEY', 'a'.repeat(64))
+    const cipher = seal('ai-connection', { key: 'test' })
+    rpc
+      .mockImplementationOnce(() => ({ data: state }))
+      .mockImplementationOnce(() => ({
+        data: { cipher, provider: 'openai', model: 'model' },
+      }))
+    blocked = 'ASSISTANCE_DISABLED'
+    await expect(run()).rejects.toThrow(blocked)
+    expect(rpc).toHaveBeenCalledWith(
+      'storefront_suggestion_request',
+      expect.objectContaining({
+        p_own: true,
+        p_revision: expect.stringMatching(/^[0-9a-f]{64}$/),
+      }),
+    )
+    expect(send).not.toHaveBeenCalled()
+  })
   it('settles an error without usage and rejects replay', async () => {
     send.mockResolvedValueOnce(new Response(null, { status: 429 }))
     await expect(run()).rejects.toThrow('ASSISTANCE_PROVIDER_FAILED')
@@ -309,6 +331,8 @@ describe('Local listing suggestions', () => {
     expect((await post()).status).toBe(403)
     expect(rpc).not.toHaveBeenCalled()
     mocks.platform.mockResolvedValue(ctx)
+    blocked = 'USAGE_QUOTA_EXCEEDED'
+    expect(await (await post()).json()).toEqual({ error: blocked })
     blocked = 'AI_CREDITS_EXHAUSTED'
     expect(await (await post()).json()).toEqual({ error: blocked })
     blocked = ''

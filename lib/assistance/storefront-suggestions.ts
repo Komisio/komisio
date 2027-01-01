@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { z } from 'zod'
-import { readOwnKeyConfig } from '../engine/ai-credits'
+import { readOwnKeySnapshot } from '../engine/ai-credits'
 import { readItemPhotoBytes } from '../engine/item-photos'
 import { readStorePolicy } from '../engine/store-policy'
 import {
@@ -142,10 +142,11 @@ export async function suggestStorefront(
     policy.assistanceEnabled !== true
   )
     throw new Error('ASSISTANCE_DISABLED')
-  const own = await readOwnKeyConfig(client, c.tenantId)
+  const own = await readOwnKeySnapshot(client, c.tenantId)
   const config = own ?? receptionAIConfig(c.tenantId, process.env, policy)
   if (!config) throw new Error('ASSISTANCE_DISABLED')
-  const check = () => suggestionRequest(client, c, config.model, !!own, true)
+  const check = () =>
+    suggestionRequest(client, c, config.model, own?.revision ?? null, true)
   if (c.operation === 'check') {
     await check()
     return { requestId: c.requestId }
@@ -158,7 +159,7 @@ export async function suggestStorefront(
     images.push(await receptionImage(photo.bytes))
   }
   signal.throwIfAborted()
-  await suggestionRequest(client, c, config.model, !!own, false)
+  await suggestionRequest(client, c, config.model, own?.revision ?? null, false)
   let usage = { input_tokens: 0, output_tokens: 0 }
   let proposal: Suggestion | undefined
   try {

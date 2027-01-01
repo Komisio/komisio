@@ -67,7 +67,11 @@ when host credits apply. Included and purchased balances, the monthly
 credit ceiling and the configured shared host limit apply. A store's own
 key is billed by its provider. No credit purchase is initiated. Allow
 20 seconds between attempts and at most 10 per store in a rolling 24 hours.
-Review, transfer and manual save do not make further provider calls.
+The shared monthly assistance quota counts each reserved attempt once,
+including failed calls and own-key runs. Missing consent in an older policy
+does not enable suggestions. Publish an explicit preference. Changing the
+store key invalidates pending reviews. Review, transfer and manual save do
+not make further provider calls.
 
 A request ID can fund at most one call. The private attempt and receipt
 record the selection keys, photo IDs, revisions, actor, policy, model,

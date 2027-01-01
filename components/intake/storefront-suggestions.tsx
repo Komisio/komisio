@@ -106,11 +106,13 @@ export function StorefrontSuggestions({
             ? copy.changed
             : reason === 'ASSISTANCE_DISABLED'
               ? copy.disabled
-              : ['AI_CAP_REACHED', 'AI_CREDITS_EXHAUSTED'].includes(reason)
-                ? copy.credits
-                : reason === 'ASSISTANCE_LIMIT'
-                  ? copy.limit
-                  : copy.failed,
+              : reason === 'USAGE_QUOTA_EXCEEDED'
+                ? copy.quota
+                : ['AI_CAP_REACHED', 'AI_CREDITS_EXHAUSTED'].includes(reason)
+                  ? copy.credits
+                  : reason === 'ASSISTANCE_LIMIT'
+                    ? copy.limit
+                    : copy.failed,
         )
         return
       }

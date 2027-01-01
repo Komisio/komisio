@@ -1,5 +1,7 @@
 # Technical decisions
 
+- 2027-01-01: #930 separates a rollback-only POS rehearsal from physical scanner and tender evidence. Keep order-line identity, device mapping and discounts unverified until reconciled with an actual test receipt. No new sale, refund or settlement rules.
+
 - 2027-01-01: #929 checks the queue and media approval in the transaction recording intent. Verify sealed status evidence before display. A stale row before dispatch holds only that item. Compare the displayed version and require a refresh when it changes.
 
 - 2027-01-01: #929 verified that Shopify replaces both SEO fields. Preserve the unselected sibling from the last checked read and verify the pair after each edit.

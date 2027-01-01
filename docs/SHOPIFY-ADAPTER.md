@@ -1,5 +1,8 @@
 # Shopify adapter
 
+See the [physical POS rehearsal](SHOPIFY-POS-REHEARSAL.md) for a synthetic
+checkout, return, settlement checks and hardware verification limits.
+
 For optional field-by-field comparison and conflict recovery, see
 [Reviewed Shopify listing fields](SHOPIFY-LISTING.md).
 

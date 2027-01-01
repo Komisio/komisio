@@ -1,4 +1,26 @@
 {
+  "listingSync": {
+    "competing": "Ha cambiado en Komisio y en Shopify desde la última confirmación.",
+    "heading": "Comparar con Shopify",
+    "compare": "Leer de Shopify",
+    "busy": "Comprobando producto…",
+    "done": "Campos seleccionados verificados.",
+    "equal": "No hay más diferencias en los campos comparados.",
+    "hint": "Elige los campos que quieres cambiar. Los demás se conservan. Las descripciones se muestran en HTML. Solo se añaden etiquetas.",
+    "conflict": "Shopify tiene otro valor. Compruébalo antes de sobrescribir.",
+    "keep": "Conservar en Shopify",
+    "write": "Usar de Komisio",
+    "empty": "Vacío",
+    "locked": "El atributo tiene otro tipo en Shopify y no puede sobrescribirse.",
+    "clear": "Borrar selección",
+    "apply": "Confirmar selección en Shopify",
+    "changed": "Han cambiado los datos. Recarga y vuelve a comparar.",
+    "pending": "Cambio anterior sin confirmar. Comprueba Shopify y solicita una revisión al administrador.",
+    "missing": "Producto ausente o enlace sin verificar. Comprueba Shopify.",
+    "disabled": "Sincronización pausada o desactivada.",
+    "failed": "No se pudieron verificar todos los campos. Compara antes de reintentar.",
+    "save": "Guarda el borrador para comparar con Shopify."
+  },
   "suggestions": {
     "quota": "Se ha agotado la cuota mensual de IA. Puedes continuar manualmente.",
     "heading": "Sugerencias de texto a partir de fotos",

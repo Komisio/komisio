@@ -1,5 +1,7 @@
 # Technical decisions
 
+- 2027-01-01: #928 reviews a saved language against one proven Shopify listing. Choose fields explicitly. Append tags, compare managed attributes and escape description text. Journal each proposed write and acknowledge only exact read-back. Keep stock, price, publication and media separate.
+
 - 2027-01-01: #927 requires published, explicit assistance permission and counts each listing attempt against the existing store quota, including own-key runs. Bind the provider configuration to the reservation and invalidate reviews after a key rotation.
 
 - 2027-01-01: #927 sends only selected photo derivatives to the optional assistant. Combine bounded observations with approved public facts locally. Recheck the actor, activation, saved version and selection before a manual transfer. Use existing single-item credits once per request.

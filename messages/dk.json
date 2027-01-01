@@ -1,4 +1,26 @@
 {
+  "listingSync": {
+    "competing": "Ændret i både Komisio og Shopify siden sidste afstemning.",
+    "heading": "Sammenlign med Shopify",
+    "compare": "Hent fra Shopify",
+    "busy": "Kontrollerer varen…",
+    "done": "Valgte felter er kontrolleret.",
+    "equal": "Ingen flere forskelle i sammenlignede felter.",
+    "hint": "Vælg felter, der skal ændres. Andre felter bevares. Beskrivelser viser HTML. Tags tilføjes kun.",
+    "conflict": "Shopify har en anden værdi. Kontrollér før overskrivning.",
+    "keep": "Behold i Shopify",
+    "write": "Brug fra Komisio",
+    "empty": "Tomt",
+    "locked": "Attributten har en anden type og kan ikke overskrives.",
+    "clear": "Ryd valg",
+    "apply": "Bekræft valg i Shopify",
+    "changed": "Data er ændret. Genindlæs og sammenlign igen.",
+    "pending": "Tidligere ændring er ikke bekræftet. Kontrollér Shopify, og bed en administrator afstemme.",
+    "missing": "Produktet mangler, eller forbindelsen er ubekræftet. Kontrollér Shopify.",
+    "disabled": "Synkronisering er sat på pause eller slået fra.",
+    "failed": "Nogle felter kunne ikke bekræftes. Sammenlign inden næste forsøg.",
+    "save": "Gem kladden for at sammenligne med Shopify."
+  },
   "suggestions": {
     "quota": "Månedens AI-kvote er opbrugt. Du kan fortsætte manuelt.",
     "heading": "Foreslå produkttekst fra billeder",

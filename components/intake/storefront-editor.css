@@ -338,3 +338,73 @@
 .sf-suggestions [role] {
   margin-top: 8px;
 }
+
+.sf-listing {
+  border-top: 1px solid var(--line);
+  margin-top: 24px;
+  padding-top: 18px;
+  display: grid;
+  gap: 14px;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.sf-compare {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.sf-compare legend {
+  font-weight: 650;
+  padding: 0;
+}
+.sf-compare > strong {
+  display: block;
+  font-size: 0.875rem;
+  border-inline-start: 3px solid currentColor;
+  padding-inline-start: 8px;
+  margin-top: 6px;
+}
+.sf-compare > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 6px;
+}
+.sf-compare label {
+  cursor: pointer;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  min-width: 0;
+}
+.sf-compare label:has(:checked) {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+.sf-compare label span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.sf-compare input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--ink);
+  margin: 0;
+  flex: none;
+}
+.sf-compare pre {
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 16rem;
+  overflow: auto;
+  margin: 8px 0 0;
+}
+@container (max-width: 560px) {
+  .sf-compare > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

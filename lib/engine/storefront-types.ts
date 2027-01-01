@@ -92,6 +92,7 @@ const revision = z.number().int().min(0).max(2147483646)
 export const storefrontState = z.strictObject({
   activation: z.uuid(),
   suggestions: z.literal(true).optional(),
+  listingLanguage: language.optional(),
   version: revision,
   documents: z.partialRecord(language, fields),
   fallback: language,

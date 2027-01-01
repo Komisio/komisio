@@ -1,4 +1,26 @@
 {
+  "listingSync": {
+    "competing": "Ändrat i både Komisio och Shopify sedan senaste avstämningen.",
+    "heading": "Jämför med Shopify",
+    "compare": "Hämta från Shopify",
+    "busy": "Kontrollerar produkten…",
+    "done": "Valda fält har kontrollerats.",
+    "equal": "Inga fler skillnader i de jämförda fälten.",
+    "hint": "Välj vilka fält du vill ändra. Övriga fält lämnas orörda. Beskrivningar visas som HTML. Taggar läggs bara till.",
+    "conflict": "Shopify har ett annat värde. Kontrollera innan du skriver över det.",
+    "keep": "Behåll i Shopify",
+    "write": "Använd från Komisio",
+    "empty": "Tomt",
+    "locked": "Attributet har en annan typ i Shopify och kan inte skrivas över.",
+    "clear": "Rensa val",
+    "apply": "Bekräfta val i Shopify",
+    "changed": "Underlaget har ändrats. Ladda om och jämför igen.",
+    "pending": "En tidigare ändring är inte bekräftad. Kontrollera i Shopify och be en administratör stämma av.",
+    "missing": "Produkten saknas eller kopplingen kan inte verifieras. Kontrollera i Shopify.",
+    "disabled": "Synkronisering är pausad eller avstängd.",
+    "failed": "Alla fält kunde inte bekräftas. Jämför igen innan du försöker på nytt.",
+    "save": "Spara utkastet för att jämföra med Shopify."
+  },
   "suggestions": {
     "quota": "Månadens AI-kvot är förbrukad. Du kan fortsätta för hand.",
     "heading": "Bildförslag för produkttext",

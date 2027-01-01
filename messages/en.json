@@ -1,4 +1,26 @@
 {
+  "listingSync": {
+    "competing": "Changed in both Komisio and Shopify since the last confirmation.",
+    "heading": "Compare with Shopify",
+    "compare": "Read from Shopify",
+    "busy": "Checking product…",
+    "done": "Selected fields verified.",
+    "equal": "No remaining differences in the compared fields.",
+    "hint": "Select fields to change. Other fields are untouched. Descriptions show HTML. Tags are only added.",
+    "conflict": "Shopify has a different value. Check before overwriting.",
+    "keep": "Keep in Shopify",
+    "write": "Use from Komisio",
+    "empty": "Empty",
+    "locked": "The Shopify attribute has a different type and cannot be overwritten.",
+    "clear": "Clear selection",
+    "apply": "Confirm choices in Shopify",
+    "changed": "Source changed. Reload and compare again.",
+    "pending": "An earlier change is unconfirmed. Verify in Shopify and ask an operator to reconcile.",
+    "missing": "Product missing or link unverified. Check Shopify.",
+    "disabled": "Sync is paused or disabled.",
+    "failed": "Some fields could not be verified. Compare again before retrying.",
+    "save": "Save the draft to compare with Shopify."
+  },
   "suggestions": {
     "quota": "The monthly AI allowance is used up. You can continue manually.",
     "heading": "Listing suggestions from photos",

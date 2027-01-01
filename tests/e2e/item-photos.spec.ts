@@ -843,3 +843,125 @@ test('Storefront suggestions require a current selection and manual approval', a
     await f.close()
   }
 })
+
+test('Storefront listing compares safely and requires fresh explicit choices on desktop and phone', async ({
+  page,
+}) => {
+  test.setTimeout(180000)
+  const { email } = await photoAccount(page)
+  const f = await p2Fixture(email)
+  const copy = d.storefront,
+    ui = d.listingSync
+  try {
+    const item = await f.item('Internal fixture')
+    await f.commit()
+    await f.db.query(
+      'insert into komisio_private.storefront_pilots(tenant_id) values($1)',
+      [f.tenant],
+    )
+    await page.setViewportSize({ width: 1366, height: 960 })
+    await page.goto('/intake/items/' + item + '#item-storefront')
+    const editor = page.getByRole('region', { name: copy.heading, exact: true })
+    const title = editor.getByLabel(copy.title, { exact: true })
+    await title.fill('Kappa')
+    await editor.getByLabel(copy.description, { exact: true }).fill('Blå')
+    await editor.getByRole('button', { name: copy.save, exact: true }).click()
+    await expect(editor.getByRole('status')).toContainText(copy.saved)
+    const panel = editor.getByRole('region', { name: ui.heading })
+    await expect(panel).toHaveCount(0)
+    await f.db.query(
+      "update komisio_private.storefront_pilots set listing_language='sv' where tenant_id=$1",
+      [f.tenant],
+    )
+    await page.reload()
+    const compare = panel.getByRole('button', { name: ui.compare })
+    const confirm = panel.getByRole('button', { name: ui.apply })
+    // With the pilot enabled but no verified link the real route refuses dispatch.
+    await compare.click()
+    await expect(panel.getByRole('alert')).toBeVisible()
+    let writes = 0,
+      reads = 0
+    await page.route('**/api/items/*/storefront/shopify', async (route) => {
+      const cmd = route.request().postDataJSON()
+      expect(cmd.language).toBe('sv')
+      expect(cmd.version).toBe(1)
+      if (cmd.action === 'review') {
+        reads++
+        return route.fulfill({
+          json: {
+            review: 'a'.repeat(64),
+            rows: [
+              {
+                field: 'title',
+                current: 'Extern',
+                proposed: 'Kappa',
+                conflict: true,
+                locked: false,
+              },
+              {
+                field: 'description',
+                current: '<em>Text</em>',
+                proposed: '<p>Blå</p>',
+                conflict: true,
+                locked: false,
+              },
+            ],
+          },
+        })
+      }
+      expect(cmd.choices).toEqual({ title: 'write', description: 'keep' })
+      writes++
+      if (writes === 1)
+        return route.fulfill({
+          status: 409,
+          json: { error: 'SHOPIFY_LISTING_CHANGED' },
+        })
+      return route.fulfill({ json: { review: 'b'.repeat(64), rows: [] } })
+    })
+    const select = async () => {
+      await compare.click()
+      await expect(confirm).toBeDisabled()
+      await expect(
+        panel.getByText('<em>Text</em>', { exact: true }),
+      ).toBeVisible()
+      await expect(panel.locator('em')).toHaveCount(0)
+      await expect(panel.getByText(ui.conflict)).toHaveCount(2)
+      await panel
+        .getByRole('group', { name: copy.title, exact: true })
+        .getByRole('radio', { name: ui.write })
+        .check()
+      await panel
+        .getByRole('group', { name: copy.description, exact: true })
+        .getByRole('radio', { name: ui.keep })
+        .check()
+    }
+    await select()
+    const labels = panel.locator('fieldset').first().locator('label')
+    const first = await labels.first().boundingBox(),
+      second = await labels.last().boundingBox()
+    expect(first && second && first.x < second.x && first.y === second.y).toBe(
+      true,
+    )
+    await title.fill('Opublicerad ändring')
+    await expect(confirm).toHaveCount(0)
+    await title.fill('Kappa')
+    await select()
+    await confirm.click()
+    await expect(panel.getByRole('alert')).toHaveText(ui.changed)
+    await expect(confirm).toHaveCount(0)
+    await page.setViewportSize({ width: 375, height: 812 })
+    await select()
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true)
+    await confirm.click()
+    await expect(panel.getByRole('status')).toHaveText(ui.done)
+    await expect(title).toHaveValue('Kappa')
+    expect(reads).toBe(3)
+    expect(writes).toBe(2)
+  } finally {
+    await f.close()
+  }
+})

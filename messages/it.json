@@ -1,4 +1,26 @@
 {
+  "listingSync": {
+    "competing": "Modificato sia in Komisio sia in Shopify dopo l’ultima conferma.",
+    "heading": "Confronta con Shopify",
+    "compare": "Leggi da Shopify",
+    "busy": "Verifica del prodotto…",
+    "done": "Campi selezionati verificati.",
+    "equal": "Nessun’altra differenza nei campi confrontati.",
+    "hint": "Scegli i campi da modificare. Gli altri restano invariati. Le descrizioni sono in HTML. I tag vengono solo aggiunti.",
+    "conflict": "Shopify ha un valore diverso. Verifica prima di sovrascrivere.",
+    "keep": "Mantieni in Shopify",
+    "write": "Usa da Komisio",
+    "empty": "Vuoto",
+    "locked": "L’attributo ha un altro tipo in Shopify e non può essere sovrascritto.",
+    "clear": "Cancella selezione",
+    "apply": "Conferma scelte in Shopify",
+    "changed": "I dati sono cambiati. Ricarica e confronta di nuovo.",
+    "pending": "Modifica precedente non confermata. Controlla Shopify e chiedi una verifica all’amministratore.",
+    "missing": "Prodotto mancante o collegamento non verificato. Controlla Shopify.",
+    "disabled": "Sincronizzazione sospesa o disattivata.",
+    "failed": "Alcuni campi non sono stati verificati. Confronta prima di riprovare.",
+    "save": "Salva la bozza per confrontarla con Shopify."
+  },
   "suggestions": {
     "quota": "Quota mensile IA esaurita. Puoi proseguire manualmente.",
     "heading": "Suggerimenti di testo dalle foto",

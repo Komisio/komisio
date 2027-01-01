@@ -1,5 +1,8 @@
 # Shopify adapter
 
+For optional field-by-field comparison and conflict recovery, see
+[Reviewed Shopify listing fields](SHOPIFY-LISTING.md).
+
 ## Operator controls for a Shopify connection
 
 Hosted and self-hosted installations use the same commands. No store is

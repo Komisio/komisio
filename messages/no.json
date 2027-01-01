@@ -5509,6 +5509,19 @@
     "saved": "Prisen er lagret."
   },
   "saleSummary": {
+    "mail": {
+      "title": "Send salgsoversikt på e-post",
+      "recipient": "Kundens e-postadresse",
+      "privacy": "Kontroller adressen før du sender. Komisio lagrer den ikke. E-posttjenesten kan lagre meldingen og vedlegget.",
+      "send": "Send PDF",
+      "body": "Salgsoversikten din er vedlagt som PDF.",
+      "history": "Utsendelser",
+      "sent": "E-posttjenesten har mottatt meldingen.",
+      "failed": "E-posten ble ikke sendt. Sjekk adressen eller last ned PDF-filen.",
+      "unconfirmed": "Utsendingen er ubekreftet. Sjekk før du sender på nytt.",
+      "limit": "Butikken har nådd grensen for utsendelser. Last ned PDF-filen i stedet.",
+      "unavailable": "Historikken er midlertidig utilgjengelig."
+    },
     "title": "Salgsoversikt",
     "download": "Last ned salgsoversikt (PDF)",
     "saleDate": "Salgsdato",

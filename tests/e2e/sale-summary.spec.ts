@@ -29,6 +29,17 @@ test('downloads a private sale summary and leaves financial facts unchanged', as
       17500,
       'INTERNAL_RETURN_NOTE',
     ])
+    const dispatch = (
+      await f.db.query('select claim_sale_summary_mail($1,$2,$3) id', [
+        f.tenant,
+        sale,
+        randomUUID(),
+      ])
+    ).rows[0].id
+    await f.db.query("select report_sale_summary_mail($1,$2,'sent')", [
+      f.tenant,
+      dispatch,
+    ])
     await f.commit()
     const before = (
       await f.db.query(
@@ -42,6 +53,18 @@ test('downloads a private sale summary and leaves financial facts unchanged', as
       exact: true,
     })
     await expect(link).toBeVisible()
+    const history = page.getByText(d.saleSummary.mail.history, { exact: false })
+    await history.click()
+    const record = page
+      .getByRole('listitem')
+      .filter({ hasText: d.saleSummary.mail.sent })
+    await expect(record).toContainText(f.actor.slice(0, 8))
+    await expect(record.locator('time')).toHaveAttribute('datetime', /.+/)
+    if (process.env.KOMISIO_SALE_SUMMARY_EMAIL_ENABLED !== 'true') {
+      await expect(
+        page.getByText(d.saleSummary.mail.title, { exact: true }),
+      ).toHaveCount(0)
+    }
     const path = await link.getAttribute('href')
     const event = page.waitForEvent('download')
     await link.click()

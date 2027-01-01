@@ -5515,6 +5515,19 @@
     "saved": "El precio se ha guardado."
   },
   "saleSummary": {
+    "mail": {
+      "title": "Enviar resumen de venta por correo",
+      "recipient": "Correo del cliente",
+      "privacy": "Comprueba la dirección antes de enviar. Komisio no la guarda. El proveedor de correo puede conservar el mensaje y el archivo adjunto.",
+      "send": "Enviar PDF",
+      "body": "Adjuntamos el resumen de tu compra en formato PDF.",
+      "history": "Historial de envíos",
+      "sent": "El proveedor de correo ha aceptado el mensaje.",
+      "failed": "No se envió el correo. Comprueba la dirección o descarga el PDF.",
+      "unconfirmed": "No se pudo confirmar el envío. Compruébalo antes de volver a enviar.",
+      "limit": "La tienda ha alcanzado el límite de envíos. Descarga el PDF.",
+      "unavailable": "El historial de envíos no está disponible en este momento."
+    },
     "title": "Resumen de venta",
     "download": "Descargar resumen de venta (PDF)",
     "saleDate": "Fecha de venta",

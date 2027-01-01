@@ -3,6 +3,31 @@
 For optional emails about new seller applications, see
 [Store registration notifications](REGISTRATION-NOTICES.md).
 
+## Optional sales summary email
+
+Apply migrations first. PDF downloads stay available without email. To let
+owners, admins and staff email the same PDF for a completed sale, set
+`KOMISIO_SALE_SUMMARY_EMAIL_ENABLED=true`, `SELLER_EMAIL_DELIVERY=resend`,
+`RESEND_API_KEY`, `SELLER_EMAIL_FROM` and `SELLER_EMAIL_ALLOWLIST`. The usual
+invitation fallbacks apply. Start with one approved test mailbox. Verify the
+attachment, the store language (English fallback), the sender and the history
+on the sale. An unrestricted allowlist lets staff enter any valid address.
+
+The PDF remains the sales summary from #670. The point of sale handles receipts
+and copies. See [SKVFS 2021:17](https://www4.skatteverket.se/download/18.566df4d617d171254ec3e41/1698824220274/SKVFS%202021_17.pdf#page=6)
+for Swedish receipt copy controls. This feature adds no fiscal document, VAT
+calculation or financial write.
+
+Komisio uses the recipient for one request. Keep request bodies out of logs.
+Review the mail provider's handling of recipients and attachments before enabling
+delivery. The sale records the staff account, time and result reported by that
+session. Acceptance does not confirm delivery. Check the provider before retrying
+an uncertain send. Requests count against a separate rolling 24-hour allowance
+using the host's new and established store email limits.
+
+To pause, remove the opt-in flag and restart the app. Allow pending requests to
+finish and keep the history when rolling back.
+
 ## Optional hosted subscriptions
 
 Self-hosting requires no subscription, Stripe keys or plan worker. Installing

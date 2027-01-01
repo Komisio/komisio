@@ -51,6 +51,19 @@ export async function sendSellerEmail(
   }
 }
 
+// Customer addresses are entered once by staff. Reusing the seller transport
+// requires separate operator consent for this additional use.
+export function saleSummaryMailAvailable() {
+  const env = process.env
+  return (
+    env.KOMISIO_SALE_SUMMARY_EMAIL_ENABLED === 'true' &&
+    (env.SELLER_EMAIL_DELIVERY ?? env.INVITATION_EMAIL_DELIVERY) === 'resend' &&
+    !!env.RESEND_API_KEY &&
+    !!(env.SELLER_EMAIL_FROM ?? env.INVITATION_EMAIL_FROM) &&
+    !!(env.SELLER_EMAIL_ALLOWLIST ?? env.INVITATION_EMAIL_ALLOWLIST)?.trim()
+  )
+}
+
 /** The provider message id when the send was accepted, for the log. */
 export async function sendSellerEmailWithId(
   input: {
@@ -58,6 +71,7 @@ export async function sendSellerEmailWithId(
     to: string
     subject: string
     text: string
+    saleSummaryPdf?: Uint8Array
     html?: string
     inlineImages?: { id: string; content: string }[]
   },
@@ -92,17 +106,29 @@ export async function sendSellerEmailWithId(
           to: [to],
           subject: input.subject,
           text: input.text,
-          ...(input.html
+          ...(input.saleSummaryPdf
             ? {
-                html: input.html,
-                attachments: input.inlineImages?.map(({ id, content }) => ({
-                  filename: id + '.png',
-                  content,
-                  content_type: 'image/png',
-                  content_id: id,
-                })),
+                attachments: [
+                  {
+                    filename: 'sale-summary.pdf',
+                    content: Buffer.from(input.saleSummaryPdf).toString(
+                      'base64',
+                    ),
+                    content_type: 'application/pdf',
+                  },
+                ],
               }
-            : {}),
+            : input.html
+              ? {
+                  html: input.html,
+                  attachments: input.inlineImages?.map(({ id, content }) => ({
+                    filename: id + '.png',
+                    content,
+                    content_type: 'image/png',
+                    content_id: id,
+                  })),
+                }
+              : {}),
         }),
         signal: AbortSignal.timeout(8000),
         redirect: 'error',

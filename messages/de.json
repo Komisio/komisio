@@ -5515,6 +5515,19 @@
     "saved": "Der Preis wurde gespeichert."
   },
   "saleSummary": {
+    "mail": {
+      "title": "Verkaufsübersicht per E-Mail senden",
+      "recipient": "E-Mail-Adresse des Kunden",
+      "privacy": "Bitte prüfen Sie die Adresse vor dem Versand. Komisio speichert sie nicht. Der E-Mail-Dienst kann Nachricht und Anhang aufbewahren.",
+      "send": "PDF senden",
+      "body": "Ihre Verkaufsübersicht finden Sie als PDF im Anhang.",
+      "history": "Versandverlauf",
+      "sent": "Der E-Mail-Dienst hat die Nachricht angenommen.",
+      "failed": "E-Mail nicht gesendet. Prüfen Sie die Adresse oder laden Sie die PDF-Datei herunter.",
+      "unconfirmed": "Versand unbestätigt. Bitte vor erneutem Senden prüfen.",
+      "limit": "Das Versandlimit ist erreicht. Laden Sie die PDF-Datei herunter.",
+      "unavailable": "Der Versandverlauf ist vorübergehend nicht verfügbar."
+    },
     "title": "Verkaufsübersicht",
     "download": "Verkaufsübersicht herunterladen (PDF)",
     "saleDate": "Verkaufsdatum",

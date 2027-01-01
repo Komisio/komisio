@@ -5515,6 +5515,19 @@
     "saved": "Hinta on tallennettu."
   },
   "saleSummary": {
+    "mail": {
+      "title": "Lähetä myyntiyhteenveto sähköpostitse",
+      "recipient": "Asiakkaan sähköpostiosoite",
+      "privacy": "Tarkista osoite ennen lähetystä. Komisio ei tallenna sitä. Sähköpostipalvelu voi säilyttää viestin ja liitteen.",
+      "send": "Lähetä PDF",
+      "body": "Myyntiyhteenvetosi on viestin liitteenä PDF-tiedostona.",
+      "history": "Lähetyshistoria",
+      "sent": "Sähköpostipalvelu vastaanotti viestin.",
+      "failed": "Viestiä ei lähetetty. Tarkista osoite tai lataa PDF-tiedosto.",
+      "unconfirmed": "Lähetystä ei voitu vahvistaa. Tarkista tilanne ennen uutta lähetystä.",
+      "limit": "Myymälän lähetysraja on täynnä. Lataa PDF-tiedosto.",
+      "unavailable": "Lähetyshistoria ei ole juuri nyt käytettävissä."
+    },
     "title": "Myyntiyhteenveto",
     "download": "Lataa myyntiyhteenveto (PDF)",
     "saleDate": "Myyntipäivä",

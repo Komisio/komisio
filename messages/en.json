@@ -5509,6 +5509,19 @@
     "saved": "The price has been saved."
   },
   "saleSummary": {
+    "mail": {
+      "title": "Email sales summary",
+      "recipient": "Customer email address",
+      "privacy": "Check the address before sending. Komisio does not save it. The email provider may retain the message and attachment.",
+      "send": "Send PDF",
+      "body": "Your sales summary is attached as a PDF.",
+      "history": "Email history",
+      "sent": "The email provider accepted the message.",
+      "failed": "Email not sent. Check the address or download the PDF.",
+      "unconfirmed": "Sending could not be confirmed. Check before sending again.",
+      "limit": "The store has reached its sending limit. Download the PDF instead.",
+      "unavailable": "Email history is temporarily unavailable."
+    },
     "title": "Sales summary",
     "download": "Download sales summary (PDF)",
     "saleDate": "Sale date",

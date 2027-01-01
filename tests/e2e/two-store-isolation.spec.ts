@@ -64,7 +64,12 @@ test('sale reads and refund commands respect the active store and current role',
       await a.asActor(a.actor, () =>
         a.db.query('select set_active_tenant($1)', [b.tenant]),
       )
-      expect((await read(b.tenant, b.sale)).status()).toBe(200)
+      const summary = await read(b.tenant, b.sale)
+      expect(summary.status()).toBe(200)
+      expect(summary.headers()['content-disposition']).toBe(
+        `attachment; filename="sale-summary-${b.sale}.pdf"`,
+      )
+      expect((await read(b.tenant, a.sale)).status()).toBe(404)
       expect((await read(a.tenant, a.sale)).status()).toBe(409)
       expect((await post(page)).status()).toBe(403)
       const returns = async () =>

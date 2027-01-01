@@ -13,7 +13,14 @@ database or a real mail transport. The concurrency runner creates and drops
 its own database on the local server. The browser test uses two synthetic
 accounts in the local test database.
 
+Stop any previously started app server so Playwright can start one with
+the test settings. Set `KOMISIO_INTAKE_ENABLED=true` in the test shell
+before building or running the browser test. The local configuration helper
+only writes public settings. In PowerShell, use
+`$env:KOMISIO_INTAKE_ENABLED = 'true'`. The shell example below uses POSIX syntax.
+
 ```sh
+export KOMISIO_INTAKE_ENABLED=true
 npm run test:concurrency
 npm test -- tests/unit/disabled-intake.test.ts
 npm run test:e2e -- tests/e2e/two-store-isolation.spec.ts
@@ -49,7 +56,7 @@ fix the defect and rerun the suites. Never replay a real sale to diagnose it.
   A stale store selection and a mismatched sale must fail. Only the second
   owner can record that refund. Repeating it creates one correction.
 
-The suite is test-only. It requires no feature activation and makes no live
+The suite runs locally without hosted feature activation. It makes no live
 POS, mail, payment or accounting-provider calls. Pausing an integration and
 recovering its real queue remain separate operator procedures. Physical
 checkout, device refunds and specialist approval of new accounting rules

@@ -325,6 +325,7 @@ async function verifyWorker(connectionString, owner, worker, a, b) {
     await call(job, 'accept_automation_grants()')
     await assert.rejects(run(b.tenant), /FORBIDDEN/)
     const result = await run(a.tenant)
+    assert.deepEqual(await run(a.tenant), result)
     assert.equal(
       await call(
         owner,
@@ -333,7 +334,6 @@ async function verifyWorker(connectionString, owner, worker, a, b) {
       ),
       1,
     )
-    assert.deepEqual(await run(a.tenant), result)
     await assert.rejects(balance(job, a), /FORBIDDEN/)
     await call(owner, "disable_automation($1,'day_close')", [a.tenant])
     await assert.rejects(run(a.tenant), /FORBIDDEN/)

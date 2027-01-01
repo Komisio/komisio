@@ -29,7 +29,9 @@ export async function deliverRegistrationNotices(
     )
   )
     throw new Error('INVALID_ORIGIN')
-  const link = new URL('/intake/sellers/registrations', origin.origin).href
+  const destination = new URL('/auth/landing', origin.origin)
+  destination.searchParams.set('next', '/intake/sellers/registrations')
+  const link = destination.href
   let attempted = 0,
     failed = 0
   const until = Date.now() + 150_000

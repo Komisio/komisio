@@ -218,7 +218,7 @@ export async function executeRegistration(
       p_action: c.change,
     })
   if (c.action === 'apply')
-    return client.rpc('submit_seller_registration_in_language', {
+    return client.rpc('submit_seller_registration_with_result', {
       p_token: c.token,
       p_id: c.requestId,
       p_name: c.name,

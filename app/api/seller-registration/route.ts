@@ -39,7 +39,11 @@ export async function POST(request: Request) {
       return reply({ error: 'FORBIDDEN' }, 403)
     const result = await executeRegistration(ctx.client, c, ctx.locale)
     if (result.error) throw new Error(result.error.message)
-    if (c.action === 'apply' && result.data?.state === 'submitted') {
+    if (
+      c.action === 'apply' &&
+      result.data?.state === 'submitted' &&
+      result.data.created === true
+    ) {
       after(async () => {
         try {
           await notifyRegistration(c.requestId)
@@ -59,6 +63,8 @@ export async function POST(request: Request) {
         }
       })
     }
+    if (c.action === 'apply' && result.data?.state === 'submitted')
+      return reply({ data: { state: 'submitted' } })
     return reply({ data: result.data })
   } catch (e) {
     const message = e instanceof Error ? e.message : ''

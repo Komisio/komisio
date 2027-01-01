@@ -263,6 +263,8 @@ for (const automatic of [false, true])
       await expect(followUp).toContainText('1')
       await page.locator('main a[href="/intake/sellers/registrations"]').click()
       await expect(page).toHaveURL(/\/intake\/sellers\/registrations$/)
+      await page.goto('/auth/landing?next=%2Fintake%2Fsellers%2Fregistrations')
+      await expect(page).toHaveURL(/\/intake\/sellers\/registrations$/)
       await page.goto('/menu')
       const queueLink = page.locator(
         'main a[href="/intake/sellers/registrations"]',
@@ -545,4 +547,13 @@ test('anonymous store context is plain text, revocable and never supplied by the
     await visitor.close()
     await f.close()
   }
+})
+
+test('a signed-out notice reader keeps the exact queue destination', async ({
+  page,
+}) => {
+  await page.goto('/auth/landing?next=%2Fintake%2Fsellers%2Fregistrations')
+  await expect(page).toHaveURL(
+    /\/login\?next=%2Fintake%2Fsellers%2Fregistrations$/,
+  )
 })

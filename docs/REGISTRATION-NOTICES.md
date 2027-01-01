@@ -24,7 +24,7 @@ applications.
 
 Hosted and self-hosted installations use the same flow.
 
-1. Apply the migration for registration notices before updating the application.
+1. Apply both registration notice migrations before updating the application.
    Use the existing store mail configuration for Resend, including the verified
    sender, recipient allowlist, server key and the trusted `NEXT_PUBLIC_APP_URL`.
    Keep the recipient list restricted to test mailboxes during verification.
@@ -43,7 +43,8 @@ Hosted and self-hosted installations use the same flow.
 
 ## Delivery and recovery
 
-The web route schedules a background check after a committed submission.
+Only a new application schedules an immediate check. Replaying a request or
+resubmitting while pending does not initiate another worker sign-in.
 Direct database submissions and interruptions before claim are covered by
 the scheduled check. It processes up to ten stores per tick. The two paths
 share a store lock, a rolling limit of five attempts per hour per store and
@@ -54,7 +55,9 @@ A reviewed application cannot trigger a new notice.
 A claim is permission for one send. Delivery restrictions, provider failures
 and interruptions after claim consume the slot. An uncertain result is never
 automatically resent. A review or opt-out after claim cannot recall that send.
-Check the protected delivery log and the authenticated queue before acting.
+Check the provider's restricted delivery log and the authenticated queue.
+The database records claims, not provider outcomes. The hourly limit applies
+to store notices independently of seller communications.
 Do not reset claims to replay mail.
 
 To pause the worker, use the same operator call with `false`. Let in-flight

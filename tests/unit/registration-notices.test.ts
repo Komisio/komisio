@@ -60,7 +60,7 @@ describe('registration notifications', () => {
       expect(body.subject).toBe(copy.subject)
       expect(body.text).toBe(
         copy.body.replace('{store}', notice.storeName).replace('{count}', '7') +
-          '\n\nhttps://example.test/intake/sellers/registrations',
+          '\n\nhttps://example.test/auth/landing?next=%2Fintake%2Fsellers%2Fregistrations',
       )
       expect(body.text).not.toContain(reg)
     },

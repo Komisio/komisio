@@ -149,7 +149,10 @@ it.each([false, true])(
   },
 )
 it('captures the application language from the verified server context', async () => {
-  rpc.mockResolvedValue({ data: { state: 'submitted' }, error: null })
+  rpc.mockResolvedValue({
+    data: { state: 'submitted', created: true },
+    error: null,
+  })
   const response = await POST(
     commandRequest({
       action: 'apply',
@@ -163,8 +166,9 @@ it('captures the application language from the verified server context', async (
     }),
   )
   expect(response.status).toBe(200)
+  expect(await response.json()).toEqual({ data: { state: 'submitted' } })
   expect(rpc).toHaveBeenCalledWith(
-    'submit_seller_registration_in_language',
+    'submit_seller_registration_with_result',
     expect.objectContaining({ p_locale: 'dk' }),
   )
   expect(after).toHaveBeenCalledTimes(1)
@@ -172,11 +176,11 @@ it('captures the application language from the verified server context', async (
   await (vi.mocked(after).mock.calls[0][0] as () => Promise<void>)()
   expect(notifyRegistration).toHaveBeenCalledWith(id)
 })
-it.each(['existing', 'error'])(
+it.each(['existing', 'error', 'submitted'])(
   'does not notify the store for %s',
   async (state) => {
     rpc.mockResolvedValue({
-      data: { state },
+      data: { state, created: false },
       error: state === 'error' ? { message: 'REGISTRATION_DISABLED' } : null,
     })
     await POST(

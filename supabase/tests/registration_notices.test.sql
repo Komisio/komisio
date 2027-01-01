@@ -31,7 +31,12 @@ select throws_ok(format('select registration_notice_settings(%L)',:'other'),'425
 select throws_ok(format('select set_registration_notices(%L,gen_random_uuid(),null,false)',:'tenant'),'42501',null,'staff cannot change settings');
 select pg_temp.login(:'applicant');
 select gen_random_uuid() as first_id \gset
-select submit_seller_registration(:'token',:'first_id','Private marker','000',:'agreement',null,true,null);
+select is(submit_seller_registration_with_result(:'token',:'first_id','Private marker','000',:'agreement',null,true,null,'sv'),
+ '{"state":"submitted","created":true}'::jsonb,'new application starts one immediate check');
+select is(submit_seller_registration_with_result(:'token',:'first_id','Private marker','000',:'agreement',null,true,null,'sv'),
+ '{"state":"submitted","created":false}'::jsonb,'exact retry does not wake the worker');
+select is(submit_seller_registration_with_result(:'token',gen_random_uuid(),'Private marker','000',:'agreement',null,true,null,'sv'),
+ '{"state":"submitted","created":false}'::jsonb,'different request for a pending application does not wake the worker');
 select throws_ok('select claim_registration_notice(null)','42501',null,'applicant cannot obtain the store address or count');
 select pg_temp.login(:'worker');
 select is(claim_registration_notice(:'first_id'),null::jsonb,'missing store contact never falls back to another address');

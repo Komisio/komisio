@@ -36,7 +36,7 @@ mapped. Do not select description replacement if manual rich text must remain.
 ## Operator controls
 
 Hosted and self-hosted installations use the same procedure. Install the
-matching application and migrations through `20270101131000`. Verify the
+matching application and migrations through `20270101142500`. Verify the
 [reviewed Shopify connection](SHOPIFY-ADAPTER.md) and the existing draft
 editor. A completed reviewed export must match the store, shop, product,
 publication marker, single variant and SKU. Legacy, missing or ambiguous
@@ -53,7 +53,8 @@ set listing_language = :language where tenant_id = :tenant;
 ```
 
 Set `listing_language` to null to disable this action or before rolling back
-the application. Manual editing remains available. Keep receipts and version
+the application. Manual editing remains available. A failed final read before dispatch or a definitive atomic attribute rejection
+can be followed by a fresh comparison. Keep receipts and version
 history. The integration pause also blocks listing dispatch. An operation
 already in flight may finish after a pause.
 

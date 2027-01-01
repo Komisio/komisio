@@ -120,6 +120,11 @@ function fixture() {
     failRead: false,
     ignore: false,
     mutateSide: false,
+    changeType: false,
+    changeDigest: false,
+    wrongType: false,
+    reject: false,
+    failAtRead: 0,
   }
   const rpc = async (name: string, args: Record<string, unknown>) => {
     if (args.p_tenant !== tenantId) throw new Error('FORBIDDEN')
@@ -173,11 +178,13 @@ function fixture() {
       data: { binding, step, proof, receipt, reconciled: flags.reconciled },
     }
   }
+  let reads = 0
   const writes: Record<string, unknown>[] = []
   const response = (data: unknown) => Response.json({ data })
   const http = vi.fn<typeof fetch>(async (_url, init) => {
     const { query, variables } = JSON.parse(String(init?.body))
     if (query.includes('query ListingFields')) {
+      if (++reads === flags.failAtRead) throw new Error('preflight failed')
       if (flags.failRead && writes.length) {
         flags.failRead = false
         throw new Error('interrupted')
@@ -193,6 +200,8 @@ function fixture() {
         if (patch.seo) Object.assign(remote.seo, patch.seo)
         else Object.assign(remote, patch)
       }
+      if (flags.changeType) remote.size.type = 'multi_line_text_field'
+      if (flags.changeDigest) remote.size.compareDigest = 'remote change'
       if (flags.mutateSide) remote.vendor = 'Changed in parallel'
       if (flags.loseReply) {
         flags.loseReply = false
@@ -209,7 +218,18 @@ function fixture() {
       expect(namespace).toBe('komisio')
       expect(key).toBe('listing_size')
       expect(compareDigest).toBe(remote.size.compareDigest)
-      remote.size = { type, value, compareDigest: 'new' }
+      if (flags.reject)
+        return response({
+          metafieldsSet: {
+            metafields: [],
+            userErrors: [{ message: 'changed' }],
+          },
+        })
+      remote.size = {
+        type: flags.wrongType ? 'multi_line_text_field' : type,
+        value,
+        compareDigest: 'new',
+      }
       return response({
         metafieldsSet: { metafields: [{ namespace, key }], userErrors: [] },
       })
@@ -355,6 +375,44 @@ describe('Shopify field review', () => {
       f.apply(await f.review(), { title: 'write', brand: 'write' }),
     ).rejects.toThrow()
     expect(f.remote.vendor).toBe('Changed in parallel')
+    expect(f.writes).toHaveLength(1)
+  })
+  it.each(['changeType', 'changeDigest'] as const)(
+    'rejects a later attribute with a changed %s',
+    async (flag) => {
+      const f = fixture()
+      f.flags[flag] = true
+      await expect(
+        f.apply(await f.review(), { title: 'write', size: 'write' }),
+      ).rejects.toThrow('SHOPIFY_LISTING_CHANGED')
+      expect(f.writes).toHaveLength(1)
+    },
+  )
+  it('refuses incorrect attribute types during confirmation and recovery', async () => {
+    const f = fixture()
+    f.flags.wrongType = true
+    await expect(f.apply(await f.review(), { size: 'write' })).rejects.toThrow(
+      'SHOPIFY_LISTING_PENDING',
+    )
+    await expect(f.review()).rejects.toThrow('SHOPIFY_LISTING_PENDING')
+    expect(f.writes).toHaveLength(1)
+  })
+  it('allows fresh comparison after preflight interruption without sending a mutation', async () => {
+    const f = fixture()
+    const r = await f.review()
+    f.flags.failAtRead = 3
+    await expect(f.apply(r, { title: 'write' })).rejects.toThrow()
+    expect((await f.review()).review).toBe(r.review)
+    expect(f.writes).toHaveLength(0)
+  })
+  it('allows a new review after a rejected atomic write without resending it', async () => {
+    const f = fixture()
+    const r = await f.review()
+    f.flags.reject = true
+    await expect(f.apply(r, { size: 'write' })).rejects.toThrow(
+      'SHOPIFY_LISTING_CHANGED',
+    )
+    expect((await f.review()).review).not.toBe(r.review)
     expect(f.writes).toHaveLength(1)
   })
   it('allows only one concurrent dispatch on the same step', async () => {

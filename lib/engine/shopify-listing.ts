@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { ShopifyDispatchRefused } from '../../extensions/shopify/auth'
 import {
   listingApi,
+  ListingAttributeRefused,
   type ListingProduct,
 } from '../../extensions/shopify/listing'
 import { open, seal, sealedBox } from '../platform/credentials'
@@ -75,6 +76,17 @@ function remoteValue(p: ListingProduct, field: ListingField) {
     default:
       return p[field]?.value ?? null
   }
+}
+function attribute(k: ListingField) {
+  return k === 'size' || k === 'material' || k === 'condition'
+}
+function readBack(p: ListingProduct, k: ListingField) {
+  return attribute(k) && p[k]?.type !== 'single_line_text_field'
+    ? null
+    : digest(remoteValue(p, k))
+}
+function fingerprint(p: ListingProduct, k: ListingField) {
+  return digest(attribute(k) ? p[k] : remoteValue(p, k))
 }
 function plan(p: ListingProduct, k: ListingField, fields: Fields) {
   const local = fields[k]
@@ -204,16 +216,22 @@ export async function syncShopifyListing(
     if (result.step !== step + 1) stop()
     step++
   }
-  const api = listingApi(b.shop, accessToken, async (url, init) => {
-    try {
-      await checkpoint(b, step, null)
-    } catch (err) {
-      throw new ShopifyDispatchRefused(
-        err instanceof Error ? err.message : 'SHOPIFY_LISTING_CHANGED',
-      )
+  const guarded =
+    (intent?: NonNullable<typeof state.pending>): typeof fetch =>
+    async (url, init) => {
+      try {
+        if (intent) {
+          state.pending = intent
+          await record()
+        } else await checkpoint(b, step, null)
+      } catch (err) {
+        throw new ShopifyDispatchRefused(
+          err instanceof Error ? err.message : 'SHOPIFY_LISTING_CHANGED',
+        )
+      }
+      return transport(url, init)
     }
-    return transport(url, init)
-  })
+  const api = listingApi(b.shop, accessToken, guarded())
   const read = async () => {
     const listing = await api.read(b.product)
     const v = listing.variants.nodes[0]
@@ -232,8 +250,7 @@ export async function syncShopifyListing(
   if (state.pending) {
     if (cmd.action !== 'review') stop()
     const { field, target } = state.pending
-    if (digest(remoteValue(product, field)) === target.remote)
-      state.known[field] = target
+    if (readBack(product, field) === target.remote) state.known[field] = target
     else if (!start.reconciled) stop('SHOPIFY_LISTING_PENDING')
     state.pending = null
     await record()
@@ -280,17 +297,23 @@ export async function syncShopifyListing(
       await record()
       continue
     }
-    state.pending = { field: k, target: change.next }
-    await record()
     const before = await read()
-    if (digest(before) !== digest(product)) {
+    if (change.locked || digest(before) !== digest(product)) stop()
+    const writer = listingApi(
+      b.shop,
+      accessToken,
+      guarded({ field: k, target: change.next }),
+    )
+    try {
+      await writer.write(before, k, change.value)
+    } catch (error) {
+      if (!(error instanceof ListingAttributeRefused)) throw error
       state.pending = null
       await record()
       stop()
     }
-    await api.write(before, k, change.value)
     const after = await read()
-    if (digest(remoteValue(after, k)) !== change.next.remote)
+    if (readBack(after, k) !== change.next.remote)
       stop('SHOPIFY_LISTING_PENDING')
     state.known[k] = change.next
     state.pending = null
@@ -300,8 +323,7 @@ export async function syncShopifyListing(
       listingFields.some(
         (other) =>
           other !== k &&
-          digest(remoteValue(before, other)) !==
-            digest(remoteValue(after, other)),
+          fingerprint(before, other) !== fingerprint(after, other),
       )
     )
       stop()

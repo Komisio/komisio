@@ -50,6 +50,7 @@ type Field =
   | 'condition'
   | 'seoTitle'
   | 'seoDescription'
+export class ListingAttributeRefused extends Error {}
 export function listingApi(shop: string, token: string, http: typeof fetch) {
   const send = (q: string, variables: Record<string, unknown>) =>
     graphql(shop, token, q, variables, http)
@@ -103,6 +104,17 @@ export function listingApi(shop: string, token: string, http: typeof fetch) {
             ],
           },
         )
+        // An explicit user error from this atomic mutation proves no write occurred.
+        if (
+          z
+            .object({
+              metafieldsSet: z.object({
+                userErrors: z.array(z.object({ message: z.string() })).min(1),
+              }),
+            })
+            .safeParse(result).success
+        )
+          throw new ListingAttributeRefused()
         z.object({
           metafieldsSet: z.object({
             metafields: z

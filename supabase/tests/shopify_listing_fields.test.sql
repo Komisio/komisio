@@ -65,6 +65,22 @@ select is(storefront_draft(pg_temp.t(),pg_temp.i())->>'listingLanguage','de','pr
 select is(pg_temp.step()->>'step','0','starts without acknowledged fields');
 select is(pg_temp.step()#>>'{binding,product}','gid://shopify/Product/1','successful listing only');
 select is(pg_temp.step()#>>'{proof,step}','1','proof supplied to engine');
+savepoint ambiguous;
+reset role;
+insert into public.shopify_product_outcomes(tenant_id,export_id,status,product_gid,variant_gid,created_by)
+ select pg_temp.t(),current_setting('test.export')::uuid,'synced',p,v,current_setting('test.actor')::uuid from (values
+ ('gid://shopify/Product/7','gid://shopify/ProductVariant/8'),
+ ('gid://shopify/Product/1','gid://shopify/ProductVariant/2')) links(p,v);
+set local role authenticated;
+select throws_like($$select pg_temp.step()$$,'%SHOPIFY_LISTING_UNVERIFIED%','an intervening contradictory export cannot be hidden by repeating the original');
+rollback to ambiguous;
+savepoint other_variant;
+reset role;
+insert into public.shopify_product_outcomes(tenant_id,export_id,status,product_gid,variant_gid,created_by)
+ values(pg_temp.t(),current_setting('test.export')::uuid,'synced','gid://shopify/Product/1','gid://shopify/ProductVariant/9',current_setting('test.actor')::uuid);
+set local role authenticated;
+select throws_like($$select pg_temp.step()$$,'%SHOPIFY_LISTING_UNVERIFIED%','one product with contradictory variants');
+rollback to other_variant;
 savepoint staff;
 reset role;
 select set_config('test.staff',gen_random_uuid()::text,true);

@@ -1,3 +1,5 @@
+import { queuePage } from '@/lib/engine/shopify-queue'
+import { ShopifyQueue } from '@/components/intake/shopify-queue'
 import { WorkspaceTabs } from '@/components/ui/workspace-tabs'
 import { EventTime } from '@/components/ui/event-time'
 import { SyncPreferences } from '@/components/intake/sync-preferences'
@@ -141,6 +143,8 @@ export default async function Integrations({
       : [null, null, null, null]
   const p = all.integrationPage.paypalWorkspace
   const admin = ['owner', 'admin'].includes(a.role)
+  const listingQueue =
+    admin && !ctx.support ? await queuePage(ctx.client, a.id) : null
   return (
     <div className="integrations-page">
       <div className="page-heading">
@@ -695,6 +699,16 @@ export default async function Integrations({
             aria-labelledby="integration-commerce"
           >
             <h2 id="integration-commerce">{all.integrationPage.ecommerce}</h2>
+            {listingQueue && (
+              <ShopifyQueue
+                key={a.id}
+                tenantId={a.id}
+                initial={listingQueue}
+                d={all.listingQueue}
+                fields={all.storefront}
+                copy={all.listingSync}
+              />
+            )}
             {['owner', 'admin'].includes(a.role) && (
               <Link className="text-link" href="/intake/integrations/privacy">
                 {all.shopifyPrivacy.title}

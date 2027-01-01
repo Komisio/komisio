@@ -104,50 +104,14 @@ export function ShopifyListing({
         ) : (
           <>
             <p>{copy.hint}</p>
-            {review.rows.map(
-              ({ field, current, proposed, locked, conflict, competing }) => (
-                <fieldset key={field} disabled={busy} className="sf-compare">
-                  <legend>{d[field]}</legend>
-                  {conflict && (
-                    <strong>
-                      {competing ? copy.competing : copy.conflict}
-                    </strong>
-                  )}
-                  <div>
-                    <label>
-                      <span>
-                        <input
-                          name={'choice-' + field}
-                          type="radio"
-                          checked={choices[field] === 'keep'}
-                          onChange={() =>
-                            setChoices({ ...choices, [field]: 'keep' })
-                          }
-                        />
-                        {copy.keep}
-                      </span>
-                      <pre>{current || copy.empty}</pre>
-                    </label>
-                    <label>
-                      <span>
-                        <input
-                          name={'choice-' + field}
-                          type="radio"
-                          disabled={locked}
-                          checked={choices[field] === 'write'}
-                          onChange={() =>
-                            setChoices({ ...choices, [field]: 'write' })
-                          }
-                        />
-                        {copy.write}
-                      </span>
-                      <pre>{proposed}</pre>
-                    </label>
-                  </div>
-                  {locked && <small>{copy.locked}</small>}
-                </fieldset>
-              ),
-            )}
+            <ListingComparison
+              review={review}
+              busy={busy}
+              choices={choices}
+              setChoices={setChoices}
+              d={d}
+              copy={copy}
+            />
             <footer className="sf-row">
               <button
                 className="text-link"
@@ -168,5 +132,67 @@ export function ShopifyListing({
           </>
         ))}
     </section>
+  )
+}
+
+export function ListingComparison({
+  review,
+  busy,
+  choices,
+  setChoices,
+  d,
+  copy,
+}: {
+  review: ListingReview
+  busy: boolean
+  choices: Choices
+  setChoices: (value: Choices) => void
+  d: Dictionary['storefront']
+  copy: Dictionary['listingSync']
+}) {
+  return (
+    <>
+      {' '}
+      {review.rows.map(
+        ({ field, current, proposed, locked, conflict, competing }) => (
+          <fieldset key={field} disabled={busy} className="sf-compare">
+            <legend>{d[field]}</legend>
+            {conflict && (
+              <strong>{competing ? copy.competing : copy.conflict}</strong>
+            )}
+            <div>
+              <label>
+                <span>
+                  <input
+                    name={'choice-' + field}
+                    type="radio"
+                    checked={choices[field] === 'keep'}
+                    onChange={() => setChoices({ ...choices, [field]: 'keep' })}
+                  />
+                  {copy.keep}
+                </span>
+                <pre>{current || copy.empty}</pre>
+              </label>
+              <label>
+                <span>
+                  <input
+                    name={'choice-' + field}
+                    type="radio"
+                    disabled={locked}
+                    checked={choices[field] === 'write'}
+                    onChange={() =>
+                      setChoices({ ...choices, [field]: 'write' })
+                    }
+                  />
+                  {copy.write}
+                </span>
+                <pre>{proposed}</pre>
+              </label>
+            </div>
+            {locked && <small>{copy.locked}</small>}
+          </fieldset>
+        ),
+      )}
+    </>
   )
 }

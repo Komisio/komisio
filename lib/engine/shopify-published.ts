@@ -276,6 +276,7 @@ export async function publishedShopifyMedia(
   if (cmd.action === 'review') {
     return {
       approvalId,
+      mediaStep: step,
       review,
       product,
       canDetach,

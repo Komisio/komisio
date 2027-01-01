@@ -41,7 +41,11 @@ const stepResult = z.object({
   reconciled: z.boolean(),
 })
 const fieldName = z.enum(listingFields)
-const pair = z.object({ remote: z.string(), local: z.string() })
+const pair = z.object({
+  remote: z.string(),
+  local: z.string(),
+  batch: z.uuid().optional(),
+})
 const history = z.strictObject({
   known: z.partialRecord(fieldName, pair),
   pending: z.object({ field: fieldName, target: pair }).nullable(),
@@ -131,11 +135,27 @@ export const listingErrors = [
   'FORBIDDEN',
 ]
 
+// Only the server-side queue can bind a confirmed field to its own attempt.
+export type ListingEvidence = {
+  identity: string
+  fields: {
+    field: ListingField
+    source: string
+    target: string | null
+    confirmed: string | null
+  }[]
+}
+type ListingHooks = {
+  batch?: string
+  beforeWrite?: () => Promise<void>
+  observe?: (snapshot: ListingEvidence) => void
+}
 export async function syncShopifyListing(
   client: SupabaseClient,
   input: unknown,
   env: Record<string, string | undefined>,
   transport: typeof fetch = fetch,
+  hooks?: ListingHooks,
 ): Promise<ListingReview> {
   const cmd = listingCommand.parse(input)
   const { tenantId, itemId } = cmd
@@ -221,6 +241,7 @@ export async function syncShopifyListing(
     async (url, init) => {
       try {
         if (intent) {
+          await hooks?.beforeWrite?.()
           state.pending = intent
           await record()
         } else await checkpoint(b, step, null)
@@ -257,6 +278,24 @@ export async function syncShopifyListing(
   }
   const stamp = () => digest([tenantId, itemId, b, step, product, fields])
   function review(): ListingReview {
+    hooks?.observe?.({
+      identity: digest([b, fields]),
+      fields: listingFields.map((field) => {
+        const known = state.known[field]
+        const current = readBack(product, field)
+        return {
+          field,
+          source: digest([fingerprint(product, field), known]),
+          target: plan(product, field, fields)?.next.remote ?? null,
+          confirmed:
+            hooks.batch &&
+            known?.batch === hooks.batch &&
+            current === known.remote
+              ? current
+              : null,
+        }
+      }),
+    })
     return {
       review: stamp(),
       rows: listingFields.flatMap((field) => {
@@ -299,14 +338,24 @@ export async function syncShopifyListing(
     }
     const before = await read()
     if (change.locked || digest(before) !== digest(product)) stop()
+    const target = hooks?.batch
+      ? { ...change.next, batch: hooks.batch }
+      : change.next
     const writer = listingApi(
       b.shop,
       accessToken,
-      guarded({ field: k, target: change.next }),
+      guarded({ field: k, target }),
     )
     try {
       await writer.write(before, k, change.value)
     } catch (error) {
+      // Shopify rejects throttled commands before execution. Network failures
+      // and ambiguous responses must leave the intent pending.
+      if (error instanceof Error && error.message === 'SHOPIFY_RATE_LIMITED') {
+        state.pending = null
+        await record()
+        throw error
+      }
       if (!(error instanceof ListingAttributeRefused)) throw error
       state.pending = null
       await record()
@@ -315,7 +364,7 @@ export async function syncShopifyListing(
     const after = await read()
     if (readBack(after, k) !== change.next.remote)
       stop('SHOPIFY_LISTING_PENDING')
-    state.known[k] = change.next
+    state.known[k] = target
     state.pending = null
     await record()
     // Other edits between the check and read-back require a new review.

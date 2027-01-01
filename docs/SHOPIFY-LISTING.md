@@ -1,5 +1,7 @@
 # Reviewed Shopify listing fields
 
+For optional review and publishing across items, see the [publishing queue](SHOPIFY-LISTING-QUEUE.md).
+
 Use this optional action for the main language of one existing, active
 product. It operates independently of inventory, price, publication,
 media and order jobs. It does not create products, change availability,
@@ -24,7 +26,7 @@ may be selected again. If the source changes, reload and compare again.
 | Title | Replace only the product title |
 | Brand | Replace only the vendor |
 | Description | Show current HTML as inert text. Replace the selected field with escaped plain text, one paragraph per line |
-| SEO title or description | Send only the selected SEO key |
+| SEO title or description | Shopify replaces the pair. Change the selected value and preserve its sibling from the verified read. Check both afterwards |
 | Tags | Add missing tags only, ignoring case for existing tags. Never replace or delete the remote tag list |
 | Size, material, condition | Set only the matching single-line product metafield in the `komisio` namespace with the `listing_` prefix. Require a matching digest or verified absence. A different type is read-only |
 
@@ -72,7 +74,7 @@ write. The journal stores sealed per-field fingerprints and pending intent.
 Shopify supports conditional metafield updates. The primary product fields
 have no equivalent atomic precondition in the selected API. A Shopify admin
 edit between the last read and mutation can still race. Coordinate manual
-editing during confirmation. Review actual HTML normalization and sparse SEO
+editing during confirmation. Review actual HTML normalization and paired SEO
 updates in a development shop before enabling the pilot.
 
 After an interrupted update, compare again. A matching read-back recovers

@@ -1,5 +1,8 @@
 # Running the platform yourself
 
+For optional emails about new seller applications, see
+[Store registration notifications](REGISTRATION-NOTICES.md).
+
 ## Optional hosted subscriptions
 
 Self-hosting requires no subscription, Stripe keys or plan worker. Installing

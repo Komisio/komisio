@@ -6,7 +6,10 @@ import Link from '@/components/platform/working-link'
 import { RegistrationSettingsForm } from '@/components/seller-registration/settings'
 import { requirePlatform } from '@/lib/platform/context'
 import { dictionary } from '@/lib/i18n'
-import { readRegistrationSettings } from '@/lib/engine/seller-registration'
+import {
+  readRegistrationSettings,
+  readRegistrationNoticeSettings,
+} from '@/lib/engine/seller-registration'
 import { platformPageMetadata } from '@/lib/platform/page-metadata'
 import '@/components/seller-registration/registration.css'
 export const generateMetadata = () =>
@@ -18,7 +21,10 @@ export default async function RegistrationSettingsPage() {
   if (!['owner', 'admin', 'staff'].includes(active.role)) notFound()
   const d = dictionary(ctx.locale).selfRegistration
   const current = await readRegistrationSettings(ctx.client, active.id)
-  const mailSettings = await readAutoMailSettings(ctx.client, active.id)
+  const [mailSettings, noticeSettings] = await Promise.all([
+    readAutoMailSettings(ctx.client, active.id),
+    readRegistrationNoticeSettings(ctx.client, active.id),
+  ])
   const origin = process.env.NEXT_PUBLIC_APP_URL
   const url =
     current.token && origin
@@ -41,7 +47,16 @@ export default async function RegistrationSettingsPage() {
       <Link href="/settings">{d.back}</Link>
       <h1>{d.title}</h1>
       <AutoMailSettings
-        key={mailSettings.id ?? 'default'}
+        action="noticeSettings"
+        key={'notice-' + active.id + '-' + noticeSettings.id}
+        tenantId={active.id}
+        current={noticeSettings}
+        canEdit={active.role !== 'staff'}
+        d={dictionary(ctx.locale)}
+      />
+      <AutoMailSettings
+        action="mailSettings"
+        key={'mail-' + active.id + '-' + mailSettings.id}
         tenantId={active.id}
         current={mailSettings}
         canEdit={active.role !== 'staff'}

@@ -5091,6 +5091,14 @@
     "previousCategory": "Tidligere kategoritekst: {name}"
   },
   "selfRegistration": {
+    "notice": {
+      "autoTitle": "E-post til butikken",
+      "autoLabel": "Send butikken e-post om nye selgersøknader",
+      "autoHint": "Antall ventende søknader sendes til adressen i butikkprofilen. Etter fem e-poster på én time samler vi nye søknader i neste e-post.",
+      "save": "Lagre varsler",
+      "subject": "Nye selgersøknader til vurdering",
+      "body": "{store} har nye selgersøknader. Antall som venter på vurdering er {count}. Logg inn for å behandle dem."
+    },
     "storeContext": "Registrer deg som selger hos {store}",
     "joinLogin": "Vil du selge gjennom butikken? Opprett en personlig konto, eller logg inn hvis du allerede har en. Deretter kommer du tilbake hit for å lese butikkens vilkår og sende søknaden din.",
     "reviewTerms": "Avtalen selgeren godtok",

@@ -23,6 +23,13 @@ export async function readPublicRegistrationStore(
 
 export const registrationCommand = z.discriminatedUnion('action', [
   z.strictObject({
+    action: z.literal('noticeSettings'),
+    tenantId: z.uuid(),
+    requestId: z.uuid(),
+    expected: z.uuid().nullable(),
+    enabled: z.boolean(),
+  }),
+  z.strictObject({
     action: z.literal('mailSettings'),
     tenantId: z.uuid(),
     requestId: z.uuid(),
@@ -134,6 +141,18 @@ export async function readRegistrationSettings(
   if (r.error) throw new Error('REQUEST_FAILED')
   return registrationSettings.parse(r.data)
 }
+export async function readRegistrationNoticeSettings(
+  client: SupabaseClient,
+  tenantId: string,
+) {
+  const result = await client.rpc('registration_notice_settings', {
+    p_tenant: z.uuid().parse(tenantId),
+  })
+  if (result.error) throw new Error('REQUEST_FAILED')
+  return z
+    .strictObject({ id: z.uuid().nullable(), enabled: z.boolean() })
+    .parse(result.data)
+}
 export async function readRegistrationEntry(
   client: SupabaseClient,
   token: string,
@@ -179,13 +198,18 @@ export async function executeRegistration(
   applicationLocale?: Locale,
 ) {
   const c = registrationCommand.parse(input)
-  if (c.action === 'mailSettings')
-    return client.rpc('set_store_mail_auto', {
-      p_tenant: c.tenantId,
-      p_id: c.requestId,
-      p_expected: c.expected,
-      p_enabled: c.enabled,
-    })
+  if (c.action === 'mailSettings' || c.action === 'noticeSettings')
+    return client.rpc(
+      c.action === 'mailSettings'
+        ? 'set_store_mail_auto'
+        : 'set_registration_notices',
+      {
+        p_tenant: c.tenantId,
+        p_id: c.requestId,
+        p_expected: c.expected,
+        p_enabled: c.enabled,
+      },
+    )
   if (c.action === 'settings')
     return client.rpc('set_seller_registration', {
       p_tenant: c.tenantId,

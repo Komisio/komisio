@@ -1,5 +1,7 @@
 # Technical decisions
 
+- 2027-01-01: #638 sends only the pending count and queue link to the current store profile address. Keep this default-on preference separate from seller marketing consent. An operator-enabled worker claims at most five notices per rolling hour per store. Never resend an uncertain attempt.
+
 - 2026-12-29: #916 allows operators to supply trusted, server-only subscription notice templates with HTML, text and inline images. Default mail, recipients, consent, billing state, due dates and delivery keys remain unchanged.
 
 - 2026-12-28: #908 keeps price entry available during photo processing. The store-day browser check waits for Save and next to become enabled before pressing Enter, preserving the guard against saving without a pending photo.

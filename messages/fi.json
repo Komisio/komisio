@@ -5097,6 +5097,14 @@
     "previousCategory": "Aiempi kategoriateksti: {name}"
   },
   "selfRegistration": {
+    "notice": {
+      "autoTitle": "Myymälän ilmoitukset",
+      "autoLabel": "Ilmoita uusista myyjähakemuksista sähköpostitse",
+      "autoHint": "Lähetämme odottavien hakemusten määrän myymäläprofiilin osoitteeseen. Viiden viestin jälkeen tunnin aikana tulleet uudet hakemukset kootaan seuraavaan viestiin.",
+      "save": "Tallenna ilmoitukset",
+      "subject": "Uusia myyjähakemuksia",
+      "body": "Myymälään {store} on tullut uusia myyjähakemuksia. Käsittelyä odottaa {count}. Kirjaudu sisään tarkistamaan hakemukset."
+    },
     "storeContext": "Rekisteröidy myyjäksi kauppaan {store}",
     "joinLogin": "Haluatko myydä liikkeen kautta? Luo henkilökohtainen tili tai kirjaudu sisään, jos sinulla on jo tili. Sen jälkeen palaat tänne lukemaan liikkeen ehdot ja lähettämään hakemuksesi.",
     "reviewTerms": "Myyjän hyväksymä sopimus",

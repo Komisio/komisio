@@ -5091,6 +5091,14 @@
     "previousCategory": "Previous category text: {name}"
   },
   "selfRegistration": {
+    "notice": {
+      "autoTitle": "Store notifications",
+      "autoLabel": "Email the store about new seller applications",
+      "autoHint": "We send the pending count to the address in the store profile. After five emails in an hour, we group new applications in the next email.",
+      "save": "Save notifications",
+      "subject": "New seller applications to review",
+      "body": "New seller applications for {store} ({count} pending). Sign in to review them."
+    },
     "storeContext": "Register as a seller at {store}",
     "joinLogin": "Would you like to sell through the store? Create a personal account, or log in if you already have one. You will then return here to read the store’s terms and submit your application.",
     "reviewTerms": "The agreement accepted by the seller",

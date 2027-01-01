@@ -1,4 +1,5 @@
 import { after, NextResponse } from 'next/server'
+import { notifyRegistration } from '@/lib/engine/registration-notices'
 import { notifyRegistrationApproval } from '@/lib/communications/registration-approval'
 import { platformContext } from '@/lib/platform/context'
 import {
@@ -32,12 +33,21 @@ export async function POST(request: Request) {
     )
       return reply({ error: 'FORBIDDEN' }, 403)
     if (
-      c.action === 'mailSettings' &&
+      (c.action === 'mailSettings' || c.action === 'noticeSettings') &&
       !['owner', 'admin'].includes(ctx.active?.role ?? '')
     )
       return reply({ error: 'FORBIDDEN' }, 403)
     const result = await executeRegistration(ctx.client, c, ctx.locale)
     if (result.error) throw new Error(result.error.message)
+    if (c.action === 'apply' && result.data?.state === 'submitted') {
+      after(async () => {
+        try {
+          await notifyRegistration(c.requestId)
+        } catch {
+          console.error('Registration notice did not complete')
+        }
+      })
+    }
     if (c.action === 'review' && c.approved) {
       after(async () => {
         try {

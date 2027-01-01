@@ -36,6 +36,25 @@ for (const automatic of [false, true])
         page.getByRole('heading', { name: d.disabled, exact: true }),
       ).toBeVisible()
       await expect(page.getByLabel(d.link, { exact: true })).toHaveCount(0)
+      const notice = page.getByLabel(d.notice.autoLabel, { exact: true })
+      await expect(notice).toBeChecked()
+      await notice.uncheck()
+      const saveNotice = page.getByRole('button', {
+        name: d.notice.save,
+        exact: true,
+      })
+      await saveNotice.click()
+      await expect(saveNotice).toBeDisabled()
+      await page.reload()
+      await expect(notice).not.toBeChecked()
+      await expect(
+        page.getByLabel(all.storeMail.autoLabel, { exact: true }),
+      ).not.toBeChecked()
+      await notice.check()
+      await saveNotice.click()
+      await expect(saveNotice).toBeDisabled()
+      await page.reload()
+      await expect(notice).toBeChecked()
       if (automatic) {
         await page.getByLabel(all.storeMail.autoLabel, { exact: true }).check()
         await page

@@ -5,6 +5,7 @@
 - 2027-01-01: #655 emails the existing #670 summary for completed sales only. Keep the one-time address out of storage. Log the staff request and its reported outcome separately. Use an opt-in transport with a store cap and never retry uncertain delivery.
 
 - 2027-01-01: #638 starts immediate delivery only for a newly committed application. Preserve the exact queue destination through login and MFA without exposing application or store identifiers in links.
+  - 2027-01-02: #969 verifies registration preferences against the server response for the same store, command, value and request ID before reloading. A disabled button alone also occurs during submission.
 
 - 2027-01-01: #638 sends only the pending count and queue link to the current store profile address. Keep this default-on preference separate from seller marketing consent. An operator-enabled worker claims at most five notices per rolling hour per store. Never resend an uncertain attempt.
 

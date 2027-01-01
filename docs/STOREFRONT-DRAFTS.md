@@ -44,7 +44,9 @@ Never edit a historical row.
 Select a language, edit one or more translations and save the draft. The
 German preview shows which fields use the store's base language. On a
 phone, use the preview button to switch views. No text is automatically
-translated, generated or sent to an external service.
+translated, generated or sent to an external service. For optional
+[photo suggestions](STOREFRONT-SUGGESTIONS.md), a separate operator
+grant and explicit request are required.
 
 A missing translation uses the corresponding base-language field. Clearing
 it suppresses that fallback. Choose **Use base language** to restore it.

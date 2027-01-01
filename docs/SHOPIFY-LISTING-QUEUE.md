@@ -36,6 +36,10 @@ prices or upload images. It does not need an AI provider.
 
 - **Verified** means that Komisio read back the approved changes, preserved
   the other observed fields and checked the same ordered media again.
+  The server verifies sealed evidence before displaying completed or runnable
+  work. Refresh after another tab changes a draft or cancels an approval.
+  A stale claim before dispatch holds that row and the batch continues.
+  A lost reply stops the batch until the operator checks the outcome.
 - **Wait and retry** means Shopify throttled the request. Stop sending work
   to that store. Wait for capacity, select the unfinished items and start
   again. No task sleeps while holding a store lock. A retry accepts a prior
@@ -55,7 +59,7 @@ prices or upload images. It does not need an AI provider.
 ## Operator controls
 
 Hosted and self-hosted stores start with the queue off. Install the matching
-application and migrations through `20270101145500`. Configure reviewed
+application and migrations through `20270101150500`. Configure reviewed
 Shopify publication, the published image pilot, image sync and an explicit
 [listing language](SHOPIFY-LISTING.md#operator-controls). In a trusted
 operator session, bind a single verified tenant and check one changed row.

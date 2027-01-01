@@ -1079,8 +1079,10 @@ test('Storefront queue measures matched draft handling and isolates mixed result
       expect(cmd.tenantId).toBe(f.tenant)
       if (cmd.action === 'page') return route.continue()
       expect(fixtures.has(id)).toBe(true)
-      if (cmd.action === 'compare')
+      if (cmd.action === 'compare') {
+        expect(cmd.version).toBe(1)
         return route.fulfill({ json: { review, rows: rows(id) } })
+      }
       let state = 'approved'
       if (cmd.action === 'approve') {
         expect(cmd.review).toBe(review)
@@ -1091,13 +1093,10 @@ test('Storefront queue measures matched draft handling and isolates mixed result
         expect(cmd.action).toBe('run')
         expect(['approved', 'retry']).toContain(session.get(id))
         if (mixed) attempts.push(id)
+        // Another tab cancelled this approval. Exercise the real pre-claim response.
+        if (mixed && attempts.length === 1) return route.continue()
         if (hold) await hold
-        state =
-          mixed && attempts.length === 1
-            ? 'held'
-            : mixed && attempts.length === 2
-              ? 'retry'
-              : 'done'
+        state = mixed && attempts.length === 2 ? 'retry' : 'done'
         if (!mixed) queueOutput.add(id)
       }
       session.set(id, state)

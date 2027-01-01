@@ -1,5 +1,7 @@
 # Technical decisions
 
+- 2027-01-01: #929 checks the queue and media approval in the transaction recording intent. Verify sealed status evidence before display. A stale row before dispatch holds only that item. Compare the displayed version and require a refresh when it changes.
+
 - 2027-01-01: #929 verified that Shopify replaces both SEO fields. Preserve the unselected sibling from the last checked read and verify the pair after each edit.
 
 - 2027-01-01: #929 queues only explicit field choices for one complete saved listing and verified gallery. The approving operator starts or resumes each batch. Recheck each item separately, preserve confirmed writes and hold changed or uncertain work for review. No automatic publishing.

@@ -147,7 +147,7 @@ export type ListingEvidence = {
 }
 type ListingHooks = {
   batch?: string
-  beforeWrite?: () => Promise<void>
+  queueStep?: number
   observe?: (snapshot: ListingEvidence) => void
 }
 export async function syncShopifyListing(
@@ -173,14 +173,19 @@ export async function syncShopifyListing(
     bound: z.infer<typeof binding> | null,
     step: number | null,
     receipt: z.infer<typeof sealedBox> | null,
+    queueStep?: number,
   ) => {
-    const { data, error } = await client.rpc('shopify_listing_step', {
-      p_tenant: tenantId,
-      p_item: itemId,
-      p_binding: bound,
-      p_expected: step,
-      p_receipt: receipt,
-    })
+    const { data, error } = await client.rpc(
+      queueStep === undefined ? 'shopify_listing_step' : 'shopify_queue_intent',
+      {
+        ...(queueStep === undefined ? {} : { p_queue: queueStep }),
+        p_tenant: tenantId,
+        p_item: itemId,
+        p_binding: bound,
+        p_expected: step,
+        p_receipt: receipt,
+      },
+    )
     if (error)
       stop(
         listingErrors.includes(error.message)
@@ -227,11 +232,12 @@ export async function syncShopifyListing(
   const state: z.infer<typeof history> = step
     ? history.parse(open(purpose(step), start.receipt, env))
     : { known: {}, pending: null }
-  const record = async () => {
+  const record = async (queueStep?: number) => {
     const result = await checkpoint(
       b,
       step,
       seal(purpose(step + 1), state, env),
+      queueStep,
     )
     if (result.step !== step + 1) stop()
     step++
@@ -241,9 +247,8 @@ export async function syncShopifyListing(
     async (url, init) => {
       try {
         if (intent) {
-          await hooks?.beforeWrite?.()
           state.pending = intent
-          await record()
+          await record(hooks?.queueStep)
         } else await checkpoint(b, step, null)
       } catch (err) {
         throw new ShopifyDispatchRefused(

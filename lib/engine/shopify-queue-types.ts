@@ -48,7 +48,11 @@ export const queueCommand = z.discriminatedUnion('action', [
     after: z.guid().nullable(),
     filter: z.enum(['all', ...queueStates]),
   }),
-  z.strictObject({ action: z.literal('compare'), ...target }),
+  z.strictObject({
+    action: z.literal('compare'),
+    ...target,
+    version: z.int().positive(),
+  }),
   z.strictObject({
     action: z.literal('approve'),
     ...target,

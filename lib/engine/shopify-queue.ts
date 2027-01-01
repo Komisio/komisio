@@ -61,11 +61,23 @@ function reason(e: unknown): QueueReason {
     return 'connection'
   return 'uncertain'
 }
+export class StaleQueueClaim extends Error {}
+function purposeFor(
+  tenant: string,
+  item: string,
+  actor: string,
+  action: string,
+  step: number,
+) {
+  return ['listing-queue', tenant, item, actor, action, step].join('/')
+}
+const completion = z.object({ batch: z.uuid(), review: z.string().length(64) })
 export async function queuePage(
   client: SupabaseClient,
   tenantId: string,
   after: string | null = null,
   filter: QueueFilter = 'all',
+  env: Record<string, string | undefined> = process.env,
 ) {
   const { data, error } = await client.rpc('shopify_queue_page', {
     p_tenant: tenantId,
@@ -73,7 +85,31 @@ export async function queuePage(
     p_filter: filter,
   })
   if (error || data === null) return null
-  const rows = z.array(queueRow).max(21).parse(data)
+  const rows = z
+    .array(
+      queueRow.extend({
+        author: z.guid().optional(),
+        evidence: z.unknown().optional(),
+      }),
+    )
+    .max(21)
+    .parse(data)
+    .map(({ author, evidence, ...row }) => {
+      if (!['approved', 'retry', 'done'].includes(row.state)) return row
+      try {
+        if (!author) changed()
+        const box = open(
+          purposeFor(tenantId, row.itemId, author, row.state, row.step),
+          evidence,
+          env,
+        )
+        if (row.state === 'done') completion.parse(box)
+        else approval.parse(box)
+        return row
+      } catch {
+        return { ...row, state: 'held' as const, reason: 'uncertain' as const }
+      }
+    })
   return {
     rows: rows.slice(0, 20),
     next: rows.length > 20 ? rows[19].itemId : null,
@@ -106,7 +142,8 @@ export async function shopifyQueue(
   const { tenantId } = cmd
   if (cmd.action === 'page')
     return (
-      (await queuePage(client, tenantId, cmd.after, cmd.filter)) ?? changed()
+      (await queuePage(client, tenantId, cmd.after, cmd.filter, env)) ??
+      changed()
     )
   const { itemId } = cmd
   let step = cmd.step
@@ -125,6 +162,12 @@ export async function shopifyQueue(
       p_stamp: stamp,
       p_reason: issue,
     })
+    if (
+      error?.message === 'SHOPIFY_QUEUE_CHANGED' &&
+      cmd.action === 'run' &&
+      ['read', 'running'].includes(action)
+    )
+      throw new StaleQueueClaim()
     if (error)
       throw new Error(
         error.message.startsWith('SHOPIFY_')
@@ -139,7 +182,7 @@ export async function shopifyQueue(
   const start = header.parse(await advance('read'))
   if (start.busy) changed()
   const purpose = (action: string, n: number) =>
-    ['listing-queue', tenantId, itemId, start.actor, action, n].join('/')
+    purposeFor(tenantId, itemId, start.actor, action, n)
   if (cmd.action === 'cancel') {
     await advance('cancelled')
     return { state: 'cancelled', step }
@@ -165,6 +208,7 @@ export async function shopifyQueue(
   }
   const compare = async (batch?: string) => {
     const draft = await readStorefront(client, tenantId, itemId)
+    if (cmd.action === 'compare' && draft?.version !== cmd.version) changed()
     const language = draft?.listingLanguage
     if (
       !draft ||
@@ -276,9 +320,7 @@ export async function shopifyQueue(
         http,
         {
           batch: a.batch,
-          beforeWrite: async () => {
-            await advance('check')
-          },
+          queueStep: step,
         },
       )
     }
@@ -288,7 +330,14 @@ export async function shopifyQueue(
       Object.keys(remaining(a, after.evidence)).length
     )
       changed()
-    await advance('done')
+    await advance(
+      'done',
+      seal(
+        purpose('done', step + 1),
+        { batch: a.batch, review: after.review },
+        env,
+      ),
+    )
     return { state: 'done', step }
   } catch (e) {
     if (e instanceof Error && e.message === 'SHOPIFY_RATE_LIMITED') {

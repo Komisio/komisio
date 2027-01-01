@@ -1,4 +1,4 @@
-import { shopifyQueue } from '../../lib/engine/shopify-queue'
+import { shopifyQueue, StaleQueueClaim } from '../../lib/engine/shopify-queue'
 import * as published from '../../lib/engine/shopify-published'
 import { randomUUID } from 'node:crypto'
 import { describe, it, expect, vi, afterEach } from 'vitest'
@@ -543,7 +543,14 @@ describe('approved listing queue', () => {
     let receipt: unknown = null,
       step = 0,
       state: string | null = null
-    const flags = { throttle: 0, requests: 0, stop: false, lose: false }
+    const flags = {
+      throttle: 0,
+      requests: 0,
+      stop: false,
+      lose: false,
+      replace: false,
+      tamper: false,
+    }
     const http: typeof fetch = async (url, init) => {
       const { query } = JSON.parse(String(init?.body))
       if (query.includes('mutation') && ++flags.requests === flags.throttle)
@@ -557,6 +564,28 @@ describe('approved listing queue', () => {
     }
     const client = {
       rpc: async (name: string, args: Record<string, unknown>) => {
+        if (name === 'shopify_queue_page')
+          return {
+            data: [
+              {
+                itemId: f.target.itemId,
+                step,
+                version: 1,
+                title: 'Fixture',
+                reason: null,
+                state,
+                mine: true,
+                author: f.binding.actor,
+                evidence: flags.tamper ? null : receipt,
+              },
+            ],
+          }
+        if (name === 'shopify_queue_intent') {
+          expect(args.p_queue).toBe(step)
+          if (flags.replace)
+            return { error: { message: 'SHOPIFY_MEDIA_CHANGED' } }
+          return f.client.rpc('shopify_listing_step', args)
+        }
         if (name !== 'shopify_queue_step') return f.client.rpc(name, args)
         if (
           args.p_expected !== step ||
@@ -589,6 +618,7 @@ describe('approved listing queue', () => {
           itemId: f.target.itemId,
           step,
           action,
+          ...(action === 'compare' ? { version: 1 } : {}),
           ...extras,
         },
         f.env,
@@ -607,7 +637,19 @@ describe('approved listing queue', () => {
         ),
       })
     }
-    return { f, gallery, flags, command, approve }
+    const page = async () =>
+      shopifyQueue(
+        client,
+        {
+          tenantId: f.target.tenantId,
+          action: 'page',
+          filter: 'all',
+          after: null,
+        },
+        f.env,
+        http,
+      )
+    return { f, gallery, flags, command, approve, page }
   }
   it('requires an explicit choice on every difference and refuses a changed comparison', async () => {
     const q = queued()
@@ -708,6 +750,41 @@ describe('approved listing queue', () => {
       expect(q.f.writes).toHaveLength(0)
     },
   )
+  it('checks evidence before showing approved and verified work and strips the proof', async () => {
+    const q = queued()
+    await q.approve()
+    expect(await q.page()).toMatchObject({ rows: [{ state: 'approved' }] })
+    q.flags.tamper = true
+    expect(await q.page()).toMatchObject({ rows: [{ state: 'held' }] })
+    q.flags.tamper = false
+    await q.command('run')
+    const result = await q.page()
+    expect(result).toMatchObject({ rows: [{ state: 'done' }] })
+    expect(JSON.stringify(result)).not.toMatch(/evidence|author|receipt/)
+    q.flags.tamper = true
+    expect(await q.page()).toMatchObject({
+      rows: [{ state: 'held', reason: 'uncertain' }],
+    })
+  })
+  it('rejects a stale displayed version and identifies a pre-claim cancellation', async () => {
+    const q = queued()
+    expect(await q.command('compare', { version: 2 })).toMatchObject({
+      error: 'changed',
+    })
+    await q.approve()
+    await q.command('cancel')
+    await expect(q.command('run', { step: 1 })).rejects.toBeInstanceOf(
+      StaleQueueClaim,
+    )
+    expect(q.f.writes).toHaveLength(0)
+  })
+  it('checks the media approval together with intent, not just before comparison', async () => {
+    const q = queued()
+    await q.approve()
+    q.flags.replace = true
+    expect(await q.command('run')).toMatchObject({ state: 'held' })
+    expect(q.f.writes).toHaveLength(0)
+  })
   it('never retries a lost reply as a throttle', async () => {
     const q = queued()
     await q.approve()

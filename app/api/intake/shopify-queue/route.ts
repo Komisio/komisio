@@ -1,6 +1,6 @@
 import { platformContext } from '@/lib/platform/context'
 import { boundedJson } from '@/lib/http/bounded-json'
-import { shopifyQueue } from '@/lib/engine/shopify-queue'
+import { shopifyQueue, StaleQueueClaim } from '@/lib/engine/shopify-queue'
 import { queueCommand } from '@/lib/engine/shopify-queue-types'
 
 export async function POST(request: Request) {
@@ -36,7 +36,9 @@ export async function POST(request: Request) {
     if (result.data.tenantId !== ctx.active.id)
       return reply({ error: 'TENANT_CHANGED' }, 409)
     return reply(await shopifyQueue(ctx.client, result.data, process.env))
-  } catch {
+  } catch (e) {
+    if (e instanceof StaleQueueClaim)
+      return reply({ state: 'held', reason: 'changed' })
     return reply({ error: 'changed' }, 409)
   }
 }

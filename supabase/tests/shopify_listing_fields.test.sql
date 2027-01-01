@@ -65,6 +65,39 @@ select is(storefront_draft(pg_temp.t(),pg_temp.i())->>'listingLanguage','de','pr
 select is(pg_temp.step()->>'step','0','starts without acknowledged fields');
 select is(pg_temp.step()#>>'{binding,product}','gid://shopify/Product/1','successful listing only');
 select is(pg_temp.step()#>>'{proof,step}','1','proof supplied to engine');
+savepoint queue_dispatch;
+reset role;
+update komisio_private.storefront_pilots set queue_enabled=true where tenant_id=pg_temp.t();
+insert into komisio_private.shopify_published_pilots(tenant_id) values(pg_temp.t());
+set local role authenticated;
+select save_storefront_draft(pg_temp.t(),pg_temp.i(),gen_random_uuid(),1,2,'{"de":{"description":"Blau"}}',(storefront_draft(pg_temp.t(),pg_temp.i())->>'activation')::uuid);
+select set_config('test.binding',pg_temp.ctx()::text,true);
+select set_config('test.request',gen_random_uuid()::text,true);
+select pg_temp.approve();
+select set_config('test.box','{"iv":"a","tag":"b","data":"c"}',true);
+select shopify_queue_step(pg_temp.t(),pg_temp.i(),0,'approved',jsonb_build_object(
+ 'activation',storefront_draft(pg_temp.t(),pg_temp.i())->'activation','version',2,'gallery',2,'language','de',
+ 'mediaStep',0,'approvalId',current_setting('test.request')),current_setting('test.box')::jsonb,null);
+select shopify_queue_step(pg_temp.t(),pg_temp.i(),1,'running',null,current_setting('test.box')::jsonb,null);
+create function pg_temp.dispatch(n int) returns jsonb language sql as $$
+ select shopify_queue_intent(pg_temp.t(),pg_temp.i(),pg_temp.step()->'binding',0,current_setting('test.box')::jsonb,n)
+$$;
+select throws_like($$select pg_temp.dispatch(1)$$,'%SHOPIFY_QUEUE_CHANGED%','queue claim must match at dispatch');
+select throws_like($$select shopify_queue_step(pg_temp.t(),pg_temp.i(),2,'done',null,null,null)$$,'%INVALID_INPUT%','completion needs evidence');
+savepoint before_media;
+select set_config('test.binding',pg_temp.ctx()::text,true);
+select set_config('test.request',gen_random_uuid()::text,true);
+select pg_temp.approve();
+select throws_like($$select pg_temp.dispatch(2)$$,'%SHOPIFY_MEDIA_CHANGED%','replaced image approval stops listing intent');
+select is(pg_temp.step()->>'step','0','no unsubmitted intent after media replacement');
+rollback to before_media;
+select shopify_published_step(pg_temp.t(),pg_temp.i(),'gid://shopify/Product/1',current_setting('test.control'),current_setting('test.rev'),
+ current_setting('test.request')::uuid,0,current_setting('test.box')::jsonb);
+select throws_like($$select pg_temp.dispatch(2)$$,'%SHOPIFY_MEDIA_BUSY%','concurrent media job stops listing intent');
+rollback to before_media;
+select is(pg_temp.dispatch(2)->>'step','1','matched approval and queue record one intent');
+select throws_like($$select pg_temp.dispatch(2)$$,'%SHOPIFY_LISTING_CHANGED%','the same intent cannot be repeated');
+rollback to queue_dispatch;
 savepoint ambiguous;
 reset role;
 insert into public.shopify_product_outcomes(tenant_id,export_id,status,product_gid,variant_gid,created_by)

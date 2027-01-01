@@ -103,6 +103,7 @@ export function ShopifyQueue({
         action,
         itemId: row.itemId,
         step: row.step,
+        ...(action === 'compare' ? { version: row.version } : {}),
         ...(action === 'approve'
           ? { choices, review: review?.data.review }
           : {}),
@@ -112,7 +113,8 @@ export function ShopifyQueue({
         setIssue(
           (row.title ?? row.itemId.slice(0, 8)) +
             ' · ' +
-            (d[key] ?? d.uncertain),
+            (d[key] ?? d.uncertain) +
+            (key === 'changed' ? ' · ' + d.refresh : ''),
         )
       } else if (action === 'compare')
         setReview({ id: row.itemId, data: result })

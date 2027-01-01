@@ -5097,6 +5097,14 @@
     "previousCategory": "Texto de categoría anterior: {name}"
   },
   "selfRegistration": {
+    "notice": {
+      "autoTitle": "Avisos a la tienda",
+      "autoLabel": "Enviar un correo a la tienda cuando lleguen solicitudes de vendedores",
+      "autoHint": "Enviamos el número de solicitudes pendientes a la dirección del perfil de la tienda. Tras cinco correos en una hora, agrupamos las nuevas solicitudes en el siguiente correo.",
+      "save": "Guardar avisos",
+      "subject": "Nuevas solicitudes de vendedores",
+      "body": "{store} tiene nuevas solicitudes de vendedores. Hay {count} pendientes de revisión. Inicia sesión para revisarlas."
+    },
     "storeContext": "Regístrate como vendedor en {store}",
     "joinLogin": "¿Quieres vender a través de la tienda? Crea una cuenta personal o inicia sesión si ya tienes una. Después volverás aquí para leer las condiciones de la tienda y enviar tu solicitud.",
     "reviewTerms": "El acuerdo aceptado por el vendedor",

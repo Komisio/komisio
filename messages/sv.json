@@ -5091,6 +5091,14 @@
     "previousCategory": "Tidigare kategoritext: {name}"
   },
   "selfRegistration": {
+    "notice": {
+      "autoTitle": "Mejl till butiken",
+      "autoLabel": "Mejla butiken vid nya säljaransökningar",
+      "autoHint": "Mejlet går till adressen i butiksprofilen och visar hur många ansökningar som väntar. Vi skickar högst fem mejl per timme och samlar sedan nya ansökningar i nästa mejl.",
+      "save": "Spara aviseringar",
+      "subject": "Nya säljaransökningar att granska",
+      "body": "{store} har nya säljaransökningar. Antal som väntar på granskning är {count}. Logga in för att granska dem."
+    },
     "storeContext": "Registrera dig som säljare hos {store}",
     "joinLogin": "Vill du sälja genom butiken? Skapa ett personligt konto eller logga in om du redan har ett. Därefter kommer du tillbaka hit för att läsa butikens villkor och skicka din ansökan.",
     "reviewTerms": "Avtalet säljaren godkände",

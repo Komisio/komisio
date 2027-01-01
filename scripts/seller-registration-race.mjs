@@ -36,6 +36,31 @@ export async function raceSellerRegistration({ setup, connectionString }) {
       "select publish_seller_agreement($1,$2,null,'Synthetic agreement','Synthetic text','en',true)",
       [tenant, agreement],
     )
+    const worker = randomUUID()
+    await setup.query(
+      'insert into auth.users(id,email_confirmed_at) values($1,now())',
+      [worker],
+    )
+    await setup.query(
+      'select komisio_private.configure_registration_notices($1,true)',
+      [worker],
+    )
+    await clients[0].query('select publish_store_profile($1,$2,null,$3)', [
+      tenant,
+      randomUUID(),
+      {
+        address: { street: '', postalCode: '', city: '' },
+        contact: {
+          email: [owner, 'example.test'].join('@'),
+          phone: '',
+          website: '',
+        },
+        openingHours: [],
+        accepts: '',
+        concept: '',
+        language: 'en',
+      },
+    ])
     const link = randomUUID()
     await clients[0].query(
       "select set_seller_registration($1,$2,null,'enable')",
@@ -70,6 +95,19 @@ export async function raceSellerRegistration({ setup, connectionString }) {
       'simultaneous submissions produce one pending application',
     )
     const application = applications[0].id
+    for (const c of clients) await as(c, worker)
+    const notices = await Promise.all(
+      clients.map((c) =>
+        c.query('select claim_registration_notice($1) as notice', [
+          application,
+        ]),
+      ),
+    )
+    assert.equal(notices.filter((r) => r.rows[0].notice !== null).length, 1)
+    await setup.query(
+      'select komisio_private.configure_registration_notices($1,false)',
+      [worker],
+    )
     for (const c of clients) await as(c, owner)
     // A normal staff registration commits while approval is waiting for the tenant.
     await clients[0].query('begin')

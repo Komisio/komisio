@@ -1,4 +1,8 @@
 import { after } from 'next/server'
+import { notifyRegistration } from '../../lib/engine/registration-notices'
+vi.mock('../../lib/engine/registration-notices', () => ({
+  notifyRegistration: vi.fn(),
+}))
 import { notifyRegistrationApproval } from '../../lib/communications/registration-approval'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { platformContext } from '../../lib/platform/context'
@@ -145,7 +149,10 @@ it.each([false, true])(
   },
 )
 it('captures the application language from the verified server context', async () => {
-  rpc.mockResolvedValue({ data: { state: 'submitted' }, error: null })
+  rpc.mockResolvedValue({
+    data: { state: 'submitted', created: true },
+    error: null,
+  })
   const response = await POST(
     commandRequest({
       action: 'apply',
@@ -159,9 +166,53 @@ it('captures the application language from the verified server context', async (
     }),
   )
   expect(response.status).toBe(200)
+  expect(await response.json()).toEqual({ data: { state: 'submitted' } })
   expect(rpc).toHaveBeenCalledWith(
-    'submit_seller_registration_in_language',
+    'submit_seller_registration_with_result',
     expect.objectContaining({ p_locale: 'dk' }),
   )
-  expect(after).not.toHaveBeenCalled()
+  expect(after).toHaveBeenCalledTimes(1)
+  expect(notifyRegistration).not.toHaveBeenCalled()
+  await (vi.mocked(after).mock.calls[0][0] as () => Promise<void>)()
+  expect(notifyRegistration).toHaveBeenCalledWith(id)
+})
+it.each(['existing', 'error', 'submitted'])(
+  'does not notify the store for %s',
+  async (state) => {
+    rpc.mockResolvedValue({
+      data: { state, created: false },
+      error: state === 'error' ? { message: 'REGISTRATION_DISABLED' } : null,
+    })
+    await POST(
+      commandRequest({
+        action: 'apply',
+        token: 'a'.repeat(64),
+        requestId: id,
+        name: 'Synthetic',
+        phone: '000',
+        agreementId: id,
+        translationId: null,
+        accepted: true,
+      }),
+    )
+    expect(after).not.toHaveBeenCalled()
+  },
+)
+it('prevents staff from changing registration notices', async () => {
+  vi.mocked(platformContext).mockResolvedValue({
+    client: { rpc },
+    mfaRequired: false,
+    active: { id, role: 'staff' },
+  } as unknown as NonNullable<Awaited<ReturnType<typeof platformContext>>>)
+  const response = await POST(
+    commandRequest({
+      action: 'noticeSettings',
+      tenantId: id,
+      requestId: id,
+      expected: null,
+      enabled: false,
+    }),
+  )
+  expect(response.status).toBe(403)
+  expect(rpc).not.toHaveBeenCalled()
 })

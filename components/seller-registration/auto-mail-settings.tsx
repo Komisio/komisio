@@ -6,11 +6,13 @@ import type { Dictionary } from '@/lib/i18n'
 
 export function AutoMailSettings({
   tenantId,
+  action,
   current,
   canEdit,
   d,
 }: {
   tenantId: string
+  action: 'mailSettings' | 'noticeSettings'
   current: { id: string | null; enabled: boolean }
   canEdit: boolean
   d: Dictionary
@@ -18,17 +20,18 @@ export function AutoMailSettings({
   const [enabled, setEnabled] = useState(current.enabled)
   const command = useRegistrationCommand(d.selfRegistration),
     router = useRouter(),
-    t = d.storeMail
+    t = action === 'noticeSettings' ? d.selfRegistration.notice : d.storeMail
+  const hintId = action + '-hint'
   return (
     <section className="card registration-settings">
       <h2>{t.autoTitle}</h2>
-      <p id="auto-mail-hint">{t.autoHint}</p>
+      <p id={hintId}>{t.autoHint}</p>
       <form
         onSubmit={async (e) => {
           e.preventDefault()
           if (
             await command.send({
-              action: 'mailSettings',
+              action,
               tenantId,
               requestId: crypto.randomUUID(),
               expected: current.id,
@@ -43,7 +46,7 @@ export function AutoMailSettings({
             type="checkbox"
             checked={enabled}
             disabled={!canEdit || command.locked}
-            aria-describedby="auto-mail-hint"
+            aria-describedby={hintId}
             onChange={(e) => setEnabled(e.target.checked)}
           />
           {t.autoLabel}

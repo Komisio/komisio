@@ -5091,6 +5091,14 @@
     "previousCategory": "Testo precedente della categoria: {name}"
   },
   "selfRegistration": {
+    "notice": {
+      "autoTitle": "Avvisi al negozio",
+      "autoLabel": "Avvisa il negozio via email quando arrivano nuove richieste dei venditori",
+      "autoHint": "Inviamo il numero di richieste in attesa all’indirizzo del profilo del negozio. Dopo cinque email in un’ora, raggruppiamo le nuove richieste nell’email successiva.",
+      "save": "Salva avvisi",
+      "subject": "Nuove richieste dei venditori da esaminare",
+      "body": "{store} ha ricevuto nuove richieste dai venditori. Le richieste in attesa sono {count}. Accedi per esaminarle."
+    },
     "storeContext": "Registrati come venditore presso {store}",
     "joinLogin": "Vuoi vendere tramite il negozio? Crea un account personale oppure accedi se ne hai già uno. Poi tornerai qui per leggere le condizioni del negozio e inviare la tua richiesta.",
     "reviewTerms": "L'accordo accettato dal venditore",

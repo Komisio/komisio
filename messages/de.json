@@ -5097,6 +5097,14 @@
     "previousCategory": "Bisheriger Kategorietext: {name}"
   },
   "selfRegistration": {
+    "notice": {
+      "autoTitle": "Benachrichtigungen für das Geschäft",
+      "autoLabel": "Das Geschäft bei neuen Verkaufsanfragen per E-Mail informieren",
+      "autoHint": "Wir senden die Anzahl offener Anfragen an die Adresse im Geschäftsprofil. Nach fünf E-Mails in einer Stunde fassen wir neue Anfragen in der nächsten E-Mail zusammen.",
+      "save": "Benachrichtigungen speichern",
+      "subject": "Neue Verkaufsanfragen zur Prüfung",
+      "body": "Für {store} liegen neue Verkaufsanfragen vor. Aktuell warten {count} auf Prüfung. Bitte melden Sie sich an, um die Anfragen zu prüfen."
+    },
     "storeContext": "Als Verkäufer bei {store} registrieren",
     "joinLogin": "Möchtest du über das Geschäft verkaufen? Erstelle ein persönliches Konto oder melde dich an, wenn du bereits eines hast. Danach kehrst du hierher zurück, um die Bedingungen des Geschäfts zu lesen und deinen Antrag zu senden.",
     "reviewTerms": "Die vom Verkäufer akzeptierte Vereinbarung",

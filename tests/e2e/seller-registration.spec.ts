@@ -36,6 +36,25 @@ for (const automatic of [false, true])
         page.getByRole('heading', { name: d.disabled, exact: true }),
       ).toBeVisible()
       await expect(page.getByLabel(d.link, { exact: true })).toHaveCount(0)
+      const notice = page.getByLabel(d.notice.autoLabel, { exact: true })
+      await expect(notice).toBeChecked()
+      await notice.uncheck()
+      const saveNotice = page.getByRole('button', {
+        name: d.notice.save,
+        exact: true,
+      })
+      await saveNotice.click()
+      await expect(saveNotice).toBeDisabled()
+      await page.reload()
+      await expect(notice).not.toBeChecked()
+      await expect(
+        page.getByLabel(all.storeMail.autoLabel, { exact: true }),
+      ).not.toBeChecked()
+      await notice.check()
+      await saveNotice.click()
+      await expect(saveNotice).toBeDisabled()
+      await page.reload()
+      await expect(notice).toBeChecked()
       if (automatic) {
         await page.getByLabel(all.storeMail.autoLabel, { exact: true }).check()
         await page
@@ -243,6 +262,8 @@ for (const automatic of [false, true])
       ).toHaveAccessibleName(`${d.queue} (1)`)
       await expect(followUp).toContainText('1')
       await page.locator('main a[href="/intake/sellers/registrations"]').click()
+      await expect(page).toHaveURL(/\/intake\/sellers\/registrations$/)
+      await page.goto('/auth/landing?next=%2Fintake%2Fsellers%2Fregistrations')
       await expect(page).toHaveURL(/\/intake\/sellers\/registrations$/)
       await page.goto('/menu')
       const queueLink = page.locator(
@@ -526,4 +547,13 @@ test('anonymous store context is plain text, revocable and never supplied by the
     await visitor.close()
     await f.close()
   }
+})
+
+test('a signed-out notice reader keeps the exact queue destination', async ({
+  page,
+}) => {
+  await page.goto('/auth/landing?next=%2Fintake%2Fsellers%2Fregistrations')
+  await expect(page).toHaveURL(
+    /\/login\?next=%2Fintake%2Fsellers%2Fregistrations$/,
+  )
 })

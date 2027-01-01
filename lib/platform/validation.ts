@@ -66,6 +66,7 @@ export function safeNext(value: string | null | undefined): string {
     if (!target || target.startsWith('/update-password')) return '/'
     return `/update-password?next=${encodeURIComponent(safeNext(target))}`
   }
+  if (value === '/intake/sellers/registrations') return value
   if (value === '/account' || value === '/seller' || value === '/intake/open')
     return value
   // Exact same-application label destinations only; no arbitrary query or redirect.

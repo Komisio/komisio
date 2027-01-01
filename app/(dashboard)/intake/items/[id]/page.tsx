@@ -29,7 +29,9 @@ import { ActorSignature } from '@/components/intake/actor-signature'
 import { notFound } from 'next/navigation'
 import { z } from 'zod'
 import { requirePlatform } from '@/lib/platform/context'
-import { dictionary } from '@/lib/i18n'
+import { dictionary, localeNames } from '@/lib/i18n'
+import { readStorefront } from '@/lib/engine/storefront'
+import { StorefrontEditor } from '@/components/intake/storefront-editor'
 import { EventTime } from '@/components/ui/event-time'
 import { readStoreCurrency } from '@/lib/engine/money'
 import { readItem, formatOre } from '@/lib/engine/items'
@@ -112,7 +114,12 @@ export default async function Item({
   // Transfer targets: other stores in the chain where this person is owner or admin,
   // for a consignment item whose period has not ended. SQL rechecks everything.
   const manages = active.role === 'owner' || active.role === 'admin'
-  const chain = manages ? await readChainOverview(ctx.client, active.id) : null
+  const [chain, storefront] = await Promise.all([
+    manages ? readChainOverview(ctx.client, active.id) : null,
+    manages && !ctx.support
+      ? readStorefront(ctx.client, active.id, item.id)
+      : null,
+  ])
   const transferTargets =
     chain?.stores.filter(
       (s) => s.id !== active.id && (s.role === 'owner' || s.role === 'admin'),
@@ -281,6 +288,20 @@ export default async function Item({
               intake={all.intake}
             />
           </>
+        }
+        storefront={
+          storefront && (
+            <StorefrontEditor
+              key={[active.id, item.id, ctx.user.id].join('/')}
+              tenantId={active.id}
+              itemId={item.id}
+              locale={ctx.locale}
+              initial={storefront}
+              languages={localeNames}
+              d={all.storefront}
+              german={dictionary('de').storefront}
+            />
+          )
         }
         photos={
           <>

@@ -1,5 +1,9 @@
 # Technical decisions
 
+- 2027-01-01: #926 binds storefront saves to one activation, including the fallback language. A pause and restart invalidates old editors even when the item and gallery have not changed. Count text limits in Unicode code points.
+
+- 2026-12-31: #926 keeps opt-in storefront drafts separate from item facts. Owners and admins save versioned language patches. Omission keeps the previous value, null suppresses fallback and explicit inheritance restores it. Only current item photos may receive alt text. No publication.
+
 - 2026-12-31: #925 binds the first managed gallery to the media fingerprints at activation or a verified operator pin. Only a fresh review after explicit reconciliation can acknowledge intervening manual edits or abandon confirmed missing work.
 
 - 2026-12-31: #925 edits published Shopify galleries only on explicit opt-in. Match verified media receipts and a fresh review. Keep a working cover until replacements are ready, preserve manual media and require exact confirmation per detached link. Never delete files or update stock or prices.

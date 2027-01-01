@@ -81,11 +81,17 @@ export function StorefrontEditor({
   useUnsavedChanges(dirty ? d.leave : null)
   const changedGallery =
     initial.galleryRevision !== saved.galleryRevision ||
-    initial.fallback !== saved.fallback
+    initial.fallback !== saved.fallback ||
+    initial.activation !== saved.activation
   const newer =
     initial.version > saved.version ||
     (initial.version === saved.version && changedGallery)
-  if (!dirty && newer) setSaved(initial)
+  if (!dirty && newer) {
+    setSaved(initial)
+    setInputs({})
+    setStatus('idle')
+    setRetryId(null)
+  }
   const conflict = status === 'conflict' || newer || changedGallery
   const blocked =
     conflict ||
@@ -119,6 +125,7 @@ export function StorefrontEditor({
         body: JSON.stringify({
           tenantId,
           itemId,
+          activation: saved.activation,
           expected: saved.version,
           gallery: saved.galleryRevision,
           requestId,
@@ -166,7 +173,6 @@ export function StorefrontEditor({
       lang: language === 'dk' ? 'da' : language,
       value,
       placeholder: inherited ? asText(base) : undefined,
-      maxLength: maxLength(key),
       readOnly: blocked,
       'aria-invalid': current !== undefined && !validField(key, current),
       onChange: (
@@ -179,9 +185,9 @@ export function StorefrontEditor({
           <label htmlFor={attrs.id}>{label}</label>
           {(key === 'description' ||
             key.startsWith('seo') ||
-            value.length > maxLength(key) * 0.8) && (
+            [...value].length > maxLength(key) * 0.8) && (
             <small>
-              {value.length} / {attrs.maxLength}
+              {[...value].length} / {maxLength(key)}
             </small>
           )}
         </div>
@@ -194,7 +200,7 @@ export function StorefrontEditor({
         {attrs['aria-invalid'] && (
           <small className="sf-error">{d.invalid}</small>
         )}
-        {base && (
+        {(base || (language !== fallback && current === null)) && (
           <div className="sf-row sf-help">
             {inherited ? (
               <small>

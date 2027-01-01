@@ -10,9 +10,10 @@ export async function readStorefront(
     p_tenant: tenantId,
     p_item: itemId,
   })
-  if (error?.code === 'PGRST202') return null
-  if (error) throw new Error('STOREFRONT_UNAVAILABLE')
-  return data === null ? null : storefrontState.parse(data)
+  if (error || data == null) return null
+  // An incompatible optional draft must not prevent access to the item.
+  const parsed = storefrontState.safeParse(data)
+  return parsed.success ? parsed.data : null
 }
 
 export async function saveStorefront(client: SupabaseClient, input: unknown) {
@@ -23,6 +24,7 @@ export async function saveStorefront(client: SupabaseClient, input: unknown) {
     p_request: c.requestId,
     p_expected: c.expected,
     p_gallery: c.gallery,
+    p_activation: c.activation,
     p_changes: c.changes,
   })
   if (error || data !== c.expected + 1) {

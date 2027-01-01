@@ -14,8 +14,11 @@ select set_config('test.photo',gen_random_uuid()::text,true);
 create function pg_temp.t() returns uuid language sql as $$select current_setting('test.tenant')::uuid$$;
 create function pg_temp.i() returns uuid language sql as $$select current_setting('test.item')::uuid$$;
 create function pg_temp.read_draft() returns jsonb language sql as $$select storefront_draft(pg_temp.t(),pg_temp.i())$$;
+create function pg_temp.save(uuid,uuid,uuid,integer,integer,jsonb) returns integer language sql as $$
+ select public.save_storefront_draft($1,$2,$3,$4,$5,$6,(public.storefront_draft($1,$2)->>'activation')::uuid)
+$$;
 create function pg_temp.write_draft(n int,changes jsonb) returns integer language sql as $$
- select save_storefront_draft(pg_temp.t(),pg_temp.i(),gen_random_uuid(),n,0,changes)
+ select pg_temp.save(pg_temp.t(),pg_temp.i(),gen_random_uuid(),n,0,changes)
 $$;
 select publish_store_policy(pg_temp.t(),gen_random_uuid(),null,(current_store_policy(pg_temp.t())->'policy')||'{"vatModeConsignmentPrivate":"consignment_margin","vatModeStoreOwned":"store_full"}');
 select accept_item(pg_temp.t(),pg_temp.i(),'purchase',register_purchase(pg_temp.t(),gen_random_uuid(),'Synthetic',15000,'Fixture',true),null,25000);
@@ -44,10 +47,10 @@ set local role authenticated;
 select is(pg_temp.read_draft()->>'version','0','no implicit copy of internal content');
 select is(pg_temp.read_draft()->'documents','{}'::jsonb,'empty public document');
 select is(storefront_draft(current_setting('test.second')::uuid,pg_temp.i()),null::jsonb,'same owner cannot read across stores');
-select throws_like($$select save_storefront_draft(current_setting('test.second')::uuid,pg_temp.i(),gen_random_uuid(),0,0,'{"sv":{"title":"A"}}')$$,'%FORBIDDEN%','same owner cannot write across stores');
-select is(save_storefront_draft(pg_temp.t(),pg_temp.i(),current_setting('test.request')::uuid,0,0,'{"sv":{"title":"A","tags":["B"]}}'),1,'first version');
-select is(save_storefront_draft(pg_temp.t(),pg_temp.i(),current_setting('test.request')::uuid,0,0,'{"sv":{"title":"A","tags":["B"]}}'),1,'same request is idempotent');
-select throws_like($$select save_storefront_draft(pg_temp.t(),pg_temp.i(),current_setting('test.request')::uuid,0,0,'{"sv":{"title":"C"}}')$$,'%REQUEST_CONFLICT%','request cannot change');
+select throws_like($$select pg_temp.save(current_setting('test.second')::uuid,pg_temp.i(),gen_random_uuid(),0,0,'{"sv":{"title":"A"}}')$$,'%FORBIDDEN%','same owner cannot write across stores');
+select is(pg_temp.save(pg_temp.t(),pg_temp.i(),current_setting('test.request')::uuid,0,0,'{"sv":{"title":"A","tags":["B"]}}'),1,'first version');
+select is(pg_temp.save(pg_temp.t(),pg_temp.i(),current_setting('test.request')::uuid,0,0,'{"sv":{"title":"A","tags":["B"]}}'),1,'same request is idempotent');
+select throws_like($$select pg_temp.save(pg_temp.t(),pg_temp.i(),current_setting('test.request')::uuid,0,0,'{"sv":{"title":"C"}}')$$,'%REQUEST_CONFLICT%','request cannot change');
 select throws_like($$select pg_temp.write_draft(0,'{"de":{"title":"A"}}')$$,'%STOREFRONT_CHANGED%','stale writer rejected');
 select is(pg_temp.write_draft(1,'{"de":{"title":null,"description":"Mehrzeilig\nText"},"sv":{"brand":"B"}}'),2,'atomic multilingual update');
 select is(pg_temp.read_draft()#>'{documents,de,title}','null'::jsonb,'cleared is explicit');
@@ -59,9 +62,23 @@ from (values ('{}'),('{"unknown":{"title":"A"}}'),('{"de":{"price":9}}'),('{"de"
  ('{"de":{"title":"a\nb"}}'),('{"de":{"title":"   "}}'),('{"de":{"tags":["a","a"]}}'),('{"de":{"tags":[2]}}'),
  ('{"de":{"tags":true}}'),('{"de":{"description":"\u202e"}}'),('{"de":{"title":{"inherit":false}}}'),
  ('{"de":{"seoTitle":"'||repeat('x',71)||'"}}'),('{"de":{"alt:'||gen_random_uuid()||'":"Invalid"}}')) inputs(v);
+savepoint reactivated;
+select is(pg_temp.write_draft(3,jsonb_build_object('de',jsonb_build_object('seoTitle',repeat(chr(128512),70)))),4,'code points count once');
+select set_config('test.previous',pg_temp.read_draft()->>'activation',true);
+reset role;
+update komisio_private.storefront_pilots set fallback='en' where tenant_id=pg_temp.t();
+set local role authenticated;
+select throws_like($$select save_storefront_draft(pg_temp.t(),pg_temp.i(),gen_random_uuid(),4,0,'{"de":{"title":"A"}}',current_setting('test.previous')::uuid)$$,'%STOREFRONT_CHANGED%','changed fallback invalidates client');
+reset role;
+delete from komisio_private.storefront_pilots where tenant_id=pg_temp.t();
+insert into komisio_private.storefront_pilots(tenant_id) values(pg_temp.t());
+set local role authenticated;
+select throws_like($$select save_storefront_draft(pg_temp.t(),pg_temp.i(),gen_random_uuid(),4,0,'{"de":{"title":"A"}}',current_setting('test.previous')::uuid)$$,'%STOREFRONT_CHANGED%','restart invalidates client even with same fallback');
+select throws_like($$select komisio_private.save_storefront_draft(pg_temp.t(),pg_temp.i(),gen_random_uuid(),4,0,'{}')$$,'%permission denied%','previous writer private');
+rollback to reactivated;
 select change_item_photo(pg_temp.t(),gen_random_uuid(),pg_temp.i(),0,'add',current_setting('test.photo')::uuid);
 select throws_like($$select pg_temp.write_draft(3,'{"sv":{"title":"C"}}')$$,'%STOREFRONT_CHANGED%','stale photo set');
-select is(save_storefront_draft(pg_temp.t(),pg_temp.i(),gen_random_uuid(),3,1,jsonb_build_object('de',jsonb_build_object('alt:'||current_setting('test.photo'),'Foto'))),4,'current photo accepts localized alt');
+select is(pg_temp.save(pg_temp.t(),pg_temp.i(),gen_random_uuid(),3,1,jsonb_build_object('de',jsonb_build_object('alt:'||current_setting('test.photo'),'Foto'))),4,'current photo accepts localized alt');
 select is(pg_temp.read_draft()#>>array['documents','de','alt:'||current_setting('test.photo')],'Foto','alt round trip');
 select change_item_photo(pg_temp.t(),gen_random_uuid(),pg_temp.i(),1,'remove',current_setting('test.photo')::uuid);
 select ok(not ((pg_temp.read_draft()#>'{documents,de}')?('alt:'||current_setting('test.photo'))),'removed image is no longer in working draft');
@@ -71,7 +88,7 @@ select throws_like($$select pg_temp.write_draft(4,'{"de":{"title":"A"}}')$$,'%FO
 reset role;
 update public.tenant_members set role='admin' where tenant_id=pg_temp.t() and user_id=current_setting('test.other')::uuid;
 set local role authenticated;
-select is(save_storefront_draft(pg_temp.t(),pg_temp.i(),gen_random_uuid(),4,2,'{"de":{"title":"Mantel"}}'),5,'admin may save');
+select is(pg_temp.save(pg_temp.t(),pg_temp.i(),gen_random_uuid(),4,2,'{"de":{"title":"Mantel"}}'),5,'admin may save');
 reset role;
 select is((select to_jsonb(i) from public.items i where tenant_id=pg_temp.t() and id=pg_temp.i()),(select row_data from original),'original item and terms remain unchanged');
 select is(pg_temp.reference_data(),current_setting('test.evidence')::jsonb,'no changes to prices, agreements, POS or exports');

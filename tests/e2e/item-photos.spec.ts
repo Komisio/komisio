@@ -559,6 +559,12 @@ test('Storefront drafts isolate public copy across desktop and mobile edits', as
     await expect(preview).toContainText('Ullkappa')
     await language.selectOption('de')
     await expect(title).toHaveAttribute('placeholder', 'Ullkappa')
+    const material = editor.getByLabel(copy.material, { exact: true })
+    await material.fill('x')
+    await material.fill('')
+    await editor
+      .getByRole('button', { name: copy.inherit + ' · ' + copy.material })
+      .click()
     await title.fill('Wollmantel')
     await editor
       .getByLabel(copy.alt + ' 1', { exact: true })
@@ -599,6 +605,17 @@ test('Storefront drafts isolate public copy across desktop and mobile edits', as
     ).toBeVisible()
     await expect(preview).toContainText('Wollmantel')
     await expect(preview).not.toContainText('Synthetic')
+    const clean = await page.context().newPage()
+    await clean.goto(address)
+    const second = clean.getByRole('region', {
+      name: copy.heading,
+      exact: true,
+    })
+    const secondTitle = second.getByLabel(copy.title, { exact: true })
+    const secondLang = second.getByRole('combobox', { name: copy.language })
+    await secondLang.selectOption('de')
+    await secondTitle.fill('Edited')
+    await secondTitle.fill('Wollmantel')
     const other = await page.context().newPage()
     await other.setViewportSize(phone)
     await other.goto(address)
@@ -632,6 +649,27 @@ test('Storefront drafts isolate public copy across desktop and mobile edits', as
     ).toBe(true)
     await mobile.getByRole('button', { name: copy.save, exact: true }).click()
     await expect(mobile.getByRole('status')).toContainText(copy.saved)
+    // An in-place refresh must not restore the reverted edit over a newer mobile save.
+    await clean.getByRole('tab', { name: d.itemPhotos.title + ' (1)' }).click()
+    const pictures = clean.getByRole('region', {
+      name: d.itemPhotos.title,
+      exact: true,
+    })
+    await pictures
+      .getByLabel(d.itemPhotos.add)
+      .setInputFiles({ name: 'second.png', mimeType: 'image/png', buffer })
+    await expect(
+      clean.getByRole('tab', { name: d.itemPhotos.title + ' (2)' }),
+    ).toBeVisible()
+    await clean.getByRole('tab', { name: copy.tab, exact: true }).click()
+    await expect(secondTitle).toHaveValue('Wollmantel in Blau')
+    await second.getByLabel(copy.material, { exact: true }).fill('Wolle')
+    await second.getByRole('button', { name: copy.save, exact: true }).click()
+    await expect(second.getByRole('status')).toContainText(copy.saved)
+    await clean.reload()
+    await secondLang.selectOption('de')
+    await expect(secondTitle).toHaveValue('Wollmantel in Blau')
+    await clean.close()
     await title.fill('Osparad text')
     await save.click()
     await expect(editor.getByRole('alert')).toHaveText(copy.conflict)

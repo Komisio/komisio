@@ -17,7 +17,9 @@ import { locales } from '../../lib/i18n'
 const tenantId = randomUUID(),
   itemId = randomUUID(),
   photo = randomUUID()
+const activation = randomUUID()
 const command = {
+  activation,
   tenantId,
   itemId,
   requestId: randomUUID(),
@@ -26,6 +28,7 @@ const command = {
   changes: { de: { title: 'Kleid' } },
 }
 const state = {
+  activation,
   version: 4,
   galleryRevision: 2,
   documents: {},
@@ -80,6 +83,20 @@ describe('Storefront translations', () => {
     expect(fieldValue('tags', 'blue, wool')).toEqual(['blue', 'wool'])
     expect(fieldValue('title', '  ')).toBeNull()
   })
+  it('counts supplementary code points once and isolates incompatible drafts', async () => {
+    const documents = {
+      de: { seoTitle: '😀'.repeat(70), tags: ['😀'.repeat(60)] },
+    }
+    expect(storefrontState.parse({ ...state, documents }).documents).toEqual(
+      documents,
+    )
+    expect(validField('seoTitle', '😀'.repeat(71))).toBe(false)
+    expect(validField('tags', ['😀'.repeat(61)])).toBe(false)
+    const client = {
+      rpc: async () => ({ data: { ...state, activation: null } }),
+    } as unknown as SupabaseClient
+    expect(await readStorefront(client, tenantId, itemId)).toBeNull()
+  })
   it('validates length limits and plain text', () => {
     for (const [key, n] of Object.entries(fieldLimits)) {
       if (key === 'tags') continue
@@ -128,6 +145,7 @@ describe('Storefront translations', () => {
       p_tenant: tenantId,
       p_item: itemId,
       p_request: command.requestId,
+      p_activation: activation,
       p_expected: 4,
       p_gallery: 2,
       p_changes: command.changes,

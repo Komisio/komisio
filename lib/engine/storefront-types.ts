@@ -40,13 +40,19 @@ const text = z
       !/[<>\p{Cc}\u202a-\u202e\u2066-\u2069]/u.test(value.replaceAll('\n', '')),
   )
 const tags = z
-  .array(text.max(60).refine((v) => !/[,\n]/.test(v)))
+  .array(
+    text.refine((v) => [...v].length <= 60).refine((v) => !/[,\n]/.test(v)),
+  )
   .min(1)
   .max(20)
   .refine(
     (v) => new Set(v.map((t) => t.trim().toLowerCase())).size === v.length,
   )
-const value = z.union([text.max(5000), tags, z.null()])
+const value = z.union([
+  text.refine((v) => [...v].length <= 5000),
+  tags,
+  z.null(),
+])
 const inherit = z.strictObject({ inherit: z.literal(true) })
 type Value = z.infer<typeof value>
 type Update = Value | z.infer<typeof inherit>
@@ -63,7 +69,7 @@ export function validField(key: StorefrontField, v: Update) {
   if (key === 'tags') return tags.safeParse(v).success
   return (
     typeof v === 'string' &&
-    v.length <= maxLength(key) &&
+    [...v].length <= maxLength(key) &&
     (key === 'description' || !v.includes('\n')) &&
     text.safeParse(v).success
   )
@@ -84,6 +90,7 @@ const changes = z
   .refine((v) => Object.keys(v).length > 0)
 const revision = z.number().int().min(0).max(2147483646)
 export const storefrontState = z.strictObject({
+  activation: z.uuid(),
   version: revision,
   documents: z.partialRecord(language, fields),
   fallback: language,
@@ -92,6 +99,7 @@ export const storefrontState = z.strictObject({
 })
 export type StorefrontState = z.infer<typeof storefrontState>
 export const storefrontCommand = z.strictObject({
+  activation: z.uuid(),
   tenantId: z.uuid(),
   itemId: z.guid(),
   requestId: z.uuid(),

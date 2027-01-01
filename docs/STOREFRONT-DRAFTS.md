@@ -9,7 +9,7 @@ labels, prices, agreements and original photos are independent of the draft.
 ## Operator controls
 
 Hosted and self-hosted installations use the same procedure. Apply the
-additive storefront migration and install the matching application with
+storefront draft and activation migrations and install the matching application with
 intake enabled. No stores are enrolled by default. The application omits
 the tab when the read command is absent or the store is disabled.
 
@@ -58,8 +58,8 @@ for material and each image description, 70 for SEO title and 160 for
 SEO description. Only the product description accepts line breaks.
 Enter up to 20 unique comma-separated tags of 60 characters each.
 
-Every save checks the active store, item version of the draft and current
-photo revision. A second writer cannot silently overwrite a newer version.
+Every save checks the active store, draft version, photo revision and
+activation. A fallback change or restart requires a fresh read. A second writer cannot silently overwrite a newer version.
 Copy any local edits before loading the latest version and applying them
 again. If a response was lost, retry the same request in the open tab.
 Leaving the page can discard unsaved changes.

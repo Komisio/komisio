@@ -1,10 +1,55 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 import { register, confirmEmail } from '../helpers/account'
 import { p2Fixture } from '../helpers/p2-fixture'
 import all from '../../messages/sv.json' with { type: 'json' }
 import en from '../../messages/en.json' with { type: 'json' }
 const d = all.selfRegistration
+
+async function savePreference(
+  page: Page,
+  tenantId: string,
+  action: 'noticeSettings' | 'mailSettings',
+  enabled: boolean,
+) {
+  const labels = action === 'noticeSettings' ? d.notice : all.storeMail
+  const save = page.getByRole('button', { name: labels.save, exact: true })
+  const checkbox = page.getByLabel(labels.autoLabel, { exact: true })
+  await checkbox.setChecked(enabled)
+  await expect(save).toBeEnabled()
+
+  // Force the pending state before letting the real write reach the server.
+  // The disabled button cannot distinguish an in-flight save from success.
+  await page.route(
+    '**/api/seller-registration',
+    async (route) => {
+      await expect(save).toBeDisabled()
+      await route.continue()
+    },
+    { times: 1 },
+  )
+  const [response] = await Promise.all([
+    page.waitForResponse(
+      (res) =>
+        new URL(res.url()).pathname === '/api/seller-registration' &&
+        res.request().method() === 'POST',
+    ),
+    save.click(),
+  ])
+  const command = response.request().postDataJSON()
+  expect(command).toMatchObject({
+    tenantId,
+    action,
+    enabled,
+    requestId: expect.any(String),
+  })
+  expect(response.status()).toBe(200)
+  expect(await response.json()).toEqual({ data: command.requestId })
+  await expect(save).toBeDisabled()
+  await expect(checkbox).toBeEnabled()
+  await page.reload()
+  await expect(checkbox).toBeChecked({ checked: enabled })
+}
 
 for (const automatic of [false, true])
   test(`store link, verified seller application, safe retry and staff approval (auto mail ${automatic})`, async ({
@@ -38,31 +83,14 @@ for (const automatic of [false, true])
       await expect(page.getByLabel(d.link, { exact: true })).toHaveCount(0)
       const notice = page.getByLabel(d.notice.autoLabel, { exact: true })
       await expect(notice).toBeChecked()
-      await notice.uncheck()
-      const saveNotice = page.getByRole('button', {
-        name: d.notice.save,
-        exact: true,
-      })
-      await saveNotice.click()
-      await expect(saveNotice).toBeDisabled()
-      await page.reload()
-      await expect(notice).not.toBeChecked()
-      await expect(
-        page.getByLabel(all.storeMail.autoLabel, { exact: true }),
-      ).not.toBeChecked()
-      await notice.check()
-      await saveNotice.click()
-      await expect(saveNotice).toBeDisabled()
-      await page.reload()
-      await expect(notice).toBeChecked()
+      const autoMail = page.getByLabel(all.storeMail.autoLabel, { exact: true })
+      await savePreference(page, f.tenant, 'noticeSettings', false)
+      await expect(autoMail).not.toBeChecked()
+      await savePreference(page, f.tenant, 'noticeSettings', true)
+      await expect(autoMail).not.toBeChecked()
       if (automatic) {
-        await page.getByLabel(all.storeMail.autoLabel, { exact: true }).check()
-        await page
-          .getByRole('button', { name: all.storeMail.save, exact: true })
-          .click()
-        await expect(
-          page.getByRole('button', { name: all.storeMail.save, exact: true }),
-        ).toBeDisabled()
+        await savePreference(page, f.tenant, 'mailSettings', true)
+        await expect(notice).toBeChecked()
       }
       await page.getByRole('button', { name: d.enable, exact: true }).click()
       const linkField = page.getByLabel(d.link, { exact: true })

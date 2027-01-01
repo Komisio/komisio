@@ -130,11 +130,13 @@ export function listingApi(shop: string, token: string, http: typeof fetch) {
         }).parse(result)
         return
       }
+      // Shopify replaces the SEO object. Retain the other value from
+      // the immediately preceding, verified read, never a draft fallback.
       const patch =
         field === 'seoTitle'
-          ? { seo: { title: text } }
+          ? { seo: { ...before.seo, title: text } }
           : field === 'seoDescription'
-            ? { seo: { description: text } }
+            ? { seo: { ...before.seo, description: text } }
             : field === 'description'
               ? { descriptionHtml: text }
               : field === 'brand'

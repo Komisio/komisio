@@ -965,3 +965,232 @@ test('Storefront listing compares safely and requires fresh explicit choices on 
     await f.close()
   }
 })
+
+test('Storefront queue measures matched draft handling and isolates mixed results', async ({
+  page,
+}) => {
+  test.setTimeout(240000)
+  const { email } = await photoAccount(page)
+  const f = await p2Fixture(email)
+  const q = d.listingQueue,
+    ui = d.listingSync,
+    fields = d.storefront
+  const samples = 7
+  const fixtures = new Map<string, { title: string; description: string }>()
+  const manual: number[] = [],
+    queued: number[] = []
+  const manualOutput = new Set<string>(),
+    queueOutput = new Set<string>()
+  const session = new Map<string, string>()
+  const review = 'b'.repeat(64)
+  const location = '/intake/integrations?provider=shopify'
+  const area = page.getByRole('region', { name: q.heading, exact: true })
+  const choices = { title: 'write', description: 'write' }
+  const median = (values: number[]) =>
+    [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)]
+  try {
+    for (let n = 1; n <= samples; n++)
+      fixtures.set(await f.item('Internal fixture ' + n), {
+        title: 'Kappa ' + n,
+        description: 'Blå ullkappa med två fickor, modell ' + n,
+      })
+    await f.commit()
+    await f.db.query(
+      "insert into komisio_private.storefront_pilots(tenant_id,listing_language) values($1,'sv')",
+      [f.tenant],
+    )
+    await page.goto(location)
+    await expect(page.getByTestId('integration-shopify')).toBeVisible()
+    await expect(area).toHaveCount(0)
+    const rows = (id: string) => [
+      {
+        field: 'title',
+        current: 'Initial',
+        proposed: fixtures.get(id)!.title,
+        locked: false,
+        conflict: true,
+      },
+      {
+        field: 'description',
+        current: '',
+        proposed: '<p>' + fixtures.get(id)!.description + '</p>',
+        locked: false,
+        conflict: false,
+      },
+    ]
+    await page.route('**/api/items/*/storefront/shopify', async (route) => {
+      const cmd = route.request().postDataJSON()
+      if (cmd.action === 'review')
+        return route.fulfill({ json: { review, rows: rows(cmd.itemId) } })
+      expect(cmd.choices).toEqual(choices)
+      expect(cmd.review).toBe(review)
+      manualOutput.add(cmd.itemId)
+      return route.fulfill({ json: { review, rows: [] } })
+    })
+    // Both intervals start on the loaded page and end on a visible result.
+    // Time real manual entry and saving vs reviewing an already saved draft.
+    for (const [id, fixture] of fixtures) {
+      await page.goto('/intake/items/' + id + '#item-storefront')
+      const editor = page.getByRole('region', {
+        name: fields.heading,
+        exact: true,
+      })
+      const title = editor.getByLabel(fields.title, { exact: true })
+      await expect(title).toBeVisible()
+      const t = performance.now()
+      await title.fill(fixture.title)
+      await editor
+        .getByLabel(fields.description, { exact: true })
+        .fill(fixture.description)
+      await editor
+        .getByRole('button', { name: fields.save, exact: true })
+        .click()
+      await expect(editor.getByRole('status')).toContainText(fields.saved)
+      const panel = editor.getByRole('region', { name: ui.heading })
+      await panel.getByRole('button', { name: ui.compare }).click()
+      const options = panel.getByRole('radio', { name: ui.write })
+      await options.nth(0).check()
+      await options.nth(1).check()
+      const apply = panel.getByRole('button', { name: ui.apply })
+      await apply.click()
+      await expect(panel.getByRole('status')).toHaveText(ui.done)
+      manual.push(performance.now() - t)
+    }
+    await f.db.query(
+      'update komisio_private.storefront_pilots set queue_enabled=true where tenant_id=$1',
+      [f.tenant],
+    )
+    await page.goto(location)
+    await expect(area.getByRole('article')).toHaveCount(samples)
+    const filter = area.getByLabel(q.filter)
+    await filter.selectOption('approved')
+    await expect(area.getByText(q.empty)).toBeVisible()
+    await filter.selectOption('waiting')
+    await expect(area.getByRole('article')).toHaveCount(samples)
+    const first = area.getByRole('article').first()
+    await first.getByRole('button', { name: ui.compare }).click()
+    await expect(area.getByRole('alert')).toBeVisible()
+    let mixed = false
+    let hold: Promise<void> | null = null
+    const attempts: string[] = []
+    await page.route('**/api/intake/shopify-queue', async (route) => {
+      const cmd = route.request().postDataJSON()
+      const id = cmd.itemId
+      expect(cmd.tenantId).toBe(f.tenant)
+      if (cmd.action === 'page') return route.continue()
+      expect(fixtures.has(id)).toBe(true)
+      if (cmd.action === 'compare') {
+        expect(cmd.version).toBe(1)
+        return route.fulfill({ json: { review, rows: rows(id) } })
+      }
+      let state = 'approved'
+      if (cmd.action === 'approve') {
+        expect(cmd.review).toBe(review)
+        expect(cmd.choices).toEqual(choices)
+      } else if (cmd.action === 'cancel') {
+        state = 'cancelled'
+      } else {
+        expect(cmd.action).toBe('run')
+        expect(['approved', 'retry']).toContain(session.get(id))
+        if (mixed) attempts.push(id)
+        // Another tab cancelled this approval. Exercise the real pre-claim response.
+        if (mixed && attempts.length === 1) return route.continue()
+        if (hold) await hold
+        state = mixed && attempts.length === 2 ? 'retry' : 'done'
+        if (!mixed) queueOutput.add(id)
+      }
+      session.set(id, state)
+      return route.fulfill({
+        json: {
+          state,
+          reason: state === 'held' ? 'changed' : null,
+          step: cmd.step + 1,
+        },
+      })
+    })
+    const approve = async (index: number) => {
+      const article = area.getByRole('article').nth(index)
+      const button = article.getByRole('button', { name: q.approve })
+      const t = performance.now()
+      await article.getByRole('button', { name: ui.compare }).click()
+      await expect(button).toBeDisabled()
+      const options = article.getByRole('radio', { name: ui.write })
+      await options.nth(0).check()
+      await options.nth(1).check()
+      await button.click()
+      await expect(article.getByText(q.approved, { exact: true })).toBeVisible()
+      return performance.now() - t
+    }
+    for (let i = 0; i < samples; i++) queued.push(await approve(i))
+    const run = area.getByRole('button', { name: new RegExp('^' + q.run) })
+    const t = performance.now()
+    await area.getByLabel(q.select).check()
+    await run.click()
+    await expect(
+      area.getByRole('article').getByText(q.done, { exact: true }),
+    ).toHaveCount(samples)
+    const dispatch = (performance.now() - t) / samples
+    const baseline = median(manual),
+      batch = median(queued) + dispatch
+    expect(manualOutput).toEqual(new Set(fixtures.keys()))
+    expect(queueOutput).toEqual(manualOutput)
+    console.log(
+      'Queue benchmark',
+      JSON.stringify({
+        samples,
+        baselineMs: Math.round(baseline),
+        batchMs: Math.round(batch),
+        reductionPct: Math.round((1 - batch / baseline) * 100),
+        verifiedChoices: samples * 2,
+      }),
+    )
+    mixed = true
+    await page.setViewportSize({ width: 375, height: 812 })
+    await approve(0)
+    await first.getByRole('button', { name: q.cancel }).click()
+    await expect(first.getByText(q.cancelled)).toBeVisible()
+    await approve(0)
+    await approve(1)
+    await approve(2)
+    await area.getByLabel(q.select).check()
+    await run.click()
+    await expect(
+      area.getByRole('article').getByText(q.retry, { exact: true }),
+    ).toHaveCount(1)
+    expect(attempts).toHaveLength(2)
+    await expect(first.getByText(q.changed)).toBeVisible()
+    await area.getByLabel(q.select).check()
+    await run.click()
+    await expect(
+      area.getByRole('article').getByText(q.done, { exact: true }),
+    ).toHaveCount(samples - 1)
+    expect(attempts).toHaveLength(4)
+    expect(attempts[2]).toBe(attempts[1])
+    expect(new Set(attempts).size).toBe(3)
+    await page.setViewportSize({ width: 1366, height: 960 })
+    await approve(0)
+    await approve(1)
+    let release!: () => void
+    hold = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    try {
+      await area.getByLabel(q.select).check()
+      await run.click()
+      await area.getByRole('button', { name: q.stop }).click()
+    } finally {
+      release()
+    }
+    await expect(run).toBeEnabled()
+    await expect(
+      area.getByRole('article').getByText(q.approved, { exact: true }),
+    ).toHaveCount(1)
+    expect(attempts).toHaveLength(5)
+    await page.setViewportSize({ width: 375, height: 812 })
+    expect(await area.evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(
+      true,
+    )
+  } finally {
+    await f.close()
+  }
+})

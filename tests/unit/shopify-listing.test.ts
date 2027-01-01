@@ -1,5 +1,11 @@
+import {
+  shopifyQueue,
+  StaleQueueClaim,
+  queuePage,
+} from '../../lib/engine/shopify-queue'
+import * as published from '../../lib/engine/shopify-published'
 import { randomUUID } from 'node:crypto'
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, afterEach } from 'vitest'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { seal } from '../../lib/platform/credentials'
 import {
@@ -197,7 +203,8 @@ function fixture() {
       expect(id).toBe(product)
       expect(Object.keys(patch)).toHaveLength(1)
       if (!flags.ignore) {
-        if (patch.seo) Object.assign(remote.seo, patch.seo)
+        if (patch.seo)
+          remote.seo = { title: null, description: null, ...patch.seo }
         else Object.assign(remote, patch)
       }
       if (flags.changeType) remote.size.type = 'multi_line_text_field'
@@ -243,6 +250,7 @@ function fixture() {
   const apply = (r: ListingReview, choices: Choices) =>
     call({ action: 'apply', review: r.review, choices })
   return {
+    env,
     target,
     binding,
     flags,
@@ -292,13 +300,23 @@ describe('Shopify field review', () => {
       original = structuredClone(f.remote)
     const result = await f.apply(await f.review(), { seoTitle: 'write' })
     expect(f.writes).toEqual([
-      { product: { id: f.remote.id, seo: { title: 'Mantel' } } },
+      {
+        product: {
+          id: f.remote.id,
+          seo: { title: 'Mantel', description: 'Keep' },
+        },
+      },
     ])
     expect(f.remote).toEqual({
       ...original,
       seo: { ...original.seo, title: 'Mantel' },
     })
     expect(result.rows.map((r) => r.field)).not.toContain('seoTitle')
+  })
+  it('preserves the reviewed SEO title on a description-only edit', async () => {
+    const f = fixture()
+    await f.apply(await f.review(), { seoDescription: 'write' })
+    expect(f.remote.seo).toEqual({ title: 'Old', description: 'Kurz' })
   })
   it('adds only missing tags and checks the named attribute digest', async () => {
     const f = fixture()
@@ -501,4 +519,322 @@ it('fences the listing route by origin, active store, support, role, identity an
     vi.unstubAllEnvs()
     vi.unstubAllGlobals()
   }
+})
+
+describe('approved listing queue', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+  function queued() {
+    const f = fixture()
+    const picture = 'gid://shopify/MediaImage/3'
+    const gallery = {
+      approvalId: randomUUID(),
+      mediaStep: 1,
+      review: 'a'.repeat(64),
+      product: f.remote.id,
+      canDetach: false,
+      pending: false,
+      pendingRemoval: null,
+      remoteChanged: false,
+      order: [picture],
+      desired: [picture],
+      removable: [],
+    }
+    vi.spyOn(published, 'publishedShopifyMedia').mockImplementation(
+      async () => gallery,
+    )
+    let receipt: unknown = null,
+      step = 0,
+      state: string | null = null
+    const flags = {
+      throttle: 0,
+      requests: 0,
+      stop: false,
+      lose: false,
+      replace: false,
+      tamper: false,
+    }
+    const http: typeof fetch = async (url, init) => {
+      const { query } = JSON.parse(String(init?.body))
+      if (query.includes('mutation') && ++flags.requests === flags.throttle)
+        return new Response(null, { status: 429 })
+      const reply = await f.http(url, init)
+      if (flags.lose && query.includes('mutation')) {
+        flags.lose = false
+        throw new Error('dropped')
+      }
+      return reply
+    }
+    const client = {
+      rpc: async (name: string, args: Record<string, unknown>) => {
+        if (name === 'shopify_queue_page')
+          return {
+            data: [
+              {
+                itemId: f.target.itemId,
+                step,
+                version: 1,
+                title: 'Fixture',
+                reason: null,
+                state,
+                mine: true,
+                author: f.binding.actor,
+                evidence: flags.tamper ? null : receipt,
+              },
+            ],
+          }
+        if (name === 'shopify_queue_intent') {
+          expect(args.p_queue).toBe(step)
+          if (flags.replace)
+            return { error: { message: 'SHOPIFY_MEDIA_CHANGED' } }
+          return f.client.rpc('shopify_listing_step', args)
+        }
+        if (name !== 'shopify_queue_step') return f.client.rpc(name, args)
+        if (
+          args.p_expected !== step ||
+          (flags.stop && args.p_action === 'check')
+        )
+          return { error: { message: 'SHOPIFY_QUEUE_CHANGED' } }
+        if (args.p_action === 'read')
+          return {
+            data: {
+              step,
+              state,
+              actor: f.binding.actor,
+              receipt,
+              busy: state === 'running',
+            },
+          }
+        if (args.p_action !== 'check') {
+          step++
+          state = String(args.p_action)
+          receipt = args.p_receipt
+        }
+        return { data: { step } }
+      },
+    } as unknown as SupabaseClient
+    const command = (action: string, extras: object = {}) =>
+      shopifyQueue(
+        client,
+        {
+          tenantId: f.target.tenantId,
+          itemId: f.target.itemId,
+          step,
+          action,
+          ...(action === 'compare' ? { version: 1 } : {}),
+          ...extras,
+        },
+        f.env,
+        http,
+      )
+    const approve = async () => {
+      const r = await command('compare')
+      if (!('review' in r) || !r.rows) throw new Error('comparison failed')
+      return command('approve', {
+        review: r.review,
+        choices: Object.fromEntries(
+          r.rows.map(({ field }) => [
+            field,
+            ['title', 'description'].includes(field) ? 'write' : 'keep',
+          ]),
+        ),
+      })
+    }
+    const page = async (filter = 'all') =>
+      shopifyQueue(
+        client,
+        {
+          tenantId: f.target.tenantId,
+          action: 'page',
+          filter,
+          after: null,
+        },
+        f.env,
+        http,
+      )
+    return { f, gallery, flags, command, approve, page }
+  }
+  it('requires an explicit choice on every difference and refuses a changed comparison', async () => {
+    const q = queued()
+    const r = await q.command('compare')
+    if (!('review' in r)) throw new Error('comparison failed')
+    expect(
+      await q.command('approve', {
+        review: r.review,
+        choices: { title: 'write' },
+      }),
+    ).toMatchObject({ error: 'changed' })
+    q.f.remote.title = 'Elsewhere'
+    expect(
+      await q.command('approve', {
+        review: r.review,
+        choices: { title: 'write' },
+      }),
+    ).toMatchObject({ error: 'changed' })
+    expect(q.f.writes).toHaveLength(0)
+  })
+  it('resumes throttled commands without repeating completed fields or touching kept values', async () => {
+    const q = queued()
+    await q.approve()
+    q.flags.throttle = 2
+    expect(await q.command('run')).toMatchObject({ state: 'retry' })
+    expect(q.f.writes).toHaveLength(1)
+    const other = queued()
+    await other.approve()
+    expect(await other.command('run')).toMatchObject({ state: 'done' })
+    vi.spyOn(published, 'publishedShopifyMedia').mockImplementation(
+      async () => q.gallery,
+    )
+    expect(await q.command('run')).toMatchObject({ state: 'done' })
+    expect(q.f.writes).toHaveLength(2)
+    expect(q.f.remote.title).toBe(q.f.local.title)
+    expect(q.f.remote.vendor).toBe('Manual')
+    await expect(q.command('run')).rejects.toThrow()
+  })
+  it('invalidates an otherwise identical comparison on cancellation', async () => {
+    const q = queued()
+    const r = await q.command('compare')
+    if (!('review' in r) || !r.rows) throw new Error('comparison failed')
+    const choices = Object.fromEntries(
+      r.rows.map((x) => [x.field, x.field === 'title' ? 'write' : 'keep']),
+    )
+    await q.approve()
+    await q.command('cancel')
+    expect(
+      await q.command('approve', { review: r.review, choices }),
+    ).toMatchObject({ error: 'changed' })
+    expect(q.f.writes).toHaveLength(0)
+  })
+  it('does not reapply a confirmed field reverted in Shopify', async () => {
+    const q = queued()
+    await q.approve()
+    q.flags.throttle = 2
+    await q.command('run')
+    q.f.remote.title = 'Manual title'
+    expect(await q.command('run')).toMatchObject({ state: 'held' })
+    expect(q.f.writes).toHaveLength(1)
+  })
+  it('holds a new gallery order and incomplete drafts', async () => {
+    const q = queued()
+    // Saved storefront documents omit incomplete fields. Empty strings are invalid.
+    Reflect.deleteProperty(q.f.local, 'description')
+    expect(await q.command('compare')).toMatchObject({ error: 'incomplete' })
+    q.f.local.description = 'Text'
+    await q.approve()
+    q.gallery.order.reverse()
+    q.gallery.order.unshift('gid://shopify/MediaImage/6')
+    expect(await q.command('run')).toMatchObject({
+      state: 'held',
+      reason: 'media',
+    })
+    expect(q.f.writes).toHaveLength(0)
+  })
+  it('does not release another actor or a cancelled approval', async () => {
+    const q = queued()
+    await q.approve()
+    const actor = q.f.binding.actor
+    q.f.binding.actor = randomUUID()
+    await expect(q.command('run')).rejects.toThrow()
+    q.f.binding.actor = actor
+    await q.command('cancel')
+    await expect(q.command('run')).rejects.toThrow()
+    expect(q.f.writes).toHaveLength(0)
+  })
+  it.each(['version', 'remote', 'control', 'gallery', 'gate'])(
+    'holds changed %s before the first write',
+    async (which) => {
+      const q = queued()
+      await q.approve()
+      if (which === 'version') q.f.state.version++
+      if (which === 'remote') q.f.remote.vendor = 'Changed'
+      if (which === 'control') q.f.binding.control = '3'
+      if (which === 'gallery') q.gallery.review = 'b'.repeat(64)
+      if (which === 'gate') q.flags.stop = true
+      expect(await q.command('run')).toMatchObject({ state: 'held' })
+      expect(q.f.writes).toHaveLength(0)
+    },
+  )
+  it('checks evidence before showing approved and verified work and strips the proof', async () => {
+    const q = queued()
+    await q.approve()
+    expect(await q.page()).toMatchObject({ rows: [{ state: 'approved' }] })
+    q.flags.tamper = true
+    expect(await q.page()).toMatchObject({ rows: [{ state: 'held' }] })
+    q.flags.tamper = false
+    await q.command('run')
+    const result = await q.page()
+    expect(result).toMatchObject({ rows: [{ state: 'done' }] })
+    expect(await q.page('held')).toMatchObject({ rows: [] })
+    expect(JSON.stringify(result)).not.toMatch(/evidence|author|receipt/)
+    q.flags.tamper = true
+    expect(await q.page('done')).toMatchObject({ rows: [] })
+    expect(await q.page('held')).toMatchObject({
+      rows: [{ state: 'held', reason: 'uncertain' }],
+    })
+  })
+  it('rejects a stale displayed version and identifies a pre-claim cancellation', async () => {
+    const q = queued()
+    expect(await q.command('compare', { version: 2 })).toMatchObject({
+      error: 'changed',
+    })
+    await q.approve()
+    await q.command('cancel')
+    await expect(q.command('run', { step: 1 })).rejects.toBeInstanceOf(
+      StaleQueueClaim,
+    )
+    expect(q.f.writes).toHaveLength(0)
+  })
+  it('checks the media approval together with intent, not just before comparison', async () => {
+    const q = queued()
+    await q.approve()
+    q.flags.replace = true
+    expect(await q.command('run')).toMatchObject({ state: 'held' })
+    expect(q.f.writes).toHaveLength(0)
+  })
+  it('does not consume the lookahead when the held filter skips one item', async () => {
+    const rows = Array.from({ length: 22 }, (_, index) => ({
+      itemId: randomUUID(),
+      step: 0,
+      version: 1,
+      title: null,
+      mine: false,
+      reason: index ? 'incomplete' : null,
+      state: index ? 'held' : 'waiting',
+    }))
+    const client = {
+      rpc: async (_: string, { p_after }: { p_after: string | null }) => {
+        const at = rows.findIndex((r) => r.itemId === p_after) + 1
+        return { data: rows.slice(at, at + 21) }
+      },
+    } as unknown as SupabaseClient
+    const tenant = randomUUID()
+    const first = await queuePage(client, tenant, null, 'held')
+    expect(first?.rows.length).toBeLessThanOrEqual(20)
+    expect(first?.next).toBeTruthy()
+    const second = await queuePage(client, tenant, first!.next, 'held')
+    expect([...first!.rows, ...second!.rows]).toEqual(rows.slice(1))
+    expect(second?.next).toBeNull()
+  })
+  it('never retries a lost reply as a throttle', async () => {
+    const q = queued()
+    await q.approve()
+    q.flags.lose = true
+    expect(await q.command('run')).toMatchObject({
+      state: 'held',
+      reason: 'uncertain',
+    })
+    await expect(q.command('run')).rejects.toThrow()
+    expect(q.f.writes).toHaveLength(1)
+  })
+  it('allows only one claim for concurrent requests', async () => {
+    const q = queued()
+    await q.approve()
+    const results = await Promise.allSettled([
+      q.command('run'),
+      q.command('run'),
+    ])
+    expect(results.filter((x) => x.status === 'fulfilled')).toHaveLength(1)
+    expect(q.f.writes).toHaveLength(2)
+  })
 })

@@ -637,13 +637,13 @@ describe('approved listing queue', () => {
         ),
       })
     }
-    const page = async () =>
+    const page = async (filter = 'all') =>
       shopifyQueue(
         client,
         {
           tenantId: f.target.tenantId,
           action: 'page',
-          filter: 'all',
+          filter,
           after: null,
         },
         f.env,
@@ -761,9 +761,11 @@ describe('approved listing queue', () => {
     await q.command('run')
     const result = await q.page()
     expect(result).toMatchObject({ rows: [{ state: 'done' }] })
+    expect(await q.page('held')).toMatchObject({ rows: [] })
     expect(JSON.stringify(result)).not.toMatch(/evidence|author|receipt/)
     q.flags.tamper = true
-    expect(await q.page()).toMatchObject({
+    expect(await q.page('done')).toMatchObject({ rows: [] })
+    expect(await q.page('held')).toMatchObject({
       rows: [{ state: 'held', reason: 'uncertain' }],
     })
   })

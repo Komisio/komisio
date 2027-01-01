@@ -214,7 +214,7 @@ export function ShopifyQueue({
       </div>
       {(progress || busy) && <p role="status">{progress || copy.busy}</p>}
       {issue && <p role="alert">{issue}</p>}
-      {!page.rows.length && <p>{d.empty}</p>}
+      {!page.rows.length && !page.next && <p>{d.empty}</p>}
       {page.rows.map((row) => {
         const id = row.itemId,
           name = row.title ?? id.slice(0, 8)

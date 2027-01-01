@@ -79,41 +79,56 @@ export async function queuePage(
   filter: QueueFilter = 'all',
   env: Record<string, string | undefined> = process.env,
 ) {
-  const { data, error } = await client.rpc('shopify_queue_page', {
-    p_tenant: tenantId,
-    p_after: after,
-    p_filter: filter,
-  })
-  if (error || data === null) return null
-  const rows = z
-    .array(
-      queueRow.extend({
-        author: z.guid().optional(),
-        evidence: z.unknown().optional(),
-      }),
-    )
-    .max(21)
-    .parse(data)
-    .map(({ author, evidence, ...row }) => {
-      if (!['approved', 'retry', 'done'].includes(row.state)) return row
-      try {
-        if (!author) changed()
-        const box = open(
-          purposeFor(tenantId, row.itemId, author, row.state, row.step),
-          evidence,
-          env,
-        )
-        if (row.state === 'done') completion.parse(box)
-        else approval.parse(box)
-        return row
-      } catch {
-        return { ...row, state: 'held' as const, reason: 'uncertain' as const }
-      }
+  // The database cannot authenticate receipts. A held item may have any
+  // claimed status. Bound the work per request and keep the raw cursor so
+  // an empty window cannot hide later items.
+  let cursor = after
+  const result: z.infer<typeof queueRow>[] = []
+  for (let window = 0; window < 5; window++) {
+    const { data, error } = await client.rpc('shopify_queue_page', {
+      p_tenant: tenantId,
+      p_after: cursor,
+      p_filter: filter === 'held' ? 'all' : filter,
     })
-  return {
-    rows: rows.slice(0, 20),
-    next: rows.length > 20 ? rows[19].itemId : null,
+    if (error || data === null) return null
+    const rows = z
+      .array(
+        queueRow.extend({
+          author: z.guid().optional(),
+          evidence: z.unknown().optional(),
+        }),
+      )
+      .max(21)
+      .parse(data)
+      .map(({ author, evidence, ...row }) => {
+        if (!['approved', 'retry', 'done'].includes(row.state)) return row
+        try {
+          if (!author) changed()
+          const box = open(
+            purposeFor(tenantId, row.itemId, author, row.state, row.step),
+            evidence,
+            env,
+          )
+          if (row.state === 'done') completion.parse(box)
+          else approval.parse(box)
+          return row
+        } catch {
+          return {
+            ...row,
+            state: 'held' as const,
+            reason: 'uncertain' as const,
+          }
+        }
+      })
+    for (const [index, row] of rows.entries()) {
+      if (filter === 'all' || row.state === filter) result.push(row)
+      cursor = row.itemId
+      if (result.length === 20)
+        return { rows: result, next: index < rows.length - 1 ? cursor : null }
+    }
+    if (rows.length < 21) return { rows: result, next: null }
   }
+  return { rows: result, next: cursor }
 }
 
 // A different value is acceptable only if our own journal confirms this

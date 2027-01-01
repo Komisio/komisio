@@ -1,4 +1,26 @@
 {
+  "listingSync": {
+    "competing": "Seit dem letzten Abgleich in Komisio und Shopify geändert.",
+    "heading": "Mit Shopify vergleichen",
+    "compare": "Aus Shopify laden",
+    "busy": "Artikel wird geprüft…",
+    "done": "Ausgewählte Felder geprüft.",
+    "equal": "Keine weiteren Unterschiede in den verglichenen Feldern.",
+    "hint": "Änderungen auswählen. Andere Felder bleiben unverändert. Beschreibungen werden als HTML angezeigt. Tags werden nur ergänzt.",
+    "conflict": "Abweichender Wert in Shopify. Vor dem Überschreiben prüfen.",
+    "keep": "In Shopify behalten",
+    "write": "Aus Komisio übernehmen",
+    "empty": "Leer",
+    "locked": "Anderer Attributtyp in Shopify. Überschreiben nicht möglich.",
+    "clear": "Auswahl löschen",
+    "apply": "Auswahl in Shopify bestätigen",
+    "changed": "Daten geändert. Neu laden und vergleichen.",
+    "pending": "Frühere Änderung unbestätigt. In Shopify prüfen und einen Abgleich durch die Administration anfordern.",
+    "missing": "Produkt fehlt oder Verknüpfung ungeprüft. Shopify prüfen.",
+    "disabled": "Synchronisierung pausiert oder deaktiviert.",
+    "failed": "Einige Felder konnten nicht bestätigt werden. Vor dem nächsten Versuch erneut vergleichen.",
+    "save": "Entwurf speichern, um mit Shopify zu vergleichen."
+  },
   "suggestions": {
     "quota": "Das monatliche KI-Kontingent ist ausgeschöpft. Sie können manuell fortfahren.",
     "heading": "Produkttext aus Fotos vorschlagen",

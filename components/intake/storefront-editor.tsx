@@ -19,6 +19,7 @@ import {
 } from '@/lib/engine/storefront-types'
 import { itemPhotoUrl } from './item-photo-preview'
 import { StorefrontSuggestions } from './storefront-suggestions'
+import { ShopifyListing } from './shopify-listing'
 import './storefront-editor.css'
 
 type Copy = Dictionary['storefront']
@@ -35,6 +36,7 @@ export function StorefrontEditor({
   itemId,
   initial,
   d,
+  listing,
   suggestions,
   german,
   languages,
@@ -44,6 +46,7 @@ export function StorefrontEditor({
   itemId: string
   initial: StorefrontState
   d: Copy
+  listing: Dictionary['listingSync']
   suggestions: Dictionary['suggestions']
   german: Copy
   languages: Record<Locale, string>
@@ -408,6 +411,27 @@ export function StorefrontEditor({
           </article>
         </aside>
       </div>
+      {saved.listingLanguage === language &&
+        !blocked &&
+        (dirty || !saved.version ? (
+          <small>{listing.save}</small>
+        ) : (
+          <ShopifyListing
+            key={[
+              tenantId,
+              itemId,
+              saved.version,
+              saved.activation,
+              saved.galleryRevision,
+              language,
+            ].join('/')}
+            tenantId={tenantId}
+            itemId={itemId}
+            state={saved}
+            copy={listing}
+            d={d}
+          />
+        ))}
       <footer className="sf-row sf-actions">
         {conflict ? (
           <>

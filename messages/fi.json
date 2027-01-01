@@ -1,4 +1,26 @@
 {
+  "listingSync": {
+    "competing": "Muuttunut sekä Komisiossa että Shopifyssa edellisen vahvistuksen jälkeen.",
+    "heading": "Vertaa Shopifyhin",
+    "compare": "Hae Shopifysta",
+    "busy": "Tarkistetaan tuotetta…",
+    "done": "Valitut kentät tarkistettu.",
+    "equal": "Verratuissa kentissä ei ole muita eroja.",
+    "hint": "Valitse muutettavat kentät. Muut kentät säilyvät. Kuvaukset näkyvät HTML-muodossa. Tunnisteita vain lisätään.",
+    "conflict": "Shopifyn arvo on erilainen. Tarkista ennen korvaamista.",
+    "keep": "Säilytä Shopifyssa",
+    "write": "Käytä Komision tietoa",
+    "empty": "Tyhjä",
+    "locked": "Määritteen tyyppi on eri. Sitä ei voi korvata.",
+    "clear": "Tyhjennä valinnat",
+    "apply": "Vahvista valinnat Shopifyssa",
+    "changed": "Tiedot muuttuivat. Lataa sivu ja vertaa uudelleen.",
+    "pending": "Aiempaa muutosta ei ole vahvistettu. Tarkista Shopify ja pyydä ylläpitäjää täsmäyttämään tiedot.",
+    "missing": "Tuote puuttuu tai yhteyttä ei voi vahvistaa. Tarkista Shopify.",
+    "disabled": "Synkronointi on keskeytetty tai pois käytöstä.",
+    "failed": "Kaikkia kenttiä ei voitu vahvistaa. Vertaa ennen uutta yritystä.",
+    "save": "Tallenna luonnos ennen vertailua Shopifyhin."
+  },
   "suggestions": {
     "quota": "Kuukauden tekoälykiintiö on käytetty. Voit jatkaa käsin.",
     "heading": "Tuotetekstiehdotuksia kuvista",

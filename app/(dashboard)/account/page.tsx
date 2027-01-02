@@ -2,6 +2,7 @@ import { platformPageMetadata } from '@/lib/platform/page-metadata'
 import { requirePlatform } from '@/lib/platform/context'
 import { dictionary } from '@/lib/i18n'
 import { AccountForm, PasswordForm } from '@/components/platform/account-form'
+import { authenticators } from '@/lib/platform/authenticators'
 import { MfaForm } from '@/components/auth/mfa-form'
 import { SignOut } from '@/components/platform/sign-out'
 import { NavigationLink as Link } from '@/components/platform/navigation-warning'
@@ -12,7 +13,7 @@ import './account.css'
 export default async function Account() {
   const ctx = await requirePlatform(false)
   const d = dictionary(ctx.locale)
-  const { data } = await ctx.client.auth.mfa.listFactors()
+  const factors = authenticators(ctx.user)
   const marketing = await readMarketingConsent(ctx.client)
   const marketingEnabled = marketingConsentEnabled()
   return (
@@ -51,7 +52,10 @@ export default async function Account() {
             <h2>{d.mfa}</h2>
             <MfaForm
               d={d}
-              verified={data?.totp.some((f) => f.status === 'verified')}
+              key={[ctx.user.id, ...factors].join(':')}
+              userId={ctx.user.id}
+              factors={factors}
+              allowBackup={process.env.KOMISIO_MFA_BACKUP_ENROLLMENT === 'true'}
               enroll
             />
           </section>

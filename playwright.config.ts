@@ -51,6 +51,7 @@ export default defineConfig({
         KOMISIO_SELLER_SUBMISSIONS_ENABLED: 'true',
         KOMISIO_MOBILE_API_ENABLED: 'true',
         KOMISIO_MFA_BACKUP_ENROLLMENT: 'true',
+        KOMISIO_OPERATOR_ASSURANCE: 'true',
         KOMISIO_SELLER_AI_SERVER_KEY: 'a'.repeat(64),
         KOMISIO_CONNECTORS_ENABLED: 'true',
         KOMISIO_WEBLINK_SETUP_ENABLED: 'true',

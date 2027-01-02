@@ -1,5 +1,43 @@
 # Lost MFA device: operator recovery
 
+## Optional assurance policy for store operators
+
+Default off. Keep the private operator policy table empty and both rollout
+switches unset. This policy adds a condition to interactive authorization.
+It cannot grant roles or change membership. Enrolled accounts still require
+their existing verification even without a policy.
+
+1. Rehearse locally and in staging. Apply the migration before setting
+   `KOMISIO_OPERATOR_ASSURANCE=true` on all application servers. This enables
+   the web and mobile API response to the database decision. The database
+   checks interactive sessions regardless of this switch. Check every
+   supported client and the recovery route before allowing extra enrollment.
+2. Select consenting human owners or administrators only. Send notice in
+   advance and agree on the start and recovery process. Verify two separate
+   authenticators on fresh logins, independent recovery and continuity for
+   the last owner. Stop if a sole owner has no independent verifier or any
+   supported client cannot recover. Never select devices, jobs or integrations.
+3. An authorized operator records a selected membership, actual notice time
+   and recovery check time in `komisio_private.operator_assurance` only at
+   the agreed start. Record approvals in restricted operational audit storage.
+   There is no client write interface. The database snapshots verified methods
+   and checks the current role, token, live session and matching method.
+   The rule follows that account across memberships. A demotion suspends it
+   for that membership. Promotion restores it. Removing the membership
+   deletes its selection. Other selected memberships remain independent.
+   Previously authorized connector and direct store API commands retain
+   their existing credential, scope, role and recorded assurance checks.
+   They cannot act as interactive verification.
+4. Test login, reads, writes, account switching and recovery before expanding.
+   Pause for any lockout. A switched-off application check cannot remove a
+   database requirement. Preserve the schema and existing protection.
+   On device loss, verify identity independently, revoke affected sessions
+   and use an approved remaining device. Review a replacement and renew
+   every selected membership snapshot in a single transaction under operator
+   supervision before relying on the replacement. If all devices are lost, follow verified operator recovery
+   below before a separately approved policy exception and re-enrollment.
+   Never automate a reset or remove protections across accounts.
+
 ## Optional backup authenticator
 
 Sign-in offers verified authenticator apps in enrollment order. Users with a single

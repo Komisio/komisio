@@ -6,6 +6,7 @@ import { readMySellerAccounts } from '@/lib/engine/seller-portal'
 import { readMyRegistrations } from '@/lib/engine/seller-registration'
 import type { Tenant } from './types'
 import type { Role } from './permissions'
+import { operatorAssuranceBlocked } from '@/lib/engine/operator-assurance'
 import { readHostSupport } from '@/lib/engine/host-support'
 export async function platformContext() {
   const client = await serverClient()
@@ -16,7 +17,8 @@ export async function platformContext() {
   const { data: assurance } =
     await client.auth.mfa.getAuthenticatorAssuranceLevel()
   const mfaRequired =
-    assurance?.nextLevel === 'aal2' && assurance.currentLevel !== 'aal2'
+    (assurance?.nextLevel === 'aal2' && assurance.currentLevel !== 'aal2') ||
+    (await operatorAssuranceBlocked(client))
   const [memberships, profile, support] = await Promise.all([
     client
       .from('tenant_members')

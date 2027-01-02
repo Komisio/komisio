@@ -3,6 +3,7 @@ import { createHmac, randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import type { Dictionary } from '../../lib/i18n'
 import { register, confirmEmail } from '../helpers/account'
+import { p2Fixture } from '../helpers/p2-fixture'
 import d from '../../messages/sv.json' with { type: 'json' }
 
 const locales = ['sv', 'en', 'no', 'dk', 'fi', 'de', 'es', 'it'] as const
@@ -261,6 +262,58 @@ test('a cancelled extra device leaves the original intact and a verified backup 
   await page.getByLabel(d.mfaChoose, { exact: true }).selectOption({ index: 1 })
   await verify(backup)
   await expect(page).toHaveURL(/\/update-password/)
+})
+
+test('a selected operator keeps access with a verified device and needs recovery if all devices are lost', async ({
+  page,
+  baseURL,
+}) => {
+  const { email, password } = sellerFixture()
+  await register(page, email, password)
+  const fixture = await p2Fixture(email)
+  try {
+    await fixture.commit()
+    await page.goto('/account')
+    for (const name of [d.mfaEnable, d.mfaAdd]) {
+      const response = page.waitForResponse(
+        (r) =>
+          r.url().endsWith('/auth/v1/factors') &&
+          r.request().method() === 'POST',
+      )
+      await page.getByRole('button', { name, exact: true }).click()
+      const enrolled = await (await response).json()
+      await page
+        .getByLabel(d.mfaCode, { exact: true })
+        .fill(totp(enrolled.totp.secret))
+      await page.getByRole('button', { name: d.mfaVerify, exact: true }).click()
+      await expect(
+        page.getByText(name === d.mfaAdd ? d.mfaMultiple : d.mfaEnabled, {
+          exact: true,
+        }),
+      ).toBeVisible()
+    }
+    await fixture.db.query(
+      "insert into komisio_private.operator_assurance(tenant_id,user_id,notified_at,recovery_checked_at) values ($1,$2,now()-interval '2 days',now()-interval '1 day')",
+      [fixture.tenant, fixture.actor],
+    )
+    await page.reload()
+    await expect(page.getByText(d.mfaMultiple, { exact: true })).toBeVisible()
+    await fixture.db.query('delete from auth.mfa_factors where user_id=$1', [
+      fixture.actor,
+    ])
+    const denied = await page.request.post('/api/platform', {
+      headers: { Origin: new URL(baseURL!).origin },
+      data: { action: 'profile', name: 'Fixture', locale: 'sv' },
+    })
+    expect(denied.status()).toBe(403)
+    await page.goto('/account')
+    await expect(page).toHaveURL(/\/mfa/)
+    await expect(page.getByText(d.mfaRecovery, { exact: true })).toBeVisible()
+    await page.getByRole('button', { name: d.logout, exact: true }).click()
+    await expect(page).toHaveURL(/\/login/)
+  } finally {
+    await fixture.close()
+  }
 })
 
 test('seller signup, email verification and MFA login retain the portal destination', async ({

@@ -1,3 +1,4 @@
+import { operatorAssuranceBlocked } from '@/lib/engine/operator-assurance'
 import { createClient } from '@supabase/supabase-js'
 import { supabaseEnv } from '@/lib/supabase/env'
 import { readMySellerAccounts } from '@/lib/engine/seller-portal'
@@ -95,6 +96,10 @@ async function verifiedIdentity(
     assurance.data.currentLevel !== 'aal2'
   )
     throw new MobileRequestError('MFA_REQUIRED', 403)
+  const blocked = await operatorAssuranceBlocked(client).catch(() => {
+    throw new MobileRequestError('REQUEST_FAILED', 503)
+  })
+  if (blocked) throw new MobileRequestError('MFA_REQUIRED', 403)
   return { client, userId: data.user.id }
 }
 

@@ -119,6 +119,23 @@ beforeEach(() => {
 })
 afterEach(() => vi.unstubAllEnvs())
 
+it('checks the optional operator policy before mobile writes and fails closed on missing decisions', async () => {
+  vi.stubEnv('KOMISIO_OPERATOR_ASSURANCE', 'true')
+  for (const [result, status] of [
+    [{ data: true, error: null }, 403],
+    [{ data: null, error: null }, 503],
+    [{ data: false, error: { code: 'unavailable' } }, 503],
+  ] as const) {
+    mocks.rpc.mockClear()
+    mocks.rpc.mockResolvedValueOnce(result)
+    const response = await POST(request())
+    expect(response.status).toBe(status)
+    expect(mocks.rpc.mock.calls).toEqual([['operator_assurance_blocked']])
+  }
+  mocks.rpc.mockResolvedValueOnce({ data: false, error: null })
+  expect((await POST(request())).status).toBe(200)
+})
+
 describe('mobile seller authentication and scope', () => {
   it('uses only the bearer and public project key, with no session persistence', async () => {
     const response = await POST(

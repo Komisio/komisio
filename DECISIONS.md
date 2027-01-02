@@ -1,5 +1,7 @@
 # Technical decisions
 
+- 2027-01-01: #947 checks two stores on opposite sides of the migration boundary. Reuse the disposable concurrency database and real authenticated commands. Compare frozen evidence, exact minor units and denied operations without external services.
+
 - 2027-01-01: #655 shows history as staff-session reports, separate from the immediate provider response. Keep a stable staff reference and resolve the current display name only during membership of the sale’s store.
 
 - 2027-01-01: #655 emails the existing #670 summary for completed sales only. Keep the one-time address out of storage. Log the staff request and its reported outcome separately. Use an opt-in transport with a store cap and never retry uncertain delivery.

@@ -1,3 +1,7 @@
+import {
+  prepareStoreUpgrade,
+  verifyStoreUpgrade,
+} from './two-store-regression.mjs'
 import { raceInlinePrice } from './inline-price-race.mjs'
 import { raceExternalRequests } from './external-item-request-race.mjs'
 import { raceExternalOffers } from './external-item-offer-race.mjs'
@@ -111,9 +115,13 @@ try {
  grant usage on schema storage to authenticated,anon;
  grant select,insert,update,delete on storage.objects to authenticated;
  grant select on storage.buckets to authenticated;`)
+  const regressionDb = { setup, connectionString: parsed.toString() }
+  let baseline
   for (const file of (
     await readdir(new URL('../supabase/migrations/', import.meta.url))
   ).sort()) {
+    if (file === '20270101203000_registration_notices.sql')
+      baseline = await prepareStoreUpgrade(regressionDb)
     const backfill =
       file === '20261018120000_edit_item_catalogue.sql'
         ? await prepareCategoryBackfill(setup)
@@ -161,6 +169,8 @@ try {
       await setup.query('drop table public.type_migration_fixture_settings')
     }
   }
+  if (!baseline) throw new Error('Missing store upgrade baseline')
+  await verifyStoreUpgrade(regressionDb, baseline)
   await raceConsignmentFees({ setup, connectionString: parsed.toString() })
   await raceExternalRequests({ setup, connectionString: parsed.toString() })
   await raceExternalOffers({ setup, connectionString: parsed.toString() })

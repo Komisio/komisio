@@ -40,6 +40,10 @@ unit files and browser specs can be run during development. Use synthetic local
 accounts and provider fixtures. Report exactly which checks passed and which
 remain; a build does not prove a live integration works.
 
+See the [two-store release regression](docs/STORE-REGRESSION.md) for the
+upgrade, store isolation and financial checks. Add a regression case for
+each confirmed defect before fixing it.
+
 ## Pull requests and review
 
 Sign off each commit with `git commit -s` under the [DCO](DCO). Explain the problem,

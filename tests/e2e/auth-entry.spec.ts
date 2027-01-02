@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 import { createHmac, randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import type { Dictionary } from '../../lib/i18n'
-import { register } from '../helpers/account'
+import { register, confirmEmail } from '../helpers/account'
 import d from '../../messages/sv.json' with { type: 'json' }
 
 const locales = ['sv', 'en', 'no', 'dk', 'fi', 'de', 'es', 'it'] as const
@@ -169,11 +169,104 @@ function totp(secret: string) {
     .padStart(6, '0')
 }
 
+test.use({ trace: 'off', screenshot: 'off', video: 'off' })
+function sellerFixture() {
+  const email = `auth-seller-${randomUUID()}@example.test`
+  const password = `K!${randomUUID()}`
+  return { email, password }
+}
+test('a cancelled extra device leaves the original intact and a verified backup keeps the destination', async ({
+  page,
+}) => {
+  const { email, password } = sellerFixture()
+  await register(page, email, password, '/seller')
+  await page.goto('/account')
+  async function setup(label: string) {
+    const response = page.waitForResponse(
+      (r) =>
+        r.url().endsWith('/auth/v1/factors') && r.request().method() === 'POST',
+    )
+    await page.getByRole('button', { name: label, exact: true }).click()
+    return (await (await response).json()).totp.secret as string
+  }
+  const code = page.getByLabel(d.mfaCode, { exact: true })
+  async function verify(secret: string) {
+    await code.fill(totp(secret))
+    await page.getByRole('button', { name: d.mfaVerify, exact: true }).click()
+  }
+  const primary = await setup(d.mfaEnable)
+  await verify(primary)
+  await expect(page.getByText(d.mfaEnabled, { exact: true })).toBeVisible()
+  await setup(d.mfaAdd)
+  await page.getByRole('button', { name: d.cancel, exact: true }).click()
+  await expect(page.getByText(d.mfaEnabled, { exact: true })).toBeVisible()
+  const expired = await setup(d.mfaAdd)
+  await expect(page.locator('img.qr')).toBeVisible()
+  const userPath = '**/auth/v1/user'
+  await page.route(userPath, async (route) => {
+    const response = await route.fetch()
+    const user = await response.json()
+    user.factors = user.factors.filter(
+      (f: { status: string }) => f.status === 'verified',
+    )
+    await route.fulfill({ response, json: user })
+  })
+  await verify(expired)
+  await expect(page.getByText(d.authError, { exact: true })).toBeVisible()
+  await expect(page.locator('img.qr')).toHaveCount(0)
+  await page.unroute(userPath)
+  const backup = await setup(d.mfaAdd)
+  await verify(backup)
+  await expect(page.getByText(d.mfaMultiple, { exact: true })).toBeVisible()
+  for (const [index, secret] of [
+    [1, backup],
+    [0, primary],
+  ] as const) {
+    await page.goto('/account')
+    await page.getByRole('button', { name: d.logout, exact: true }).click()
+    await page.waitForURL(/\/login/)
+    await page.goto('/login?next=%2Fseller')
+    await page.getByLabel(d.email, { exact: true }).fill(email)
+    await page.getByLabel(d.password, { exact: true }).fill(password)
+    await page.getByRole('button', { name: d.login, exact: true }).click()
+    const choice = page.getByLabel(d.mfaChoose, { exact: true })
+    await expect(choice.locator('option')).toHaveCount(2)
+    await code.fill('1')
+    await choice.selectOption({ index: 1 })
+    await expect(code).toHaveValue('')
+    await choice.selectOption({ index })
+    if (index === 1) {
+      await page.route(userPath, async (route) => {
+        const response = await route.fetch()
+        const user = await response.json()
+        await route.fulfill({ response, json: { ...user, factors: [] } })
+      })
+      await verify(secret)
+      await expect(page.getByText(d.authError, { exact: true })).toBeVisible()
+      await page.unroute(userPath)
+      await expect(page).toHaveURL(/\/mfa/)
+    }
+    await verify(secret)
+    await expect(page).toHaveURL(/\/seller$/)
+  }
+  await page.goto('/account')
+  await page.getByRole('button', { name: d.logout, exact: true }).click()
+  await page.waitForURL(/\/login/)
+  await page.goto('/reset-password')
+  await page.getByLabel(d.email, { exact: true }).fill(email)
+  await page.getByRole('button', { name: d.sendReset, exact: true }).click()
+  await expect(page.getByText(d.resetSent, { exact: true })).toBeVisible()
+  await confirmEmail(page, email, d.authEmail.recovery.subject)
+  await expect(page).toHaveURL(/\/mfa/)
+  await page.getByLabel(d.mfaChoose, { exact: true }).selectOption({ index: 1 })
+  await verify(backup)
+  await expect(page).toHaveURL(/\/update-password/)
+})
+
 test('seller signup, email verification and MFA login retain the portal destination', async ({
   page,
 }) => {
-  const email = `auth-seller-${randomUUID()}@example.test`
-  const password = `K!${randomUUID()}`
+  const { email, password } = sellerFixture()
   await register(page, email, password, '/seller')
   await expect(page).toHaveURL(/\/seller$/)
   await page.goto('/account')

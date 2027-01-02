@@ -1,5 +1,16 @@
 # Lost MFA device: operator recovery
 
+## Optional backup authenticator
+
+Sign-in offers verified authenticator apps in enrollment order. Users with a single
+app keep the same prompt. Test the selection on every supported client, including
+the recovery route, before enabling additional enrollment. The server setting
+`KOMISIO_MFA_BACKUP_ENROLLMENT=true` enables the extra setup action on the account
+page after verification. Leave it unset to keep the default. Turning the action
+off preserves existing methods and the sign-in choice. Keep selection support
+when rolling back. Test the new device on a fresh sign-in before relying on it.
+If all verified methods are lost, follow the operator process below.
+
 There is no self-service recovery. The store owner verifies
 the person, an authorized operator removes the lost factor in Supabase, logs the
 action, and the person re-enrols. This is a procedure, not a new application
